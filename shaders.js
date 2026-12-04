@@ -5,7 +5,7 @@ uniform float uTime, uRain, uTide, uCloudT, uPour; uniform vec4 uDry;
 uniform vec3 uKeyDir, uKey, uAmb, uZen, uHor, uGlow, uGlowDir;
 uniform float uFog; uniform vec4 uSwell;          // the title's great waves: how high, where the middle of the sea's grid is moved to, and how brightly the storm lights them
 float hill(float a){ return exp(sin(a)-1.)*2.-.93; }
-float swell(vec2 p){ return uSwell.x*(1.15*hill(p.x*.0115+p.y*.0040-uTime*.62)+.85*hill(p.x*.0130-p.y*.0165-uTime*.80+1.)+.40*hill(p.x*.0270+p.y*.0230-uTime*1.07+2.)); }          // three trains of long rolling hills, crossing, and coming at us. game.js has the same sum, for the boat
+float swell(vec2 p){ return uSwell.x*(1.05*hill(p.x*.0125-p.y*.0030-uTime*.80)+.85*hill(p.x*.0110+p.y*.0185-uTime*1.04+1.)+.50*hill(p.x*.0120+p.y*.0380-uTime*1.40+2.)); }          // three trains of steep hills, all driven by the same wind, coming at us from ahead and from the right. game.js has the same sum, for the boat
 uniform vec4 uSweep;          // the great lens, seen from inside its room: the way one panel faces (x, z), and whether it's lit
 uniform vec4 uLampP[3]; uniform vec3 uLampC[3];        // lantern, window, fire: place and reach, then color
 float h11(float p){ p=fract(p*.1031); p*=p+33.33; return fract(p*(p+p)); }
@@ -415,11 +415,12 @@ void main(){ vec3 v=cameraPosition-vW; float dist=length(v); v/=dist; float land
     if(bp.y>dk-.9&&bu>0.&&bu<1.&&abs(bp.z)<hw*1.03) discard; float lev=clamp(bp.y/dk,0.,1.), side=abs(bp.z)-hw*pow(lev,.35); hug=smoothstep(2.6,.2,max(side,max(-bu,bu-1.)*60.)+sin(uTime*1.3+bp.x*.35)*.6); }
   float e=.35+dist*.004, c0=chop(vW.xz), f=1./(1.+dist*.004); vec3 n=normalize(vec3(-(chop(vW.xz+vec2(e,0))-c0)/e*1.5*f,1.,-(chop(vW.xz+vec2(0,e))-c0)/e*1.5*f));
   if(uSwell.x>0.){          // at the title the waves are painted in a few flat tones: great dark hills, smaller waves running over them, and thin curved streaks of foam lying along their faces
-    vec2 w=vW.xz; float h0=swell(w), hi=h0/uSwell.x, B=uSwell.w, E=3.+dist*.006, fade=smoothstep(250.,1300.,dist); vec2 q=vec2(w.y,w.x-uTime*7.); q+=46.*(vec2(n2(q*.017+uTime*.03),n2(q*.017+31.))-.5);
+    vec2 w=vW.xz; float h0=swell(w), hi=h0/uSwell.x, B=uSwell.w, E=3.+dist*.006, fade=smoothstep(250.,1300.,dist); vec2 q=vec2(w.y-uTime*10.,w.x-uTime*7.); q+=46.*(vec2(n2(q*.017+uTime*.03),n2(q*.017+31.))-.5);
     vec2 big=vec2(swell(w+vec2(E,0))-h0,swell(w+vec2(0,E))-h0)/E; float r0=n2(q*vec2(.030,.085))*9.+n2(q*vec2(.085,.22)+uTime*.25)*3.4, r1=n2((q+vec2(0,E))*vec2(.030,.085))*9.+n2((q+vec2(0,E))*vec2(.085,.22)+uTime*.25)*3.4;
     vec3 N=normalize(vec3(-big.x-(r1-r0)/E*.75*(1.-.6*fade),1.,-big.y)); float gl=pow(1.-clamp(dot(N,v),0.,1.),3.), tone=.35+3.1*gl+.55*hi; tone=mix(tone,1.5+.75*hi+.9*gl,fade*.75)+1.6*B;
     float a1=n2(q*vec2(.020,.070)+5.), f1=fwidth(a1), l1=abs(a1-.5)/max(f1,.004), a2=n2(q*vec2(.047,.15)+60.), f2=fwidth(a2), l2=abs(a2-.5)/max(f2,.004), lie=n2(q*vec2(.0085,.014)+17.)+.16*hi, gap=n2(q*vec2(.11,.06)+80.);
     float thin=step(f1,.30), fine=step(f2,.30); if(lie>.50&&l1<2.4&&thin>.5) tone=max(tone,2.6+1.5*B); if(lie>.56&&l2<.8&&fine>.5&&gap>.36) tone=max(tone,3.7+1.6*B); if(lie>.52&&l1<.9&&thin>.5&&gap>.30) tone=max(tone,4.6+1.7*B+step(.74,lie));
+    for(int k=0;k<5;k++){ float o=float(k), up=o*o*2.6+o*3.; vec2 p=vec2(w.x,w.y-up), g=vec2(p.y-uTime*10.,p.x-uTime*7.); float torn=n2(g*vec2(.035,.06))*.95+n2(g*vec2(.16,.22)+9.)*.45, fine=n2(vec2(w.y*.22-uTime*4.,w.x*.9))*.6+n2(vec2(w.y*.7-uTime*9.,w.x*1.9))*.4, lace=abs(n2(vec2(w.y*.55-uTime*5.,w.x*1.1)+n2(w*.5)*2.)-.5)*smoothstep(170.,50.,dist), cap=swell(p)/uSwell.x+torn-1.62-.08*o+(fine-.5)*.9-lace*2.6; if(k>0&&n2(vec2(w.y*.035-uTime*.9,w.x*.42))<.36+.07*o) continue; if(cap>0.) tone=max(tone,(k==0?3.4+step(.10,cap)*1.4+step(.34,cap)*step(.46,fine)*1.5:4.3-.45*o)+1.4*B); }          // whitecaps, and the foam the wind tears off them, always trailing to the left
     float i=clamp(floor(tone),0.,7.); vec3 t=i<1.?vec3(.016,.030,.040):i<2.?vec3(.040,.070,.084):i<3.?vec3(.075,.115,.132):i<4.?vec3(.114,.165,.184):i<5.?vec3(.161,.216,.235):i<6.?vec3(.263,.333,.353):i<7.?vec3(.498,.573,.576):vec3(.702,.757,.745);
     gl_FragColor=vec4(t,0.); return; }
   float big=smoothstep(1.,16.,deep), wh=waves(vW.xz), ff=1./(1.+dist*.0016), we=1.2+dist*.006; n=normalize(n+vec3(-(waves(vW.xz+vec2(we,0))-wh),0.,-(waves(vW.xz+vec2(0,we))-wh))/we*2.1*big*ff);

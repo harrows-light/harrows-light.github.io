@@ -1,7 +1,7 @@
 // The whole story: every scene's things to examine, every step, and every night. See STORYLINE.md and ACT1.md.
-import E from './main.js?v=903572e577';
-import { S, f, set, has } from './state.js?v=903572e577';
-import { refresh } from './rooms.js?v=903572e577';
+import E from './main.js?v=c036e336e7';
+import { S, f, set, has } from './state.js?v=c036e336e7';
+import { refresh } from './rooms.js?v=c036e336e7';
 const { VIEWS, V2, P, J, TX, TY, CART, DOWN, PROP, height } = E, act = () => STEPS[S.step]?.act ?? 6;
 // ---------- the steps, in order. Each has three hints, from vague to nearly the answer. ----------
 const st = (id, act, done, ...hints) => ({ id, act, done, hints });
@@ -74,7 +74,7 @@ export default function story(G) {
   put('net', h('rope', 'A TIGHT ROPE', [772.4, 87, 4.4], [1.5, .9], 'Pulled tight, and swollen with wet. I can\'t feel my fingers. They might be anybody\'s. They\'ll never shift that knot.', { if: () => !f('lantern'), use: free }), h('lan', 'THE LANTERN', [772.2, 86.2, 3.1], [1.4, 1.3], 'Our lantern, and the glass isn\'t even cracked. One wet rope is all that\'s holding it.', { if: () => !f('lantern'), use: free }), h('net2', 'THE NET', [767, 86, 2.5], [5, 3], 'Our own net, wound around a broken mast. Three turns, and every one of them neat. The sea isn\'t neat...', { if: () => !f('lantern'), use: free }), h('net3', 'THE NET', [767, 86, 2.5], [5, 3], 'Our own net, wound around a broken mast. Three turns, and every one of them neat. The sea isn\'t neat...', { if: () => f('lantern') }));
 
   put('trawler', h('cap', 'THE WHEELHOUSE', [TX + 14.6, TY - 12.2, 16.6, true], [4, 3.2], () => f('boarded') ? go('deck') : say('There\'s a man at the wheel. I\'ve stood here a full minute, and he hasn\'t turned his head. Skipper...?', 'The deck\'s well over my head, and her side\'s as slick as a fish. I\'d want a ladder.')),  h('side', 'HER SIDE', [TX - 2, TY - 12, 11, true], [7, 5], () => f('boarded') ? go('deck') : say('The deck\'s well over my head, and her side\'s as slick as a fish. I\'d want a ladder.'), { use: { ladder: () => { fx.heavy(); set('boarded'); take('ladder'); refresh(); say('It sits well against the rail. I\'ll leave it here.'); } } }), h('mast', 'THE MAST', [TX - 14, TY - 2, 30, true], [4, 14], 'The rigging is still up, pulleys and all. It creaks in the wind, just as it did last night, when there were five of us to hear it.'));
-  near('trawler', 'tear', 'SOMETHING WRONG WITH HER HULL', 'THE TORN HULL', [TX + 3, TY - 13, 6, true], [7, 4], { d: 30, h: 9, if: () => E.tideAt(S.min) < 6.8, first: ['The rocks opened her like a tin of sardines. Poor old girl. She\'d outlived three skippers... four, now.'], look: 'I could climb in there, if I cared to be cut to ribbons. The sea goes in and out of her, in and out, as if it were looking for something... or someone.' });
+  near('trawler', 'tear', 'SOMETHING WRONG WITH HER HULL', 'THE TORN HULL', [TX + 3, TY - 13, 6, true], [7, 4], { d: 30, h: 9, if: () => E.tideAt(S.min) < 4, first: ['The rocks opened her like a tin of sardines. Poor old girl. She always brought us home...'], look: 'I could climb in there, if I cared to be cut to ribbons. The sea goes in and out of her, in and out...' });
   VIEWS.trawler.exits = [{ text: 'UP THE LADDER', to: 'deck', when: () => f('boarded'), line: [[150, 112], [150, 94]] }];
   view('captain', { name: 'The wheelhouse window', from: [TX + 11, TY - 34, 17.6, true], to: [TX + 14.6, TY - 12.2, 16.6, true], fov: 12.5, sea: 'east', art: 'captain', near: 'trawler', exits: out('wdoor') });
   put('captain', { id: 'man', name: 'THE CAPTAIN', scr: [138, 96, 36, 50], look: () => say('Skipper. It\'s me. It\'s only me...', 'He\'s dead. Lord rest him, it\'s only the wheel that\'s holding him up. His eyes are open. They\'re fixed on something just over my shoulder... I\'ll not turn round.') });

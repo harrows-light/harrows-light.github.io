@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=903572e577';
+import * as S from './shaders.js?v=c036e336e7';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=903572e577')).json();
+const W = await (await fetch('world.json?v=c036e336e7')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
@@ -330,6 +330,9 @@ const barked = (g, type) => { const u = g.attributes.uv; for (let i = 0; i < u.c
     for (const x of [24, 28]) box(.22, .12, 5.6, M.iron, F(x), D + 1.78, 0, b); for (const z of [-2.86, 2.86]) for (const x of [24.4, 26, 27.6]) box(.4, .5, .18, M.wood, F(x), D + 1.4, z, b);
     for (const [x, z, w, r] of [[32.6, 6.5, 1.5, .4], [24.5, 4.2, 2, 1.1], [29.2, 3.6, 1, 2], [22.4, -3.8, 1.6, .2]]) { const o = add(new T.SphereGeometry(.5, 9, 5), tar, b); o.scale.set(w, .22, .7); o.rotation.y = r; o.position.set(F(x), D + .08, z); for (let k = 0; k < 4; k++) rod([F(x), D + .12, z], [F(x) + Math.cos(r + k) * w * 1.1, D + .06, z + Math.sin(r * 2 + k) * w], .07, tar, b, .03); }          // weed
     rod([F(36), D + .1, 5.2], [F(30.2), D + .12, 6.3], .09, M.wood, b); box(1.1, .14, .3, M.dark, F(30), D + .16, 6.35, b); }
+  // the gallows on each side: the iron frames a side trawler tows her net from, each with its block, and an otter board lashed inside it
+  for (const s of [-1, 1]) { const x0 = F(12.2), x1 = F(16.4), z = s * 7.3, y = D + .7, up = D + 7.4; rod([x0, y, z], [x0 + .9, up, z], .2, M.iron, b); rod([x1, y, z], [x1 - .9, up, z], .2, M.iron, b); rod([x0 + .9, up, z], [x1 - .9, up, z], .24, M.iron, b); rod([F(14.3), up, z], [F(14.3), D + .6, z - s * 2.4], .13, M.iron, b); const w = add(new T.CylinderGeometry(.55, .55, .3, 12), M.iron, b); w.rotation.x = Math.PI / 2; w.position.set(F(14.3), up - 1, z + s * .3); rod([F(14.3), up, z], [F(14.3), up - 1, z + s * .3], .08, M.iron, b);
+    const o = new T.Group(); o.position.set(F(14.3), D + 2.5, z - s * .5); o.rotation.x = s * .12; b.add(o); for (let i = 0; i < 4; i++) box(5, .8, .22, M.wood, 0, -1.25 + i * .84, 0, o); box(5.2, .3, .34, M.iron, 0, -1.75, 0, o); for (const x of [-1.7, 1.7]) box(.3, 3.4, .32, M.iron, x, 0, 0, o); }
   const net = new T.PlaneGeometry(9, 9, 24, 24), p = net.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / 9 + .5, v = p.getY(i) / 9 + .5; p.setXYZ(i, F(12) + u * 9, D + 3.2 - v * 7.5 + noise(u * 6, v * 3) * .8, 8.7 + Math.sin(v * 2.6) * .7 + noise(u * 7, v * 2) * .8); } net.computeVertexNormals(); add(net, M.net, b);
 }
 
