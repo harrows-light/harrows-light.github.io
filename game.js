@@ -1,13 +1,13 @@
 // The game around the pictures: thoughts, items, time, weather, nights, saving, and the title screen.
-import { flame } from './flame.js?v=c66772b9af';
-import E from './main.js?v=c66772b9af';
-import { S, f, set, has, fresh, load } from './state.js?v=c66772b9af';
-import { refresh } from './rooms.js?v=c66772b9af';
-import './outdoors.js?v=c66772b9af';
-import * as panels from './panels.js?v=c66772b9af';
-import * as snd from './sound.js?v=c66772b9af';
-import { DOCS, ITEMS, today } from './docs.js?v=c66772b9af';
-import story, { STEPS, SPENT, weather } from './story.js?v=c66772b9af';
+import { flame } from './flame.js?v=a4de025436';
+import E from './main.js?v=a4de025436';
+import { S, f, set, has, fresh, load } from './state.js?v=a4de025436';
+import { refresh } from './rooms.js?v=a4de025436';
+import './outdoors.js?v=a4de025436';
+import * as panels from './panels.js?v=a4de025436';
+import * as snd from './sound.js?v=a4de025436';
+import { DOCS, ITEMS, today } from './docs.js?v=a4de025436';
+import story, { STEPS, SPENT, weather } from './story.js?v=a4de025436';
 const { $, q, U, VIEWS, PROP, rooms, T, cam, clamp, ss, mix } = E, fx = snd.fx, ui = $('ui'), sleep = (ms) => new Promise((r) => setTimeout(r, G.fast ? Math.min(ms, 4) : ms));
 let busy = 0, held = null, queue = [], onEmpty = [], playing = false, tempLight = 0, lineDone = null, cp = null, lastPoke = 0, clockT = 0, crossT = 0, save = null;
 
@@ -122,7 +122,7 @@ function lights(t) {
   if (R && !R.glass) { U.uFog.value = 0; U.uRain.value = 0; U.uPour.value = 0; off(U.uKey.value); const day = sky.day, g = R.g, wins = R.win.map((x) => { const opened = x.bare || f(x.key), turnTo = Math.max(0, Math.cos((sky.sz - DIRS[x.dir]) * Math.PI / 180)); return { at: g.localToWorld(new T.Vector3(...x.at)), k: (opened ? 1 : .13) * (.5 + .6 * turnTo) * (day + .10 * sky.moon) * (R.winK ?? 1) }; }).sort((a, b) => b.k - a.k); if (R.sky) U.uAmb.value.multiplyScalar(R.sky === true ? .62 : R.sky); else U.uAmb.value.set(.060, .098, .118).multiplyScalar((R.open > .12 ? 1.75 : 1) * (carry ? 1 : 1.2 + 1.3 * day)).addScaledVector(tmp.set(.30, .35, .36), R.open * day * .8 * Math.max(.12, wins[0] ? Math.min(1, wins[0].k * 1.2) : R.open * 2)); wins.slice(0, 2).forEach((x, i) => lamp(1 + i, x.at, 11, [1.0, 1.12, 1.24], Math.min(x.k * 1.4, .20 + .22 * x.k))); if (R.fire && f(R.fire.key)) lamp(2, g.localToWorld(new T.Vector3(...R.fire.at)), R.fire.r ?? 7, R.fire.c ?? [1.05, .78, .50], fl); }
   U.uSweep.value.z = R?.glass && f('lampLit') ? 1 : 0; if (U.uSweep.value.z) { const y = rooms.lamp.lens.getWorldDirection(tmp); const c = Math.cos(.42), n = Math.sin(.42); U.uSweep.value.x = y.x * c + y.z * n; U.uSweep.value.y = y.z * c - y.x * n; }
   if (R?.glass && f('lampLit')) lamp(2, R.g.localToWorld(new T.Vector3(...R.fire.at)), R.fire.r, R.fire.c, 1);
-  if (rooms.lamp) { rooms.lamp.lit.value = f('lampLit') ? 1 : 0; if (turn) rooms.lamp.lens.rotation.y = -t / 10 * 2 * Math.PI; rooms.lamp.tip.rotation.x = f('levelled') ? 0 : .12; rooms.lamp.tip.rotation.z = f('levelled') ? 0 : .06; if (f('brakeoff')) { rooms.watch.big.rotation.z = t * .6283; rooms.watch.small.rotation.z = -t * 2.5133; rooms.watch.gov.rotation.y = t * 5; } rooms.watch.lever.rotation.x = f('brakeoff') ? -.6 : 0; }
+  if (rooms.lamp) { rooms.lamp.lit.value = f('lampLit') ? 1 : 0; rooms.lamp.lens.rotation.y = turn && !atSea ? -t / 10 * 2 * Math.PI : 0; rooms.lamp.tip.rotation.x = f('levelled') ? 0 : .12; rooms.lamp.tip.rotation.z = f('levelled') ? 0 : .06; if (f('brakeoff')) { rooms.watch.big.rotation.z = t * .6283; rooms.watch.small.rotation.z = -t * 2.5133; rooms.watch.gov.rotation.y = t * 5; } rooms.watch.lever.rotation.x = f('brakeoff') ? -.6 : 0; }
   const seen = !!shine && !R; PROP.beam.visible = seen; if (seen) { const p = E.tower.localToWorld(new T.Vector3(0, E.W.floors.at(-1) + 6, 0)); PROP.beam.position.copy(p); PROP.beam.rotation.y = atSea ? -turnAt(t) : turn ? Math.atan2(p.z - cam.position.z, cam.position.x - p.x) - (ph - .19) * 2 * Math.PI : .5; PROP.beam.rotation.z = atSea ? tiltAt(t) : 0;          // it comes round to you just as everything lights up
      PROP.beamMat.uniforms.uA.value = turn ? (atSea ? .75 : E.here === 'stern' ? .55 : .34) * (1 - sky.day * .85) : .05; PROP.lampGlow.scale.setScalar(atSea ? 1.7 + 1.8 * beamOn : E.here === 'stern' ? 1.8 + 2.4 * beamOn : V.tall === 1 ? .34 : 1); } if (atSea) drawSign(t);
   for (const k of ['gallery', 'altar']) rooms[k].water.position.y = clamp(U.uTide.value + (k === 'altar' ? 1.5 : .4), 1.6, k === 'altar' ? 7.4 : 4.3); if (V.trail || V.near || V.place || R) PROP.smoke.visible = !f('turning') && E.here === 'seaward' && STEPS[S.step]?.act === 6;
