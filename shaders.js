@@ -4,7 +4,8 @@ precision highp float;
 uniform float uTime, uRain, uTide, uCloudT, uPour; uniform vec4 uDry;
 uniform vec3 uKeyDir, uKey, uAmb, uZen, uHor, uGlow, uGlowDir;
 uniform float uFog; uniform vec4 uSwell;          // the title's great waves: how high, where the middle of the sea's grid is moved to, and how brightly the storm lights them
-float swell(vec2 p){ float a=1.-abs(sin(p.x*.0135+p.y*.003+uTime*.46)), b=sin(p.x*.013-p.y*.017+uTime*.72), c=1.-abs(sin(p.x*.029+p.y*.017+uTime*.71)); return uSwell.x*(a*a*2.1-.85+.5*b+.55*c*c); }          // sharp crests and wide troughs. game.js has the same sum, for the boat
+float hill(float a){ return exp(sin(a)-1.)*2.-.93; }
+float swell(vec2 p){ return uSwell.x*(1.15*hill(p.x*.0115+p.y*.0040-uTime*.62)+.85*hill(p.x*.0130-p.y*.0165-uTime*.80+1.)+.40*hill(p.x*.0270+p.y*.0230-uTime*1.07+2.)); }          // three trains of long rolling hills, crossing, and coming at us. game.js has the same sum, for the boat
 uniform vec4 uSweep;          // the great lens, seen from inside its room: the way one panel faces (x, z), and whether it's lit
 uniform vec4 uLampP[3]; uniform vec3 uLampC[3];        // lantern, window, fire: place and reach, then color
 float h11(float p){ p=fract(p*.1031); p*=p+33.33; return fract(p*(p+p)); }
@@ -413,11 +414,12 @@ void main(){ vec3 v=cameraPosition-vW; float dist=length(v); v/=dist; float land
   vec3 bp=(uBoat*vec4(vW,1.)).xyz; float bu=(bp.x+30.)/60., hug=0.; if(bu>-.06&&bu<1.06&&bp.y<14.){ float uu=clamp(bu,0.,1.), hw=uu<.4?8.6*pow(max(1.-pow(1.-uu/.4,2.1),0.),.85):8.6-2.6*pow((uu-.4)/.6,2.4), dk=9.3+2.6*pow(clamp(1.-uu/.4,0.,1.),1.7)+.7*pow(clamp((uu-.7)/.3,0.,1.),2.);
     if(bp.y>dk-.9&&bu>0.&&bu<1.&&abs(bp.z)<hw*1.03) discard; float lev=clamp(bp.y/dk,0.,1.), side=abs(bp.z)-hw*pow(lev,.35); hug=smoothstep(2.6,.2,max(side,max(-bu,bu-1.)*60.)+sin(uTime*1.3+bp.x*.35)*.6); }
   float e=.35+dist*.004, c0=chop(vW.xz), f=1./(1.+dist*.004); vec3 n=normalize(vec3(-(chop(vW.xz+vec2(e,0))-c0)/e*1.5*f,1.,-(chop(vW.xz+vec2(0,e))-c0)/e*1.5*f));
-  if(uSwell.x>0.){          // at the title the waves are painted: a few flat tones, hard edges, foam torn off the crests and hanging down their faces
-    vec2 w=vW.xz; float h0=swell(w), hi=h0/uSwell.x, rise=-(swell(w+v.xz*5.)-h0)/5., B=uSwell.w, fade=smoothstep(350.,1100.,dist); vec2 q=vec2(w.y,w.x+uTime*9.);
-    float tone=1.9+.95*hi-2.6*max(rise,0.)+1.2*max(-rise,0.), d1=n2(q*vec2(.055,.21)), d2=n2(q*vec2(.16,.62)+40.); tone+=(step(.60,d1)-step(d1,.36)*.8+(step(.68,d2)-step(d2,.30))*.7)*(1.-.7*fade); tone=mix(tone,1.8+.8*hi,fade*.6)+1.7*B;
-    float torn=n2(q*vec2(.045,.05))*.95+n2(q*vec2(.42,.07))*.5, lip=hi+torn-.72, web=abs(n2(q*vec2(.075,.12)+n2(q*.2)*1.5)-.5), vein=step(web,.035)*step(.15,hi+n2(q*.03)*.8-.3)*(1.-fade);
-    if(lip>1.02) tone=4.6+1.9*B+step(1.28,lip); else if(lip>.90) tone=3.6+1.8*B; else if(vein>.5) tone=max(tone,3.3+1.8*B);
+  if(uSwell.x>0.){          // at the title the waves are painted in a few flat tones: great dark hills, smaller waves running over them, and thin curved streaks of foam lying along their faces
+    vec2 w=vW.xz; float h0=swell(w), hi=h0/uSwell.x, B=uSwell.w, E=3.+dist*.006, fade=smoothstep(250.,1300.,dist); vec2 q=vec2(w.y,w.x-uTime*7.); q+=46.*(vec2(n2(q*.017+uTime*.03),n2(q*.017+31.))-.5);
+    vec2 big=vec2(swell(w+vec2(E,0))-h0,swell(w+vec2(0,E))-h0)/E; float r0=n2(q*vec2(.030,.085))*9.+n2(q*vec2(.085,.22)+uTime*.25)*3.4, r1=n2((q+vec2(0,E))*vec2(.030,.085))*9.+n2((q+vec2(0,E))*vec2(.085,.22)+uTime*.25)*3.4;
+    vec3 N=normalize(vec3(-big.x-(r1-r0)/E*.75*(1.-.6*fade),1.,-big.y)); float gl=pow(1.-clamp(dot(N,v),0.,1.),3.), tone=.35+3.1*gl+.55*hi; tone=mix(tone,1.5+.75*hi+.9*gl,fade*.75)+1.6*B;
+    float a1=n2(q*vec2(.020,.070)+5.), f1=fwidth(a1), l1=abs(a1-.5)/max(f1,.004), a2=n2(q*vec2(.047,.15)+60.), f2=fwidth(a2), l2=abs(a2-.5)/max(f2,.004), lie=n2(q*vec2(.0085,.014)+17.)+.16*hi, gap=n2(q*vec2(.11,.06)+80.);
+    float thin=step(f1,.30), fine=step(f2,.30); if(lie>.50&&l1<2.4&&thin>.5) tone=max(tone,2.6+1.5*B); if(lie>.56&&l2<.8&&fine>.5&&gap>.36) tone=max(tone,3.7+1.6*B); if(lie>.52&&l1<.9&&thin>.5&&gap>.30) tone=max(tone,4.6+1.7*B+step(.74,lie));
     float i=clamp(floor(tone),0.,7.); vec3 t=i<1.?vec3(.016,.030,.040):i<2.?vec3(.040,.070,.084):i<3.?vec3(.075,.115,.132):i<4.?vec3(.114,.165,.184):i<5.?vec3(.161,.216,.235):i<6.?vec3(.263,.333,.353):i<7.?vec3(.498,.573,.576):vec3(.702,.757,.745);
     gl_FragColor=vec4(t,0.); return; }
   float big=smoothstep(1.,16.,deep), wh=waves(vW.xz), ff=1./(1.+dist*.0016), we=1.2+dist*.006; n=normalize(n+vec3(-(waves(vW.xz+vec2(we,0))-wh),0.,-(waves(vW.xz+vec2(0,we))-wh))/we*2.1*big*ff);
@@ -433,7 +435,7 @@ void main(){ vec3 v=cameraPosition-vW; float dist=length(v); v/=dist; float land
 export const rainVS = common + /* glsl */`
 attribute vec4 aSeed; uniform vec3 uWind; varying float vA; const vec3 B=vec3(90.,46.,90.);
 void main(){ vec3 v=uWind*(.8+.4*aSeed.w); vec3 p=aSeed.xyz*B+v*uTime; vec3 o=cameraPosition-B*.5; p=mod(p-o,B)+o; float d=length(p.xz-cameraPosition.xz);
-  float q=fract(aSeed.w*71.3); p+=v*position.x*mix(.034,.085,uPour); vA=(q<uRain*.22+uPour*.78?1.:0.)*smoothstep(2.5,7.,d)*mix(.34+.12*uPour,.12+.16*uPour,smoothstep(8.,45.,d)); if(length(p.xz-uDry.xy)<uDry.z) vA=0.; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
+  float q=fract(aSeed.w*71.3); p+=v*position.x*(uSwell.x>0.?.018:mix(.034,.085,uPour)); vA=(q<uRain*.22+uPour*.78?1.:0.)*smoothstep(2.5,7.,d)*mix(.34+.12*uPour,.12+.16*uPour,smoothstep(8.,45.,d)); if(length(p.xz-uDry.xy)<uDry.z) vA=0.; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
 export const rainFS = common + /* glsl */`varying float vA; void main(){ if(vA<.01) discard; gl_FragColor=vec4(uHor*1.15+uAmb*.25+.02,vA); }`;
 
 export const postVS = /* glsl */`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
