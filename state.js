@@ -1,0 +1,5 @@
+// Everything a save holds. Small on purpose: where the player is, the clock, what they carry, and which things have happened.
+export const fresh = () => ({ view: 'beach', min: 420, items: ['knife', 'matches'], docs: ['journal'], f: {}, been: ['beach'], walked: [], step: 0, hints: {}, days: 0, dark: 0 });
+export const S = fresh();
+export const f = (k) => S.f[k] ?? 0, set = (k, v = 1) => { S.f[k] = v; }, has = (i) => S.items.includes(i);
+export const load = (o) => { for (const k in S) delete S[k]; Object.assign(S, fresh(), structuredClone(o)); if (S.f.screwdriver) { S.f.linchpin = 1; S.items = S.items.map((k) => k === 'screwdriver' ? 'linchpin' : k); } if (S.f.loadedgun && !S.f.g_harp) S.f.g_harp = S.f.harphead = S.f.stick = S.f.bound = 1; if (S.f.pinned && !S.f.cartfixed) S.f.cartfixed = 1; if (S.f.cartfixed && S.f.cairnfell && !S.f.crate && !S.f.bound && !S.items.includes('cloth')) S.items.push('cloth'); if (S.f.tools) { delete S.f.tools; S.f.hammer = S.f.nails = 1; S.items = S.items.flatMap((k) => k === 'tools' ? ['hammer', 'nails'] : [k]); } };
