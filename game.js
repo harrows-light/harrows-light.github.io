@@ -1,13 +1,13 @@
 // The game around the pictures: thoughts, items, time, weather, nights, saving, and the title screen.
-import { flame } from './flame.js?v=7557fce0a0';
-import E from './main.js?v=7557fce0a0';
-import { S, f, set, has, fresh, load } from './state.js?v=7557fce0a0';
-import { refresh } from './rooms.js?v=7557fce0a0';
-import './outdoors.js?v=7557fce0a0';
-import * as panels from './panels.js?v=7557fce0a0';
-import * as snd from './sound.js?v=7557fce0a0';
-import { DOCS, ITEMS, today } from './docs.js?v=7557fce0a0';
-import story, { STEPS, SPENT, weather } from './story.js?v=7557fce0a0';
+import { flame } from './flame.js?v=ad1a76c9b9';
+import E from './main.js?v=ad1a76c9b9';
+import { S, f, set, has, fresh, load } from './state.js?v=ad1a76c9b9';
+import { refresh } from './rooms.js?v=ad1a76c9b9';
+import './outdoors.js?v=ad1a76c9b9';
+import * as panels from './panels.js?v=ad1a76c9b9';
+import * as snd from './sound.js?v=ad1a76c9b9';
+import { DOCS, ITEMS, today } from './docs.js?v=ad1a76c9b9';
+import story, { STEPS, SPENT, weather } from './story.js?v=ad1a76c9b9';
 const { $, q, U, VIEWS, PROP, rooms, T, cam, clamp, ss, mix } = E, fx = snd.fx, ui = $('ui'), sleep = (ms) => new Promise((r) => setTimeout(r, G.fast ? Math.min(ms, 4) : ms));
 let busy = 0, held = null, queue = [], onEmpty = [], playing = false, tempLight = 0, lineDone = null, cp = null, lastPoke = 0, clockT = 0, crossT = 0, save = null;
 
@@ -235,7 +235,7 @@ const KEY = 'harrows-light', store = () => { try { return JSON.parse(localStorag
 const hashPin = async (pin, salt) => [...new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 100000 }, await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']), 256))].map((b) => b.toString(16).padStart(2, '0')).join('');
 function autosave() { if (!playing && !f('over')) return; if (busy > 1 || f('hiding') || q.has('auto')) return; const o = store(); if (!save) { o.loose = { data: snap(), cp, when: Date.now() }; o.last = null; keep(o); return; } const s = o.saves[save]; if (!s) return; s.data = snap(); s.cp = cp; s.when = Date.now(); o.last = save; keep(o); }
 function restore() { E.been.clear(); for (const k of S.been) E.been.add(k); E.walked.clear(); for (const i of S.walked) E.walked.add(E.TRAILS[i]); PROP.setSteps(); PROP.parkCart(); PROP.ship.position.copy(E.at(288, -1112, 2)); PROP.ship.rotation.y = 0; PROP.ship.visible = !!f('turning') && !f('end'); hold(null); refresh(); G.bar(); burning = 0; flame.snuff(); hintGlow(); drawWatch(); dusk = -1; }
-async function begin(data, point) { $('title').classList.remove('on'); $('menu').classList.remove('on'); load(data); cp = point; panels.reset(); playing = true; mood = null; restore(); advance(); if (!cp) cp = structuredClone(snap()); }
+async function begin(data, point) { $('title').classList.remove('on'); $('menu').classList.remove('on'); ui.classList.remove('film', 'asleep', 'half'); load(data); if (!VIEWS[S.view]) S.view = VIEWS[S.view.split('~')[0]] ? S.view.split('~')[0] : 'beach'; cp = point; panels.reset(); playing = true; mood = null; restore(); advance(); if (!cp) cp = structuredClone(snap()); }
 async function opening() { busy++; ui.classList.add('film'); $('fade').classList.remove('slow'); $('fade').style.opacity = 1; mood = 'none'; ui.classList.add('asleep'); E.look('beach'); E.arrived('beach'); await card('This game contains gore and sudden frights.', 2600); await sleep(1500); await G.line('Cold... so cold. Is this what drowning is?'); await G.line('There was a light in the storm. The skipper steered for it, and we cheered. God forgive us, we cheered... and then it went out.'); $('fade').style.opacity = 0; ui.classList.add('half'); await sleep(900); ui.classList.remove('half'); await sleep(1000); ui.classList.add('half'); await sleep(1300); ui.classList.remove('asleep', 'half'); mood = null; await sleep(1200); await G.line('Sand... I\'m breathing. I\'m alive, and I can\'t think why.'); await G.line('That\'s our net. Those are our timbers... Oh, no. No, no. That\'s her. That\'s our boat.'); await G.line('And there\'s the light we trusted, black as a blind eye. It called us in out of the storm... and then it closed. Why?'); busy--; ui.classList.remove('film'); E.arrows(); checkpoint(); }
 
 // ---------- menus ----------
@@ -256,6 +256,11 @@ E.fitted = () => { if ($('book').classList.contains('on') && tab === 'diary') bo
 if (q.has('view')) { const d = fresh(); d.view = q.get('view'); d.min = +(q.get('time') ?? 800); for (const k of (q.get('flags') ?? '').split(',').filter(Boolean)) d.f[k] = 1; d.items.push(...(q.get('items') ?? '').split(',').filter(Boolean)); if (d.f.cartAt) d.f.cartAt = 'tower'; await go0(d); if (q.has('hint')) { S.hints = { id: STEPS[S.step].id, n: +q.get('hint') }; hintGlow(); $('hint').click(); } if (q.has('panel')) panels.open(q.get('panel')); if (q.has('doc')) G.doc(q.get('doc')); if (q.has('docs')) S.docs.push(...q.get('docs').split(',')); if (q.has('book')) book(q.get('book'), q.get('leaf') ?? undefined); } else titleScreen();
 if (q.has('sound')) addEventListener('click', () => { const [k, a] = q.get('sound').split('.'); fx[k](k === 'walk' ? [a, a, a, a] : a); });
 if (q.has('hover')) setTimeout(() => { const h = q.get('hover'); if (h === 'arrows') { for (const b of document.querySelectorAll('.arrow span')) b.style.opacity = 1, b.style.display = 'block', b.style.visibility = 'visible'; return; } const o = (VIEWS[E.here].hot ?? []).find((x) => (x.id === h || x.name.includes(h.toUpperCase())) && (!x.if || x.if())), r = $('c').getBoundingClientRect(), p = o.scr ? { x: o.scr[0] / 320, y: o.scr[1] / 180 } : E.screen(E.place(VIEWS[E.here], o.at)), e = { clientX: r.left + p.x * r.width, clientY: r.top + p.y * r.height, bubbles: true }; ui.dispatchEvent(new MouseEvent('mousemove', e)); }, 900);
+if (q.has('press')) setTimeout(() => $('title').querySelector('.' + q.get('press')).click(), 1200);          // press=resume: clicks that button on the title
+if (q.has('crowd')) setTimeout(() => {          // lists what's hard to tell apart with the pointer, in every view
+  for (const k of Object.keys(VIEWS)) { const V = VIEWS[k]; if (!V.hot && !V.trail) continue; E.look(k); cam.updateMatrixWorld(); E.arrows(); const L = (V.hot ?? []).filter((h) => !h.if || h.if()), R = L.map((h) => { if (h.scr) return [h.name, ...h.scr]; const p = E.place(V, h.at), s = E.screen(p), z = 180 / (p.distanceTo(cam.position) * 2 * Math.tan(cam.fov * Math.PI / 360)); return s.ahead ? [h.name, s.x * 320, s.y * 180, Math.max(9.9, h.size[0] * z + 4), Math.max(9.9, h.size[1] * z + 4)] : null; }).filter(Boolean), b = $('c').getBoundingClientRect(), A = [...document.querySelectorAll('.arrow')].map((e) => { const r = e.getBoundingClientRect(); return [e.textContent, (r.left + r.width / 2 - b.left) / b.width * 320, (r.top + r.height / 2 - b.top) / b.height * 180]; }), bad = [];
+    R.forEach((m, i) => { const area = m[3] * m[4] * 4; if (m[1] < 0 || m[1] > 320 || m[2] < 0 || m[2] > 158) bad.push('OFF ' + m[0]); for (const n of R.slice(i + 1)) { const w = Math.min(m[1] + m[3], n[1] + n[3]) - Math.max(m[1] - m[3], n[1] - n[3]), t = Math.min(m[2] + m[4], n[2] + n[4]) - Math.max(m[2] - m[4], n[2] - n[4]), o = n[3] * n[4] * 4; if (w > 0 && t > 0 && w * t > .18 * Math.min(area, o) && Math.max(area, o) < 3 * Math.min(area, o)) bad.push(`${m[0]} x ${n[0]} ${Math.round(100 * w * t / Math.min(area, o))}%`); } for (const a of A) if (area < 3000 && Math.abs(a[1] - m[1]) < m[3] + 5 && Math.abs(a[2] - m[2]) < m[4] + 5) bad.push(`${m[0]} x arrow ${a[0]}`); });
+    if (bad.length) console.log('CROWD ' + k + ': ' + bad.join(' | ')); } console.log('CROWD done'); }, 1500);
 if (q.has('views')) console.log('VIEWS ' + Object.keys(E.VIEWS).join(' ')); if (q.has('menu')) { E.moving = false; q.get('menu') === 'set' ? settings(pause) : pause(); } if (q.has('dev')) { window.G = G; } if (q.has('auto')) { window.G = G; import('./auto.js'); }
 E.setSteps = null;
 if (q.has('pick')) setTimeout(() => { for (const p of q.get('pick').split(';')) { const [x, y] = p.split(',').map(Number), r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x / 160 - 1, 1 - y / 90), cam); console.log('PICK', p, r.intersectObjects(E.scene.children, true).slice(0, 4).map((h) => { const m = h.object.material; return `${h.object.geometry.type} ${m.uniforms?.uMat?.value ?? ''} ${m.defines ? JSON.stringify(m.defines) : ''} at ${[h.point.x, -h.point.z, h.point.y].map((v) => v.toFixed(0))} d${h.distance.toFixed(0)}`; }).join(' | ')); } }, 0);

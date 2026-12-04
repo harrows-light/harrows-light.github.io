@@ -1,7 +1,7 @@
 // Everything outdoors that the story needs: the dock and boathouse, the old lighthouse, Greaves's hide, and so on.
-import E from './main.js?v=7557fce0a0';
-import { S, f } from './state.js?v=7557fce0a0';
-import { when, SIGN } from './rooms.js?v=7557fce0a0';
+import E from './main.js?v=ad1a76c9b9';
+import { S, f } from './state.js?v=ad1a76c9b9';
+import { when, SIGN } from './rooms.js?v=ad1a76c9b9';
 E.reseed(729183503);          // the same dice every time, so a change indoors never moves a rock out here
 const { T, M, mat, add, box, rod, at, height, scene, tower, oil, PROP, LOOM, boulder, shard, tree, barked, W, J, CART, DROP, noise, hash, fbm, mix, ss, rr, rnd, TX, TY, U } = E, PI = Math.PI;
 let qs = 4711; const qr = (a, b) => a + (b - a) * (qs = qs * 16807 % 2147483647) / 2147483647;          // separate dice, for anything added later
@@ -148,7 +148,7 @@ function lens(p, x, y, z, s) { const g = new T.Group(); g.position.set(x, y, z);
 { const plate = mat('FLAKED', [.17, .215, .195]), jamb = M.tower; for (const x of [-1.8, 1.8]) B(oil, .6, 6.2, .5, jamb, x, 3.05, 5.6); B(oil, 4.5, .7, .55, jamb, 0, 6.4, 5.6); B(oil, 4.3, .3, .9, jamb, 0, .1, 5.8);
   for (const open of [0, 1]) { const d = when(new T.Group(), () => !!f('oilopen') === !!open); oil.add(d); d.position.set(-1.46, .28, 5.62); d.rotation.y = open ? -1.95 : 0; B(d, 2.92, 5.78, .12, plate, 1.46, 2.89, 0); for (const y of [.95, 4.8]) { B(d, 2.3, .34, .08, iron, 1.2, y, .09); for (const x of [.3, 1, 1.7, 2.2]) C(d, .07, .07, .07, iron, x, y, .15, [PI / 2, 0, 0]); C(d, .12, .12, .5, iron, 0, y, .06); } for (const x of [.1, 2.82]) B(d, .16, 5.7, .06, plate, x, 2.89, .08); B(d, .5, .62, .08, iron, 2.5, 2.85, .09); B(d, .07, .2, .03, M.black, 2.5, 2.78, .15); rod([2.32, 3.35, .1], [2.32, 3.35, .3], .05, iron, d); rod([2.32, 3.35, .3], [2.32, 2.4, .3], .05, iron, d); } }
 // the prybar somebody left jammed in the vault door, and the ladder against the Oil House
-{ const b = when(new T.Group(), () => !f('prybar') && !f('vaultopen')); PROP.vault.add(b); const rust = G([.33, .20, .13]); rod([2.75, 3.1, .95], [3.5, 5.6, 2.1], .15, rust, b); rod([2.75, 3.1, .95], [2.5, 2.75, .72], .13, rust, b); rod([3.5, 5.6, 2.1], [3.45, 6, 2.5], .13, rust, b);
+{ const b = when(new T.Group(), () => !f('prybar') && !f('vaultopen')); PROP.vault.add(b); const rust = G([.60, .40, .27]); rod([2.75, 3.1, .95], [3.7, 6.1, 2.3], .19, rust, b); rod([2.75, 3.1, .95], [2.5, 2.75, .72], .17, rust, b); rod([3.7, 6.1, 2.3], [3.6, 6.6, 2.75], .17, rust, b);
   const l = when(new T.Group(), () => !f('ladder')); oil.add(l); l.position.set(5, 0, 6.3); l.rotation.x = -.16; for (const x of [-.55, .55]) rod([x, -.4, 1], [x * .9, 7.6, 1], .085, M.wood, l); for (let i = 0; i < 7; i++) rod([-.55, .5 + i, 1], [.55, .5 + i, 1], .06, M.wood, l); }
 // Cove Shore: Greaves's hide, made of canvas and spare fuel pipe
 { const g = PROP.hide = spot(-736, -358, 0, 1.5, 1.2), pipe = G([.29, .33, .35]); const p = when(new T.Group(), () => !f('pipe')); g.add(p); for (const z of [-4, 4]) { rod([-3, 0, z], [0, 6.4, z], .2, pipe, p); rod([3, 0, z], [0, 6.4, z], .2, pipe, p); } rod([0, 6.4, -5], [0, 6.4, 5], .22, pipe, p); const duck = mat('CANVAS', [.405, .395, .32], { double: true }), patch = mat('CANVAS', [.34, .36, .315], { double: true });

@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=7557fce0a0';
+import * as S from './shaders.js?v=ad1a76c9b9';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=7557fce0a0')).json();
+const W = await (await fetch('world.json?v=ad1a76c9b9')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
@@ -45,6 +45,7 @@ const J = { beach: [738, 108], trawler: [652, 176], cairn: [150, -250], yard: [-
 const PAD = { beach: 9, cairn: 21, yard: 17, landing: 12, overlook: 9, head: 10, point: 10 }, FLAT = { beach: 34, cairn: 95, yard: 175, landing: 85, overlook: 75, head: 120, point: 60 },        // level ground around each crossroads, in feet
   STUBS = [[[802, 84], [738, 108]], [[-105, 878], [-66, 960]], [[-232, -50], [-285, 10]], [[216, -226], [150, -250]], [[-452, 74], [-482, 97]]], CART = [-284, -38], BARE = new Set(['strand', 'shore', 'yard', 'cliff']);
 const TOP = Object.fromEntries(Object.keys(J).map((k) => [k, k === 'tower' || k === 'oil' ? W.base : natural(...J[k], inland(...J[k]))]));
+const pathPosts = [];
 const TRAILS = [
   ['beach', 'cairn', 'black', 'The Black Wood', [[694, 101], [648, 66], [575, -5], [500, -50], [430, -130], [330, -140], [235, -216]]],
   ['beach', 'trawler', 'strand', 'The Strand', [[716, 136], [688, 160]]],
@@ -246,7 +247,7 @@ const barked = (g, type) => { const u = g.attributes.uv; for (let i = 0; i < u.c
       for (let i = 0; i < 12; i++) { const a = qz(0, 6.28), r = qz(2.5, 7), k = qz(.35, .95); rock(Math.cos(a) * r, 5.6 + Math.sin(a) * r, Zr - 1.9, [k * 1.2, k, k * .8], M.rock, i % 3); } for (let i = 0; i < 13; i++) { const a = i / 13 * 6.283, k = qz(.4, .95); rock(Math.cos(a) * 8.6, 1 + (Math.sin(a) < 0 ? 1.3 : 0), Zr - 6.2 + Math.sin(a) * 6, [k * 1.5, k * .75, k], earth, i % 3); }
       { const q = new T.CircleGeometry(1, 40), o = add(q, mat('PUDDLE'), g); o.rotation.x = -Math.PI / 2; o.scale.set(7, 3.9, 1); o.position.set(0, 1.75, Zr - 6.4); } }
     const skip = (k) => PAD[k] ?? 4; for (let f = skip(t.a) + 6, i = 0; f < t.L - skip(t.b) - 6; f += 3, i++) { const u = f / t.L, p = t.pt(u), n = t.pt(u + .002), b = Math.atan2(n[1] - p[1], n[0] - p[0]), side = i % 2 ? 1 : -1, w = 8.6 + rr(-.5, .6), px = p[0] - Math.sin(b) * side * w, py = p[1] + Math.cos(b) * side * w, s = rr(.6, 1.25); if (rnd() < .85) stones.push({ p: at(px, py, height(px, py, LOOM) + s * .1), r: spin(), s: [s * 1.3, s * .85, s] });
-      if (i % 18 === 3 && t.kind !== 'cliff') { const h = height(px, py, LOOM), l = [rr(-.5, .5), rr(-.5, .5)]; rod([px, h - 1, -py], [px + l[0], h + 5, -py + l[1]], .42, M.wood, posts, .38); rod([px + l[0] * .78, h + 3.7, -py + l[1] * .78], [px + l[0], h + 5.05, -py + l[1]], .47, tops, posts, .44); } }
+      if (i % 18 === 3 && t.kind !== 'cliff') { const h = height(px, py, LOOM), l = [rr(-.5, .5), rr(-.5, .5)]; rod([px, h - 1, -py], [px + l[0], h + 5, -py + l[1]], .42, M.wood, posts, .38); pathPosts.push([px, py]); rod([px + l[0] * .78, h + 3.7, -py + l[1] * .78], [px + l[0], h + 5.05, -py + l[1]], .47, tops, posts, .44); } }
   });
   forest(boulder(2), M.rock, stones);
 
@@ -261,7 +262,7 @@ const barked = (g, type) => { const u = g.attributes.uv; for (let i = 0; i < u.c
 
   // a signpost at every crossroads, one arm for each path. The lettering weathered away long ago.
   const arm = mat('PAINT', [.60, .60, .55]);
-  for (const [k, dx, dy] of [['beach', -22, 8], ['cairn', 9, 13], ['yard', -14, -16], ['landing', 14, -13], ['overlook', -9, -11]]) {
+  for (const [k, dx, dy] of [['beach', -22, 8], ['cairn', 9, 13], ['yard', 22, -60], ['landing', 14, -13], ['overlook', -9, -11]]) {
     const x = J[k][0] + dx, y = J[k][1] + dy, h = height(x, y, LOOM); rod([x, h - 1, -y], [x, h + 10.5, -y], .42, M.wood, posts, .34); let n = 0;
     for (const t of TRAILS) if (t.a === k || t.b === k) { const p = t.pt(t.a === k ? 55 / t.L : 1 - 55 / t.L), g = new T.Group(); g.position.set(x, h + 9.6 - n++ * 1.5, -y); g.rotation.y = Math.atan2(p[1] - y, p[0] - x); posts.add(g); box(5, 1.05, .22, arm, 2.3, 0, 0, g); const tip = box(.75, .75, .22, arm, 4.8, 0, 0, g); tip.rotation.z = Math.PI / 4; }
   }
@@ -368,8 +369,8 @@ const V2 = (name, from, to, fov, sea, o = {}) => ({ name, from, to, fov, sea, ..
 const VIEWS = {
   beach: V2('Wreck Beach', [792, 88, 13], [694, 128, 17, true], 58, 'east', { tall: 4.5, place: 'beach' }),
   trawler: V2('The Trawler', [TX - 14, TY - 96, 6], [TX, TY, 13.5, true], 48, 'east', { place: 'trawler', back: 'beach' }),
-  cairn: V2('The Cairn', [216, -224, 15], [118, -262, 2], 60, 'east', { place: 'cairn', back: 'beach' }),
-  yard: V2('Tower Yard', [-246, -45, 25], [-368, 60, 46, true], 60, 'east', { place: 'yard', back: 'cairn', clear: [[...J.yard, 4.5], 17, 14] }),
+  cairn: V2('The Cairn', [216, -224, 15], [118, -262, 2], 60, 'east', { place: 'cairn', back: 'beach', clear: [[[150, -250, 3.4], 18, 12], [[159, -237, 8], 15, 16]] }),
+  yard: V2('Tower Yard', [-246, -45, 25], [-368, 60, 46, true], 60, 'east', { place: 'yard', back: 'cairn', clear: [[[...J.yard, 4.5], 17, 14]] }),
   tower: V2('The Lighthouse', [-447, 72, 7], [-492, 103, 10], 62, 'east', { place: 'tower', back: 'yard', tall: 1 }),
   oil: V2('Oil House', [-312, 104, 9], [-331, 230, 12], 56, 'north', { place: 'oil', back: 'yard' }),
   landing: V2('The Landing', [206, -852, 16], [280, -950, 0], 58, 'south', { place: 'landing', back: 'cairn' }),
@@ -415,9 +416,9 @@ function arrows() {
     list.push({ line: lay(pts, Math.max(0, k), 22) ?? [[160, 112], [160, 99]], text: label(V.fwd ? t.b : t.a), to: stage(t, V.i + s, V.fwd), toward: V.fwd ? t.b : t.a, t, min }, { line: toward(pts.slice().reverse()), text: 'BACK ' + label(V.fwd ? t.a : t.b), to: stage(t, V.i - s, !V.fwd), toward: V.fwd ? t.a : t.b, t, min }); }
   if (V.place) for (const t of TRAILS) { const to = t.a === V.place ? t.b : t.b === V.place ? t.a : null; if (!to) continue; const fwd = to === t.b, why = E.gate(to);
     const e = { text: label(to) + (why ? ` (${why})` : ''), shut: !!why, to: t.stages ? stage(t, fwd ? 1 : t.stages, fwd) : to, toward: to, t, min: (t.kind === 'yard' ? 2 : 10) / (t.stages + 1) }; list.push(e); const pts = walkway(t, fwd, 0, Math.min(t.L, 230)); if (to === V.back) { e.line = toward(pts); continue; }
-    const c = V.clear && px(at(V.clear[0][0], V.clear[0][1], height(V.clear[0][0], V.clear[0][1], LOOM) + V.clear[0][2])), over = (l) => c && l.some((p) => Math.abs(p[0] - c.x) < V.clear[1] && Math.abs(p[1] - c.y) < V.clear[2]);          // arrows keep off what stands in the middle of the crossing
+    const keep = (V.clear ?? []).map(([p, w, t]) => ({ ...px(at(p[0], p[1], height(p[0], p[1], LOOM) + p[2])), w, t })), c = keep[0], on = (l, k) => l.some((p) => Math.abs(p[0] - k.x) < k.w && Math.abs(p[1] - k.y) < k.t), over = (l) => keep.some((k) => on(l, k));          // arrows keep off what stands in the middle of the crossing
     let k = Math.ceil(((PAD[V.place] ?? 6) + 5) / 1.5); e.line = lay(pts, k); for (let n = 0; e.line && n < 110 && ((n < 12 && over(e.line)) || list.some((o) => o !== e && o.line && o.line.some((p) => e.line.some((v) => Math.hypot(p[0] - v[0], (p[1] - v[1]) * 1.5) < 13)))); n++) { const l = lay(pts, ++k); if (!l) break; e.line = l; }       // farther along its own path if two would touch
-    if (e.line && over(e.line)) { const up = Math.max(...e.line.map((p) => p[1])) - (c.y - V.clear[2] + 3); e.line = e.line.map((p) => [p[0] + c.x - e.line[0][0], p[1] - up]); }          // a road that runs on straight behind it: the arrow stands just above
+    if (e.line && c && on(e.line, c)) { const up = Math.max(...e.line.map((p) => p[1])) - (c.y - c.t + 3); e.line = e.line.map((p) => [p[0] + c.x - e.line[0][0], p[1] - up]); }          // a road that runs on straight behind it: the arrow stands just above
     if (!e.line) { const a = pts[Math.min(k, pts.length - 1)], left = a.ahead ? a.x < 160 : a.x > 160; e.line = left ? [[24, 112], [10, 112]] : [[296, 112], [310, 112]]; } }
   E.screen = screen; E.place = place; E.ways = list;
   const box4 = (l) => [Math.min(...l.map((p) => p[0])) - 9, Math.min(...l.map((p) => p[1])) - 7, Math.max(...l.map((p) => p[0])) + 9, Math.max(...l.map((p) => p[1])) + 7], meet = (a, b) => { const p = box4(a), r = box4(b); return p[0] < r[2] && r[0] < p[2] && p[1] < r[3] && r[1] < p[3]; };
@@ -475,5 +476,5 @@ function frame(now) {
   E.outline?.();
   if (++frames, now - since > 1000) { E.fps = Math.round(frames * 1000 / (now - since)); frames = 0; since = now; }
 }
-Object.assign(E, { reach, depth, dots, reseed: (v) => { seed = v; }, lantern, WOODS, ROCKS, seaOf, T, U, M, S, W, P, J, TX, TY, LOOM, TALL, TRAILS, VIEWS, V2, PROP, ART, CART, DROP, PALETTE, scene, inside, cam, tower, oil, painted, mat, add, box, rod, at, height, onLand, boulder, shard, tree, barked, noise, fbm, hash, rnd, rr, mix, ss, clamp, been, walked, look, go, arrows, under, screen, place, label, drawMap, setTime, row, tideAt, rising, clockText, fit, stage, q, $, DOWN, start() { fit(); requestAnimationFrame(frame); } });
+Object.assign(E, { posts: pathPosts, reach, depth, dots, reseed: (v) => { seed = v; }, lantern, WOODS, ROCKS, seaOf, T, U, M, S, W, P, J, TX, TY, LOOM, TALL, TRAILS, VIEWS, V2, PROP, ART, CART, DROP, PALETTE, scene, inside, cam, tower, oil, painted, mat, add, box, rod, at, height, onLand, boulder, shard, tree, barked, noise, fbm, hash, rnd, rr, mix, ss, clamp, been, walked, look, go, arrows, under, screen, place, label, drawMap, setTime, row, tideAt, rising, clockText, fit, stage, q, $, DOWN, start() { fit(); requestAnimationFrame(frame); } });
 export default E;
