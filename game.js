@@ -1,13 +1,13 @@
 // The game around the pictures: thoughts, items, time, weather, nights, saving, and the title screen.
-import { flame } from './flame.js?v=6a32fd413b';
-import E from './main.js?v=6a32fd413b';
-import { S, f, set, has, fresh, load } from './state.js?v=6a32fd413b';
-import { refresh } from './rooms.js?v=6a32fd413b';
-import './outdoors.js?v=6a32fd413b';
-import * as panels from './panels.js?v=6a32fd413b';
-import * as snd from './sound.js?v=6a32fd413b';
-import { DOCS, ITEMS, today } from './docs.js?v=6a32fd413b';
-import story, { STEPS, SPENT, weather } from './story.js?v=6a32fd413b';
+import { flame } from './flame.js?v=d812d20b55';
+import E from './main.js?v=d812d20b55';
+import { S, f, set, has, fresh, load } from './state.js?v=d812d20b55';
+import { refresh } from './rooms.js?v=d812d20b55';
+import './outdoors.js?v=d812d20b55';
+import * as panels from './panels.js?v=d812d20b55';
+import * as snd from './sound.js?v=d812d20b55';
+import { DOCS, ITEMS, today } from './docs.js?v=d812d20b55';
+import story, { STEPS, SPENT, weather } from './story.js?v=d812d20b55';
 const { $, q, U, VIEWS, PROP, rooms, T, cam, clamp, ss, mix } = E, fx = snd.fx, ui = $('ui'), sleep = (ms) => new Promise((r) => setTimeout(r, G.fast ? Math.min(ms, 4) : ms));
 let busy = 0, held = null, queue = [], onEmpty = [], playing = false, tempLight = 0, lineDone = null, cp = null, lastPoke = 0, clockT = 0, crossT = 0, save = null;
 
@@ -95,7 +95,7 @@ function lightning() {
   sign.uX.value = X; sign.uB.value.needsUpdate = true; return near;
 }
 function storm(t) {          // two or three quick strokes, then dark. The sky lights up, so the island stands black against it.
-  if (t > boltT) { boltAt = t; boltT = t + 3.5 + Math.random() * 6; const near = lightning(); if ($('title').classList.contains('on')) setTimeout(() => fx.thunder(), near ? 350 : 1300 + Math.random() * 1400); }
+  if (t > boltT) { boltAt = t; boltT = t + 3.5 + Math.random() * 6; const near = lightning(); if ($('title').classList.contains('on')) setTimeout(() => fx.thunder(), near ? 1100 : 2000 + Math.random() * 1800); }
   const a = t - boltAt, k = q.has('bolt') ? +q.get('bolt') : a < .09 ? 1 : a < .16 ? .15 : a < .26 ? .85 : a < .9 ? .5 * (1 - (a - .26) / .64) : 0; U.uAmb.value.multiplyScalar(.34 + .3 * beamOn + .2 * glare.k); U.uHor.value.multiplyScalar(.62).addScalar(.20 * k); U.uZen.value.multiplyScalar(.6).addScalar(.10 * k);
   sign.uK.value = k; if (!seaBase) seaBase = { p: cam.position.clone(), q: cam.quaternion.clone() }; const { x, z } = seaBase.p, T0 = U.uTime.value; U.uFog.value = .00046; U.uSwell.value.set(WAVE, x - 740, z + 250, Math.max(k, beamOn * .45 + glare.k * .45));
   const hill = (a) => Math.exp(Math.sin(a) - 1) * 2 - .93, swell = (X, Z) => WAVE * (1.05 * hill(X * .0125 - Z * .0030 - T0 * .80) + .85 * hill(X * .0110 + Z * .0185 - T0 * 1.04 + 1) + .50 * hill(X * .0120 + Z * .0380 - T0 * 1.40 + 2)), mean = (X, Z) => (swell(X - 12, Z) + swell(X, Z) + swell(X + 12, Z)) / 3;

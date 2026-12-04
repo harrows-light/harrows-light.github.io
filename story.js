@@ -1,7 +1,7 @@
 // The whole story: every scene's things to examine, every step, and every night. See STORYLINE.md and ACT1.md.
-import E from './main.js?v=6a32fd413b';
-import { S, f, set, has } from './state.js?v=6a32fd413b';
-import { refresh } from './rooms.js?v=6a32fd413b';
+import E from './main.js?v=d812d20b55';
+import { S, f, set, has } from './state.js?v=d812d20b55';
+import { refresh } from './rooms.js?v=d812d20b55';
 const { VIEWS, V2, P, J, TX, TY, CART, DOWN, PROP, height } = E, act = () => STEPS[S.step]?.act ?? 6;
 // ---------- the steps, in order. Each has three hints, from vague to nearly the answer. ----------
 const st = (id, act, done, ...hints) => ({ id, act, done, hints });
@@ -97,13 +97,13 @@ export default function story(G) {
   put('cairn', { ...h('cairn', '', [P.cairn[0], P.cairn[1], 3.4], [6, 4.5], null, { to: 'cairnclose' }), get name() { return f('cairnfell') ? 'THE FALLEN CAIRN' : 'THE CAIRN'; } });
   near('cairn', 'post', 'A POST WITH ARMS', 'A SIGNPOST', [159, -237, 8], [3.5, 5], { d: 14.5, h: 6.6, aim: 8.6, first: ['Three arms, one for each path.'], look: 'The weather\'s had the lettering, long since. I can feel where it was, but I can\'t make it out.' });
   view('cairnclose', { name: 'The cairn', from: [164.6, -243.4, 6.2], to: [150, -250, 3.3], fov: 50, sea: 'east', near: 'cairn', exits: out('cairn') });
-  const topple = () => G.scene(async () => { await G.line('A strip of red cloth, faded near to pink. It\'s caught fast between two stones.'); await G.line('I give it a good pull.'); set('cairnfell'); give('cloth'); refresh(); fx.stone(); fx.heavy(); G.mood('dread'); await G.cut('cairnclose'); await G.wait(260); fx.stone(); await G.wait(900); await G.line('The cloth comes out, and half the cairn comes with it. Oh... what have I done?'); });
+  const topple = () => G.scene(async () => { await G.line('A strip of red cloth, faded near to pink. It\'s caught fast between two stones.'); await G.line('I give it a good pull.'); set('cairnfell'); give('cloth'); refresh(); fx.rocks(); G.mood('dread'); await G.cut('cairnclose'); await G.wait(2600); await G.line('The cloth comes out, and half the cairn comes with it. Oh... what have I done?'); });
   put('cairnclose', h('cloth', 'A SCRAP OF RED CLOTH', [153.8, -248.2, 2.5], [.9, 1.3], topple, { if: () => !f('cairnfell') }), h('stones', 'THE STONES', [150, -250, 2.6], [4.4, 3], () => say('Slabs of shale, stacked without mortar.', 'Somebody took real pains over this. You don\'t build so carefully unless you mean a thing to stay put...'), { if: () => !f('cairnfell') }), h('cap', 'THE TOP STONE', [150, -250, 7], [1.6, .9], 'Worn smooth, as if many hands had rested here on the way past. More hands than ever lived on this rock...', { if: () => !f('cairnfell') }),
     h('left', 'WHAT\'S STILL STANDING', [148, -249, 3], [3, 1.6], 'I\'ll not lay a finger on the rest of it. I\'ve done harm enough.', { if: () => f('cairnfell') }));
   near('cairnclose', 'grave', 'SOMETHING PALE UNDER THE STONES', 'A SKELETON', [151.5, -250.6, .4], [2.6, 1.3], { d: 3.6, h: 5.2, aim: .2, fov: 46, size: [2, 1.2], if: () => f('cairnfell'), first: ['Oh, Lord... Those are bones. It\'s a person.', 'It was a grave, and I\'ve gone and pulled it down. Forgive me. I ought to have left you in peace...'], look: ['No name. Nothing to say who it was, or how long they\'ve lain here. The skull is turned toward the water. Everything on this island is turned toward the water...', 'I\'m sorry I disturbed your rest.'] });
 
   put('yard', h('cart', 'A HANDCART', [CART[0], CART[1], 2.5], [8, 5], null, { to: 'cart', if: () => !f('haul') && (f('cartAt') || 'yard') === 'yard' }), h('tow', 'THE LIGHTHOUSE', [...E.W.tower, 150, true], [34, 100], 'Dark from top to bottom, and the shutters closed on every floor. It has the look of a man holding his breath...'));
-  near('yard', 'well', 'A RING OF STONES', 'THE OLD WELL', [J.yard[0], J.yard[1], 5], [11, 11], { d: 15.5, h: 13, aim: 3.2, fov: 54, first: ['A well, and older than the lighthouse by a long way. There\'s no bucket. The rope\'s been cut...'], look: 'I drop in a stone, and I listen... and I listen. I never hear it touch bottom.' });
+  near('yard', 'well', 'A RING OF STONES', 'THE OLD WELL', [J.yard[0], J.yard[1], 5], [11, 11], { d: 15.5, h: 13, aim: 3.2, fov: 54, first: ['A well, and older than the lighthouse by a long way. There\'s no bucket. The rope\'s been cut...'], look: () => { fx.well(); say('I drop in a stone, and I listen... and I listen. I never hear it touch bottom.'); } });
   near('yard', 'sign', 'A POST WITH ARMS', 'A SIGNPOST', [J.yard[0] + 22, J.yard[1] - 60, 7], [3.2, 5], { d: 14.5, h: 6.6, aim: 8.4, first: ['A signpost, but the lettering is worn away.'], look: 'Whoever kept this place knew the way without it. I wish I did...' });
   view('cart', { name: 'The handcart', from: [CART[0] + 9, CART[1] - 19, 8], to: [CART[0] + 1, CART[1] - 2, 2], fov: 50, sea: 'east', near: 'yard', exits: out('yard') });
   put('cart', h('stone', 'A FLAT STONE', [CART[0] - 1.5, CART[1] - 9, .5], [2.4, 1.5], () => { fx.stone(); set('stone'); refresh(); say('That\'s just the height for a lever to rest on.'); }, { if: () => !f('stone') }),
