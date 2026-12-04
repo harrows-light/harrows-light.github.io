@@ -1,7 +1,7 @@
 // The whole story: every scene's things to examine, every step, and every night. See STORYLINE.md and ACT1.md.
-import E from './main.js?v=e5478c5a38';
-import { S, f, set, has } from './state.js?v=e5478c5a38';
-import { refresh } from './rooms.js?v=e5478c5a38';
+import E from './main.js?v=1e318da13e';
+import { S, f, set, has } from './state.js?v=1e318da13e';
+import { refresh } from './rooms.js?v=1e318da13e';
 const { VIEWS, V2, P, J, TX, TY, CART, DOWN, PROP, height } = E, act = () => STEPS[S.step]?.act ?? 6;
 // ---------- the steps, in order. Each has three hints, from vague to nearly the answer. ----------
 const st = (id, act, done, ...hints) => ({ id, act, done, hints });
@@ -342,7 +342,7 @@ export default function story(G) {
   // Where things stand close together, each gets just the space it's drawn in, with a gap between. ?crowd=1 lists any that still crowd each other.
   const FIT = {
     lamp: { panel: [114, 36, 168, 121], burner: [173, 30, 195, 111], turn: [124, 125, 186, 137], can: [191, 117, 211, 144], feed: [220, 84, 259, 143], sky: [0, 8, 106, 106] },
-    trawler: { name: [94, 71, 121, 89], side: [124, 80, 151, 100], tear: [153, 90, 197, 106] }, net: { lan: [148, 58, 184, 98], rope: [148, 26, 190, 54] }, deck: { winch: [124, 72, 177, 111], tackle: [183, 46, 204, 98] }, cairn: { cairn: [147, 70, 171, 97], post: [176, 68, 192, 101] }, tower: { claw: [104, 84, 130, 112] }, oil: { door: [147, 62, 168, 94], ladder: [174, 52, 190, 94] }, landing: { cartL: [204, 100, 236, 124], pin: [174, 98, 198, 119] }, dock: { post: [166, 56, 182, 86] },
+    trawler: { name: [94, 71, 121, 89], side: [124, 80, 151, 100], tear: [153, 90, 197, 106] }, net: { lan: [148, 58, 184, 98], rope: [148, 26, 190, 54] }, deck: { winch: [124, 72, 177, 111], tackle: [183, 46, 204, 98] }, cairn: { cairn: [147, 70, 171, 97], post: [176, 68, 192, 101] }, tower: { claw: [104, 84, 130, 112] }, oil: { door: [149, 63, 166, 96], ladder: [168, 54, 189, 97] }, landing: { cartL: [204, 100, 236, 124], pin: [174, 98, 198, 119] }, dock: { post: [166, 56, 182, 86] },
     ruin: { vault: [195, 70, 215, 104], bar: [219, 64, 240, 98] }, winch: { socket: [106, 88, 190, 130], steps: [138, 0, 198, 84] }, 'cairn-landing-1-back': { tree: [232, 26, 264, 64], rock: [236, 71, 274, 106] }, cove: { bag: [138, 70, 156, 92] },
     first: { shelf: [163, 48, 207, 104], cup: [98, 50, 135, 88], tank: [116, 92, 177, 130] }, 'first~shelf': { tins: [97, 44, 156, 73], wick: [161, 43, 190, 85] }, 'first~cup': { hammer: [157, 26, 192, 87], pegs: [108, 18, 153, 75], nails: [126, 104, 151, 132] }, firstdoor: { bits: [190, 97, 246, 133], door: [138, 42, 183, 114] },
     kitchen: { hearth: [127, 66, 173, 90], mantel: [127, 48, 173, 62], tab: [107, 94, 187, 132] }, yard: { well: [184, 24, 207, 52] }, cart: { wheel: [192, 99, 310, 148] }, keeper: { shE: [152, 37, 187, 60], trunk: [102, 74, 135, 102], table: [139, 64, 163, 85] }, study: { gun: [40, 52, 90, 67], harp: [52, 71, 80, 85], charge: [85, 71, 108, 88], shW: [194, 35, 227, 57] }, 'study~harp': { gun: [8, 24, 193, 55], harp: [70, 59, 203, 98] },

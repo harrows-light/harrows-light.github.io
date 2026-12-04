@@ -1,5 +1,5 @@
 // Real recordings, all public domain (see art/sounds.py), run through an old arcade machine's poor hearing. The sounds made in code below them are for the moment before they've loaded, and for the music. Atmosphere and music each have their own volume.
-import { CUTS, LOOPS } from './cuts.js?v=e5478c5a38';
+import { CUTS, LOOPS } from './cuts.js?v=1e318da13e';
 let A, air, score, fxBus, noiseBuf, verb; const L = {}, vol = { air: .8, music: .55, off: false }, rnd = (a, b) => a + Math.random() * (b - a);
 const gain = (v, to) => { const g = A.createGain(); g.gain.value = v; g.connect(to); return g; };
 const filt = (type, f, q, to) => { const b = A.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
@@ -144,7 +144,7 @@ const ONE = {
   thunder() { rec('thunder', .46, { r: .85, j: .1, pan: rnd(-.4, .4) }); }, call: (v = 1, dark = 0) => rec('call', .85 * v, { j: .07, wet: 'deep', lp: dark && Math.max(900, dark) }), cry: () => rec('cry', .95, { j: .05, wet: 'deep' }), hit() { rec('attack', 1); rec('slam', .7, { r: .6 }); tone({ f: 58, f2: 24, d: 1.6, v: .8 }); },
 }; real(fx, ONE, .5);
 real(fx, {
-  door(k = 'oak') { duck(1.2); const go = (n, v, ms, o) => later(ms, () => rec(n, v, o)); if (k === 'iron') { go('latch', .40, 0, room); go('hinge', .40, 180, hall); go('vault', .60, 1250, hall); } else { go('latch', .26, 0, room); go('creak', .42, 120, room); go('oak', .60, 1150, room); } },
+  door(k = 'oak') { duck(1.2); const go = (n, v, ms, o) => later(ms, () => rec(n, v, o)); if (k === 'iron') { go('latch', .18, 0, room); go('hinge', .17, 180, hall); go('vault', .24, 1250, hall); } else { go('latch', .26, 0, room); go('creak', .42, 120, room); go('oak', .60, 1150, room); } },
   bar() { duck(1.2); rec('knock', .44, { r: .7, wet: 1 }); later(160, () => rec('grind', .26, { r: 1.3 })); later(900, () => rec('slam', .60, { wet: .3 })); }, cart() { duck(2.2); for (const t of [0, 1500]) later(t, () => rec('cart', .62, { r: .85 })); later(400, () => rec('hinge', .14, { r: 1.2 })); },
   // the kitchen, through the floor: the table and then the shelves go over, and the rest is crockery and pans. Wood only once in each half (Dallin)
   wreck(half = 0) { duck(5); const hit = (k, v, n, r = .92) => rec(k, v, { n, r, j: .05, wet: .3, lp: k === 'wreck' ? 2000 : 2700 }); for (const [t, ...a] of half ? [[0, 'pans', .55, 2], [700, 'plate', .50, 0], [1250, 'crocks', .60, 2], [2000, 'wreck', .66, 0, .8], [2500, 'plate', .46, 5], [3100, 'plate', .42, 4], [3700, 'pans', .44, 3], [4500, 'plate', .36, 2]] : [[0, 'wreck', .70, 3, .8], [120, 'crocks', .60, 1], [1200, 'plate', .50, 5], [1750, 'pans', .55, 0], [2600, 'plate', .46, 1], [3000, 'crocks', .56, 0], [4200, 'plate', .42, 3]]) later(t + rnd(0, 70), () => hit(...a)); },
