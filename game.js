@@ -1,13 +1,13 @@
 // The game around the pictures: thoughts, items, time, weather, nights, saving, and the title screen.
-import { flame } from './flame.js?v=ad1a76c9b9';
-import E from './main.js?v=ad1a76c9b9';
-import { S, f, set, has, fresh, load } from './state.js?v=ad1a76c9b9';
-import { refresh } from './rooms.js?v=ad1a76c9b9';
-import './outdoors.js?v=ad1a76c9b9';
-import * as panels from './panels.js?v=ad1a76c9b9';
-import * as snd from './sound.js?v=ad1a76c9b9';
-import { DOCS, ITEMS, today } from './docs.js?v=ad1a76c9b9';
-import story, { STEPS, SPENT, weather } from './story.js?v=ad1a76c9b9';
+import { flame } from './flame.js?v=6387709aa2';
+import E from './main.js?v=6387709aa2';
+import { S, f, set, has, fresh, load } from './state.js?v=6387709aa2';
+import { refresh } from './rooms.js?v=6387709aa2';
+import './outdoors.js?v=6387709aa2';
+import * as panels from './panels.js?v=6387709aa2';
+import * as snd from './sound.js?v=6387709aa2';
+import { DOCS, ITEMS, today } from './docs.js?v=6387709aa2';
+import story, { STEPS, SPENT, weather } from './story.js?v=6387709aa2';
 const { $, q, U, VIEWS, PROP, rooms, T, cam, clamp, ss, mix } = E, fx = snd.fx, ui = $('ui'), sleep = (ms) => new Promise((r) => setTimeout(r, G.fast ? Math.min(ms, 4) : ms));
 let busy = 0, held = null, queue = [], onEmpty = [], playing = false, tempLight = 0, lineDone = null, cp = null, lastPoke = 0, clockT = 0, crossT = 0, save = null;
 
