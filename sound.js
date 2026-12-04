@@ -1,5 +1,5 @@
 // Real recordings, all public domain (see art/sounds.py), run through an old arcade machine's poor hearing. The sounds made in code below them are for the moment before they've loaded, and for the music. Atmosphere and music each have their own volume.
-import { CUTS, LOOPS } from './cuts.js?v=f6692af01b';
+import { CUTS, LOOPS } from './cuts.js?v=e5478c5a38';
 let A, air, score, fxBus, noiseBuf, verb; const L = {}, vol = { air: .8, music: .55, off: false }, rnd = (a, b) => a + Math.random() * (b - a);
 const gain = (v, to) => { const g = A.createGain(); g.gain.value = v; g.connect(to); return g; };
 const filt = (type, f, q, to) => { const b = A.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
@@ -85,7 +85,7 @@ export const fx = {
   // ---- walking. list: what's underfoot at each step.
   walk(list, gap = 430) { if (!list.length) return; if (A) { if (foot) foot.gain.setTargetAtTime(0, A.currentTime, .05); foot = gain(1, fxBus); } duck(list.length * gap / 1000); const keep = until; list.forEach((k, i) => later(i * gap + rnd(0, 45), () => { bus = foot && side(foot, i % 2 ? .22 : -.22); (STEP[k] ?? STEP.stone)(); if (now.rain > .25 && now.hush === 1 && now.wind > .04) grit({ n: 7, d: .13, f: 4600, v: .18 }); bus = null; })); until = keep; },
   wreck() { duck(3); for (const [t, k] of [[0, 1], [420, 0], [760, 2], [1300, 1], [1500, 0], [2100, 2], [2500, 1], [3050, 0]]) later(t + rnd(0, 110), () => { thump(rnd(46, 70), .95, .35); knock(rnd(90, 170), .9, .16); if (k) later(70, () => grit({ n: 22, d: .4, f: 1500, v: .6 })); if (k === 2) for (let i = 0; i < 7; i++) later(120 + i * 45 + rnd(0, 30), () => (i % 2 ? clank(rnd(480, 800), .10, .25) : tink(rnd(1700, 3600), .09))); }); },          // furniture being broken up, one floor down
-  step(k) { fx.walk([k, k], k === 'beast' ? 880 : 520); }, ladder(k = 'rung', n = 4) { fx.walk(Array(n).fill(k), 400); },
+  step(k) { fx.walk([k, k], /^beast/.test(k) ? 880 : 520); }, ladder(k = 'rung', n = 4) { fx.walk(Array(n).fill(k), 400); },
   door(k = 'oak') { duck(1); if (k === 'iron') { clank(150, .16, .8); later(160, () => groan(70, .9, .10)); later(950, () => { thump(55, .5, .4); clank(95, .2, 1.2); }); } else { knock(260, .2, .06); later(140, () => groan(150, .6, .07)); later(760, () => { thump(70, .5, .25); knock(120, .35, .14, 1); }); } },
   bar() { duck(.8); knock(130, .4, .12, 1); later(200, () => grit({ n: 30, d: .4, f: 700, q: 1.4, v: .5 })); later(620, () => { knock(95, .55, .16, 1); thump(60, .45); }); },
   cart() { duck(1.6); for (let i = 0; i < 15; i++) later(i * 115 + rnd(0, 40), () => { thump(rnd(48, 66), .34, .13); grit({ n: 9, d: .12, f: 1500, v: .4 }); if (i % 4 === 1) knock(rnd(150, 190), .22, .07); }); later(250, () => groan(330, .5, .035)); later(1000, () => groan(350, .5, .035)); },
@@ -116,7 +116,9 @@ const real = (o, l, d) => { for (const k in l) { const old = o[k], how = l[k]; o
 real(STEP, {
   sand: [['sand', .62]], shell: [['shell', .60]], weed: [['squelch', .34, 0, { r: .8 }], ['rock', .20, 10, { r: .85 }]], wade: [['wade', .70, 0, { r: .9 }]], duff: [['duff', .62, 0, { r: .9 }]], mud: [['mud', .60, 0, { r: .9 }]], gravel: [['gravel', .58]], grass: [['grass', .50]], rock: [['rock', .52]], wood: [['wood', .60, 0, room]], dock: [['dock', .66, 0, { r: .85 }]], deck: [['deck', .60, 0, { r: .92 }]],
   iron: [['iron', .46, 0, room]], stone: [['stone', .52, 0, hall]], wet: [['stone', .46, 0, hall], ['drop', .12, 40, { r: 1.3, wet: 1 }]], rung: [['rung', .60, 0, room]], scuff: [['scuff', .16]],
-  beast: [['thud', .85, 0, { r: .62, lp: 1100, wet: .3 }], ['slime', .50, 25, { r: .5, lp: 2600, wet: .3 }], ['mud', .62, 15, { r: .58, lp: 3000, wet: .3 }], ['creak', .10, 300, { r: .7, wet: .3 }]],          // him: a great weight on bare wet feet, and the boards under it
+  beast: [['thud', .55, 0, { r: .62, lp: 700, wet: .3 }], ['bare', .85, 10, { r: .70, lp: 4200, wet: .3 }], ['drop', .12, 330, { wet: .3 }], ['creak', .08, 300, { r: .7, wet: .3 }]],          // him: a great weight on bare wet feet, and the boards under it
+  beast2: [['thud', .40, 0, { r: .62, lp: 300 }], ['bare', .50, 10, { r: .70, lp: 800, wet: .2 }]],          // one floor down, through the boards
+  beast1: [['thud', .24, 0, { r: .62, lp: 210 }], ['bare', .27, 10, { r: .70, lp: 420, wet: .2 }]],          // two floors down, through boards and stone
 });
 const cloth = ['cloth', .30], T = {
   cloth: [['cloth', .42]], wood: [['knock', .42]], iron: [['clank', .40, 0, room]], tin: [['tin', .36]], glass: [['glass', .30, 0, room]], paper: [['paper', .42]], stone: [['pebble', .46]], rope: [['rope', .50]], water: [['drop', .46]], plant: [['plant', .40]], sand: [['scuff', .30, 0, { r: .8 }], ['sand', .24]], bone: [['bone', .30, 0, { r: .85 }]], flesh: [['slime', .42, 0, { r: .85 }]], fish: [['squelch', .46]], plaster: [['pebble', .34, 0, { r: 1.3 }]],
@@ -144,7 +146,8 @@ const ONE = {
 real(fx, {
   door(k = 'oak') { duck(1.2); const go = (n, v, ms, o) => later(ms, () => rec(n, v, o)); if (k === 'iron') { go('latch', .40, 0, room); go('hinge', .40, 180, hall); go('vault', .60, 1250, hall); } else { go('latch', .26, 0, room); go('creak', .42, 120, room); go('oak', .60, 1150, room); } },
   bar() { duck(1.2); rec('knock', .44, { r: .7, wet: 1 }); later(160, () => rec('grind', .26, { r: 1.3 })); later(900, () => rec('slam', .60, { wet: .3 })); }, cart() { duck(2.2); for (const t of [0, 1500]) later(t, () => rec('cart', .62, { r: .85 })); later(400, () => rec('hinge', .14, { r: 1.2 })); },
-  wreck() { duck(4); [[0, 3], [520, 0], [1100, 4], [1500, 1], [2300, 2], [2900, 5], [3500, 0], [4300, 3]].forEach(([t, n], i) => later(t + rnd(0, 90), () => rec('wreck', i % 2 ? .64 : .72, { n, r: .8, j: .08, wet: .3, lp: 2600 }))); },          // heard through the floor
+  // the kitchen, through the floor: the table and then the shelves go over, and the rest is crockery and pans. Wood only once in each half (Dallin)
+  wreck(half = 0) { duck(5); const hit = (k, v, n, r = .92) => rec(k, v, { n, r, j: .05, wet: .3, lp: k === 'wreck' ? 2000 : 2700 }); for (const [t, ...a] of half ? [[0, 'pans', .55, 2], [700, 'plate', .50, 0], [1250, 'crocks', .60, 2], [2000, 'wreck', .66, 0, .8], [2500, 'plate', .46, 5], [3100, 'plate', .42, 4], [3700, 'pans', .44, 3], [4500, 'plate', .36, 2]] : [[0, 'wreck', .70, 3, .8], [120, 'crocks', .60, 1], [1200, 'plate', .50, 5], [1750, 'pans', .55, 0], [2600, 'plate', .46, 1], [3000, 'crocks', .56, 0], [4200, 'plate', .42, 3]]) later(t + rnd(0, 70), () => hit(...a)); },
 });
 // ---- music: slow, low, and always ominous. A held drone with a sour note leaning on it, a bowed groan now and then, and a few notes that never settle. No mood is ever in a major key. ----
 const MOODS = { title: { root: 65.4, scale: [0, 1, 3, 6, 7, 8], p: .20, pad: .060, bow: .09 }, calm: { root: 69.3, scale: [0, 1, 3, 7, 8], p: .09, pad: .036, bow: .035 }, inside: { root: 65.4, scale: [0, 1, 3, 6, 7], p: .10, pad: .036, bow: .04 }, dread: { root: 61.7, scale: [0, 1, 6, 7, 13], p: .13, pad: .055, bow: .09 }, cave: { root: 55, scale: [0, 1, 6, 11], p: .09, pad: .055, bow: .09 }, hope: { root: 61.7, scale: [0, 3, 7, 8, 13], p: .18, pad: .050, bow: .05 }, none: { root: 55, scale: [0], p: 0, pad: .020, bow: 0 } }; let beat = 0, lastN = 0, bowed = 0;
