@@ -356,6 +356,10 @@ PUDDLE: /* glsl */`
   // rainwater blown in over the boards: dark and shining, with a ragged edge, and the wood soaked around it
   vec2 q=(vUv-.5)*2.; float g=fbm2(vUv*3.+vSeed*30.), f=n2(vUv*vec2(26.,9.)), a=1.-length(q)+(g-.5)*1.3+.10*(f-.5); if(a<.10) discard; float w=step(.24,a); if(w<.5&&fract((gl_FragCoord.x+gl_FragCoord.y)*.5)<.25) discard;
   float sh=smoothstep(.50,.62,n2(vW.xz*vec2(.9,2.4)+3.+uTime*.05)); alb=mix(vec3(.105,.10,.09)*(.8+.4*f),vec3(.085,.105,.112)+vec3(.15,.175,.18)*sh,w); if(w>.5&&a<.29) alb=vec3(.23,.26,.26); wet=1.;`,
+OILPOOL: /* glsl */`
+  // lamp oil and old rust, soaked into the flagstones: almost black, with a slow shine on it
+  vec2 q=(vUv-.5)*2.; float g=fbm2(vUv*2.6+vSeed*30.), f=n2(vUv*vec2(22.,14.)), a=1.-length(q)+(g-.5)*1.5+.08*(f-.5); if(a<.12) discard; float w=step(.25,a); if(w<.5&&fract((gl_FragCoord.x+gl_FragCoord.y)*.5)<.25) discard;
+  float sh=smoothstep(.60,.70,n2(vW.xz*vec2(1.6,3.6)+7.)); alb=mix(vec3(.085,.070,.052)*(.8+.4*f),vec3(.030,.029,.028)+vec3(.13,.115,.085)*sh,w); if(w>.5&&a<.30) alb=vec3(.17,.14,.095); wet=1.;`,
 FLAKED: /* glsl */`
   // painted iron by the sea: chalky paint, grime run down it, and rust lifting it off in scabs. dado: soot, thickest at the middle
   float k=vSeed*20., g=fbm3(vL*.8+k), f=fbm3(vL*3.4+k), s=fbm3(vL*vec3(3.6,.45,3.6)+k), ch=g*.58+f*.42; alb=tint*(.82+.30*f)*(1.-.34*smoothstep(.47,.64,s)); alb=mix(alb,vec3(.33,.24,.16)*(.8+.4*f),.55*smoothstep(.50,.62,s)*smoothstep(.46,.55,ch));
