@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=19f463c06c';
+import * as S from './shaders.js?v=c66772b9af';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=19f463c06c')).json();
+const W = await (await fetch('world.json?v=c66772b9af')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
@@ -369,7 +369,7 @@ const VIEWS = {
   beach: V2('Wreck Beach', [792, 88, 13], [694, 128, 17, true], 58, 'east', { tall: 4.5, place: 'beach' }),
   trawler: V2('The Trawler', [TX - 14, TY - 96, 6], [TX, TY, 13.5, true], 48, 'east', { place: 'trawler', back: 'beach' }),
   cairn: V2('The Cairn', [216, -224, 15], [118, -262, 2], 60, 'east', { place: 'cairn', back: 'beach' }),
-  yard: V2('Tower Yard', [-232, -52, 34], [-372, 56, 34, true], 66, 'east', { place: 'yard', back: 'cairn' }),
+  yard: V2('Tower Yard', [-246, -45, 25], [-368, 60, 46, true], 60, 'east', { place: 'yard', back: 'cairn', clear: [[...J.yard, 4.5], 17, 14] }),
   tower: V2('The Lighthouse', [-447, 72, 7], [-492, 103, 10], 62, 'east', { place: 'tower', back: 'yard', tall: 1 }),
   oil: V2('Oil House', [-312, 104, 9], [-331, 230, 12], 56, 'north', { place: 'oil', back: 'yard' }),
   landing: V2('The Landing', [206, -852, 16], [280, -950, 0], 58, 'south', { place: 'landing', back: 'cairn' }),
@@ -415,7 +415,9 @@ function arrows() {
     list.push({ line: lay(pts, Math.max(0, k), 22) ?? [[160, 112], [160, 99]], text: label(V.fwd ? t.b : t.a), to: stage(t, V.i + s, V.fwd), toward: V.fwd ? t.b : t.a, t, min }, { line: toward(pts.slice().reverse()), text: 'BACK ' + label(V.fwd ? t.a : t.b), to: stage(t, V.i - s, !V.fwd), toward: V.fwd ? t.a : t.b, t, min }); }
   if (V.place) for (const t of TRAILS) { const to = t.a === V.place ? t.b : t.b === V.place ? t.a : null; if (!to) continue; const fwd = to === t.b, why = E.gate(to);
     const e = { text: label(to) + (why ? ` (${why})` : ''), shut: !!why, to: t.stages ? stage(t, fwd ? 1 : t.stages, fwd) : to, toward: to, t, min: (t.kind === 'yard' ? 2 : 10) / (t.stages + 1) }; list.push(e); const pts = walkway(t, fwd, 0, Math.min(t.L, 230)); if (to === V.back) { e.line = toward(pts); continue; }
-    let k = Math.ceil(((PAD[V.place] ?? 6) + 5) / 1.5); e.line = lay(pts, k); for (let n = 0; e.line && n < 110 && list.some((o) => o !== e && o.line && o.line.some((p) => e.line.some((v) => Math.hypot(p[0] - v[0], (p[1] - v[1]) * 1.5) < 13))); n++) { const l = lay(pts, ++k); if (!l) break; e.line = l; }       // farther along its own path if two would touch
+    const c = V.clear && px(at(V.clear[0][0], V.clear[0][1], height(V.clear[0][0], V.clear[0][1], LOOM) + V.clear[0][2])), over = (l) => c && l.some((p) => Math.abs(p[0] - c.x) < V.clear[1] && Math.abs(p[1] - c.y) < V.clear[2]);          // arrows keep off what stands in the middle of the crossing
+    let k = Math.ceil(((PAD[V.place] ?? 6) + 5) / 1.5); e.line = lay(pts, k); for (let n = 0; e.line && n < 110 && ((n < 12 && over(e.line)) || list.some((o) => o !== e && o.line && o.line.some((p) => e.line.some((v) => Math.hypot(p[0] - v[0], (p[1] - v[1]) * 1.5) < 13)))); n++) { const l = lay(pts, ++k); if (!l) break; e.line = l; }       // farther along its own path if two would touch
+    if (e.line && over(e.line)) { const up = Math.max(...e.line.map((p) => p[1])) - (c.y - V.clear[2] + 3); e.line = e.line.map((p) => [p[0] + c.x - e.line[0][0], p[1] - up]); }          // a road that runs on straight behind it: the arrow stands just above
     if (!e.line) { const a = pts[Math.min(k, pts.length - 1)], left = a.ahead ? a.x < 160 : a.x > 160; e.line = left ? [[24, 112], [10, 112]] : [[296, 112], [310, 112]]; } }
   E.screen = screen; E.place = place; E.ways = list;
   const box4 = (l) => [Math.min(...l.map((p) => p[0])) - 9, Math.min(...l.map((p) => p[1])) - 7, Math.max(...l.map((p) => p[0])) + 9, Math.max(...l.map((p) => p[1])) + 7], meet = (a, b) => { const p = box4(a), r = box4(b); return p[0] < r[2] && r[0] < p[2] && p[1] < r[3] && r[1] < p[3]; };

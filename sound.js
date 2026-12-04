@@ -15,9 +15,9 @@ export function start() {
 }
 export const setVolume = (k, v) => { vol[k] = v; if (A) (k === 'air' ? air : score).gain.setTargetAtTime(v, A.currentTime, .1); }, volumes = vol;
 // ---- atmosphere ----
-const now = { rain: 0, wind: .3, sea: .5, hush: 1, fire: 0, cave: 0, drip: 0, mood: 'calm' }; export const ambience = (o) => Object.assign(now, o);
+const now = { out: 1, rain: 0, wind: .3, sea: .5, hush: 1, fire: 0, cave: 0, drip: 0, mood: 'calm' }; export const ambience = (o) => Object.assign(now, o);
 function weather() { if (!A) return; const t = A.currentTime, s = (p, v, c = 1) => p.setTargetAtTime(v, t, c), gust = .6 + .4 * Math.sin(t * .23) * Math.sin(t * .11 + 2), swell = .35 + .65 * Math.pow(.5 + .5 * Math.sin(t * .62 + Math.sin(t * .13) * 2), 1.7);
-  s(L.muffle.frequency, 180 + 17000 * Math.pow(now.hush, 2.2), .25); s(L.rain.gain, now.rain * .20 * now.hush); s(L.patter.gain, now.rain * (now.hush < .9 ? .34 : .12)); s(L.wind.gain, now.wind * gust * .55, .8); s(L.windF.frequency, 220 + 260 * gust, .8); s(L.howl.gain, now.wind * Math.max(0, gust - .55) * 1.7 * (now.hush < .9 ? 1.5 : .7), .9); s(L.howlF.frequency, 380 + 330 * gust, 1.1); s(L.sea.gain, now.sea * swell * .8, .5); s(L.seaF.frequency, 260 + 700 * swell, .5); s(L.fire.gain, now.fire * .16); s(L.cave.gain, now.cave * .8);
+  s(L.muffle.frequency, 180 + 17000 * Math.pow(now.hush, 2.2), .25); s(L.rain.gain, now.out * now.rain * .20 * now.hush); s(L.patter.gain, now.out * now.rain * (now.hush < .9 ? .34 : .12)); s(L.wind.gain, now.out * now.wind * gust * .55, .8); s(L.windF.frequency, 220 + 260 * gust, .8); s(L.howl.gain, now.out * now.wind * Math.max(0, gust - .55) * 1.7 * (now.hush < .9 ? 1.5 : .7), .9); s(L.howlF.frequency, 380 + 330 * gust, 1.1); s(L.sea.gain, now.out * now.sea * swell * .8, .5); s(L.seaF.frequency, 260 + 700 * swell, .5); s(L.fire.gain, now.fire * .16); s(L.cave.gain, now.cave * .8);
   if (now.fire && Math.random() < .5) blip({ f: rnd(900, 3200), d: .02, v: rnd(.01, .05), noise: 1 }); if (now.drip && Math.random() < .12 * now.drip) { const f = rnd(700, 1500), keep = until; tone({ f, f2: f * 1.7, d: .09, v: .05, wet: 1 }); until = keep; } }
 // ---- building blocks ----
 let lag = 0, until = 0, bus = null; export const made = { n: 0 };          // lag: seconds from now that a sound starts. until: when the last one is over. made: how many there have been

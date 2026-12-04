@@ -1,13 +1,13 @@
 // The game around the pictures: thoughts, items, time, weather, nights, saving, and the title screen.
-import { flame } from './flame.js?v=19f463c06c';
-import E from './main.js?v=19f463c06c';
-import { S, f, set, has, fresh, load } from './state.js?v=19f463c06c';
-import { refresh } from './rooms.js?v=19f463c06c';
-import './outdoors.js?v=19f463c06c';
-import * as panels from './panels.js?v=19f463c06c';
-import * as snd from './sound.js?v=19f463c06c';
-import { DOCS, ITEMS, today } from './docs.js?v=19f463c06c';
-import story, { STEPS, SPENT, weather } from './story.js?v=19f463c06c';
+import { flame } from './flame.js?v=c66772b9af';
+import E from './main.js?v=c66772b9af';
+import { S, f, set, has, fresh, load } from './state.js?v=c66772b9af';
+import { refresh } from './rooms.js?v=c66772b9af';
+import './outdoors.js?v=c66772b9af';
+import * as panels from './panels.js?v=c66772b9af';
+import * as snd from './sound.js?v=c66772b9af';
+import { DOCS, ITEMS, today } from './docs.js?v=c66772b9af';
+import story, { STEPS, SPENT, weather } from './story.js?v=c66772b9af';
 const { $, q, U, VIEWS, PROP, rooms, T, cam, clamp, ss, mix } = E, fx = snd.fx, ui = $('ui'), sleep = (ms) => new Promise((r) => setTimeout(r, G.fast ? Math.min(ms, 4) : ms));
 let busy = 0, held = null, queue = [], onEmpty = [], playing = false, tempLight = 0, lineDone = null, cp = null, lastPoke = 0, clockT = 0, crossT = 0, save = null;
 
@@ -56,7 +56,9 @@ $('pzout').onclick = (e) => { e.stopPropagation(); panels.close(); }; $('doc').o
 
 // ---------- time, weather, light and sound ----------
 function spend(min) { S.min += min; } const bright = () => { const s = E.row(S.min); return ss(-8, 10, s[0]); };
-function ambient() { const V = VIEWS[E.here], R = V.room && rooms[V.room], w = weather(), cave = ['cavestairs', 'gallery', 'altar', 'cellar'].includes(V.room), shore = R ? .25 : ['beach', 'trawler', 'landing', 'point', 'cove', 'overlook'].includes(V.place ?? V.near) ? .8 : V.trail ? .22 : .35; snd.ambience({ rain: cave || calm ? 0 : w.rain, wind: cave ? .04 : w.wind, sea: ['gallery', 'altar'].includes(V.room) ? .7 : shore, hush: R?.hush ?? 1, fire: R?.fire && f(R.fire.key) && V.room !== 'lamp' ? 1 : 0, cave: cave ? .5 : 0, drip: cave ? 1 : 0, mood: !playing ? 'title' : mood ?? (f('turning') ? 'dread' : cave ? 'cave' : G.isNight() ? 'dread' : R ? 'inside' : 'calm') }); }
+// how much of the weather gets in: all of it outdoors, about half through the tower's broken door, and next to nothing once that door is up. The wreck is torn open, so she keeps a little more.
+const TOWER = ['first', 'stair', 'kitchen', 'keeper', 'study', 'watch', 'lamp'], SHIP = ['wheelhouse', 'cabin', 'engine', 'hold'], letIn = (room) => !room ? 1 : TOWER.includes(room) ? f('barred') ? .07 : .45 : SHIP.includes(room) ? .3 : .12;
+function ambient() { const V = VIEWS[E.here], R = V.room && rooms[V.room], w = weather(), cave = ['cavestairs', 'gallery', 'altar', 'cellar'].includes(V.room), shore = R ? .4 : ['beach', 'trawler', 'landing', 'point', 'cove', 'overlook'].includes(V.place ?? V.near) ? .8 : V.trail ? .22 : .35; snd.ambience({ out: cave ? 1 : letIn(V.room), rain: cave || calm ? 0 : w.rain, wind: cave ? .04 : w.wind, sea: ['gallery', 'altar'].includes(V.room) ? .7 : shore, hush: R?.hush ?? 1, fire: R?.fire && f(R.fire.key) && V.room !== 'lamp' ? 1 : 0, cave: cave ? .5 : 0, drip: cave ? 1 : 0, mood: !playing ? 'title' : mood ?? (f('turning') ? 'dread' : cave ? 'cave' : G.isNight() ? 'dread' : R ? 'inside' : 'calm') }); }
 const DIRS = { N: 0, E: 90, S: 180, W: 270 }, off = (v) => v.set(0, 0, 0), tmp = new T.Vector3(); let sky = {}, beamOn = 0, thunderT = 20, blinkT = 0;
 // ---------- the title: the night before, from our own bow ----------
 VIEWS.bow = { name: 'The bow', from: [1060, 66, 17, true], to: [-500, 100, 145, true], fov: 50, sea: 'east', tall: 2.4 };
@@ -114,7 +116,7 @@ function drawBow(t, k, stem) {          // painted over the scene, dot by dot: t
 function lights(t) {
   E.post.uniforms.uPunch.value = VIEWS[E.here].room ? .8 : .5;
   const V = VIEWS[E.here], R = V.room && rooms[V.room], atSea = E.here === 'bow', w = atSea ? STORM : weather(), shine = atSea || (f('lampLit') && !f('dead')), turn = atSea || (shine && f('turning')), ph = (t / 10) % 1; beamOn = atSea ? seaBase ? 1 - ss(5, 34, offBeam(t)) : 0 : turn && !R ? ss(0, .05, ph) * (1 - ss(.30, .38, ph)) : 0; sky = E.setTime(S.min, { ...w, beam: beamOn * (1 - sky.day || 0) }); const L = U.uLampP.value, C = U.uLampC.value; C.forEach(off);
-  PROP.boat.visible = !atSea; PROP.sign.visible = atSea; U.uSwell.value.set(0, cam.position.x - 740, cam.position.z + 250, 0); PROP.sea.material.blending = atSea ? T.NoBlending : T.NormalBlending; if (!atSea && crew?.visible) { crew.visible = false; U.uBoat.value.copy(PROP.boat.matrixWorld).invert(); } if (atSea) PROP.wind.set(-4, -42, 34); else PROP.wind.set(-8, -42, 3); if (atSea) storm(t); else if (thunderT < .35 && Math.random() < .6) { U.uAmb.value.addScalar(.5); U.uHor.value.addScalar(.3); }
+  PROP.scratch.visible = E.here === 'tower~claw'; PROP.scratchFar.visible = E.here === 'tower'; PROP.boat.visible = !atSea; PROP.sign.visible = atSea; U.uSwell.value.set(0, cam.position.x - 740, cam.position.z + 250, 0); PROP.sea.material.blending = atSea ? T.NoBlending : T.NormalBlending; if (!atSea && crew?.visible) { crew.visible = false; U.uBoat.value.copy(PROP.boat.matrixWorld).invert(); } if (atSea) PROP.wind.set(-4, -42, 34); else PROP.wind.set(-8, -42, 3); if (atSea) storm(t); else if (thunderT < .35 && Math.random() < .6) { U.uAmb.value.addScalar(.5); U.uHor.value.addScalar(.3); }
   const lamp = (i, p, r, c, k) => { L[i].set(p.x, p.y, p.z, r); C[i].set(...c).multiplyScalar(k); }, fl = 1 + .05 * Math.sin(t * 11) + .04 * Math.sin(t * 17.3), carry = (has('lantern') && f('lit') && !f('doused')) || tempLight > 0;
   if (carry) { tmp.set(...(V.lamp ?? [1.4, -1.3, -2.4])).applyMatrix4(cam.matrixWorld); if (R) lamp(0, tmp, (R.reach ?? (R.sea ? 15 : 10.5)) * 1.18, [1.52, 1.24, .87], (VIEWS[E.here].of ? .85 : E.here.includes('~') ? .5 : 1) * fl * (tempLight > 0 ? .7 : 1)); else if (sky.day < .5) lamp(0, tmp, 17, [1.2, .86, .48], (1 - sky.day * 2) * fl); }
   if (R && !R.glass) { U.uFog.value = 0; U.uRain.value = 0; U.uPour.value = 0; off(U.uKey.value); const day = sky.day, g = R.g, wins = R.win.map((x) => { const opened = x.bare || f(x.key), turnTo = Math.max(0, Math.cos((sky.sz - DIRS[x.dir]) * Math.PI / 180)); return { at: g.localToWorld(new T.Vector3(...x.at)), k: (opened ? 1 : .13) * (.5 + .6 * turnTo) * (day + .10 * sky.moon) * (R.winK ?? 1) }; }).sort((a, b) => b.k - a.k); if (R.sky) U.uAmb.value.multiplyScalar(R.sky === true ? .62 : R.sky); else U.uAmb.value.set(.060, .098, .118).multiplyScalar((R.open > .12 ? 1.75 : 1) * (carry ? 1 : 1.2 + 1.3 * day)).addScaledVector(tmp.set(.30, .35, .36), R.open * day * .8 * Math.max(.12, wins[0] ? Math.min(1, wins[0].k * 1.2) : R.open * 2)); wins.slice(0, 2).forEach((x, i) => lamp(1 + i, x.at, 11, [1.0, 1.12, 1.24], Math.min(x.k * 1.4, .20 + .22 * x.k))); if (R.fire && f(R.fire.key)) lamp(2, g.localToWorld(new T.Vector3(...R.fire.at)), R.fire.r ?? 7, R.fire.c ?? [1.05, .78, .50], fl); }
@@ -140,7 +142,7 @@ E.busy = () => { if (queue.length) { next(); return true; } return busy || panel
 E.gate = (to) => { if (to === 'trawler' && E.tideAt(S.min) > 7) return 'UNDER WATER'; if (E.here === 'trawler' && to === 'beach' && E.tideAt(S.min) > 7) return 'UNDER WATER'; if (to === 'cove' && !f('steps')) return 'THE STEPS ARE WINCHED UP'; if (f('haul') && !['cairn', 'landing', 'point', 'yard', 'tower'].includes(to)) return 'NOT WITH THE CART'; return null; };
 E.step = (e) => { hold(null); tip(); if (e.shut) { fx.no(); if (e.shut === true || e.toward) { if (e.toward && E.tideAt(S.min) > 7 && (e.toward === 'trawler' || E.here === 'trawler')) return strand(); if (e.toward === 'cove') G.say('It\'s a thirty-foot drop, and the steps are winched up.'); else if (f('haul')) G.say('That path is too rough for the cart.'); } advance(); return false; }
   const V = VIEWS[E.here], outdoor = !V.room && e.toward; if (outdoor && f('turning') && !f('end')) { if (!beamOn) { S.dark++; if (S.dark > 2) { caught('cross'); return false; } S.dark === 1 ? fx.breath() : fx.scrape(); G.say(S.dark === 1 ? 'Something moved when I did... and stopped when I did. I\'d best wait for the light.' : 'It\'s nearer. Only in the light, now. Only in the light...'); return false; } }
-  else if (outdoor && G.isNight()) { const from = V.trail ? (V.fwd ? V.trail.a : V.trail.b) : V.place, away = FAR[e.toward] > FAR[from]; if (away) { S.dark++; if (S.dark === 1) { fx.callFar(); G.say('I\'ve no business being out in this dark. It\'s too thick. It\'s the dark you get at the bottom of things... I\'d best get back to the tower.'); return false; } if (S.dark === 2) { fx.breath(); G.say('Something is watching me. I don\'t hear it. I don\'t see it. I only know, the way a rabbit knows... I\'d best get back to the lighthouse.'); return false; } caught('dark'); return false; } }
+  else if (outdoor && G.isNight()) { const from = V.trail ? (V.fwd ? V.trail.a : V.trail.b) : V.place, away = FAR[e.toward] > FAR[from]; if (away) { S.dark++; if (S.dark === 1) { fx.callFar(); G.say('I\'ve no business being out in this dark. It\'s too thick. It\'s the dark you get at the bottom of things... I\'d best get back to the tower.'); return false; } if (S.dark === 2) { fx.breath(); G.say('I heard something move out there, and close by... I\'d best get back to the lighthouse.'); return false; } caught('dark'); return false; } }
   spend(e.min ?? 0); return true; };
 // what's underfoot, and how far it is to walk
 const SOIL = { black: 'duff', strand: 'sand', birch: 'gravel', dead: 'gravel', yard: 'gravel', crooked: 'duff', blown: 'mud', cliff: 'rock', shore: 'shell', beach: 'sand', trawler: 'weed', cairn: 'grass', tower: 'gravel', oil: 'gravel', landing: 'gravel', point: 'rock', head: 'grass', overlook: 'rock', cove: 'shell' }, FLOORS = { cellar: 'stone', vault: 'stone', oilroom: 'stone', cavestairs: 'wet', gallery: 'wet', altar: 'wet', lamp: 'iron', engine: 'iron', wheelhouse: 'deck', cabin: 'deck', hold: 'deck' }, SPOT = { dock: 'dock', behind: 'grass', stern: 'deck', yard: 'grass' };
