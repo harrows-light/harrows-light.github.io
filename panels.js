@@ -1,5 +1,5 @@
 // Hands-on puzzles, drawn pixel by pixel at 320 x 180 over a dimmed scene. Each one is a real mechanism.
-import { S, f, set } from './state.js?v=785ec213bb';
+import { S, f, set } from './state.js?v=6aa350f34d';
 const $ = (id) => document.getElementById(id), cv = $('pz'), PI = Math.PI; let g = cv.getContext('2d'), cur = null, hot = null, api = {}, t0 = 0;
 export const setup = (o) => { api = o; }, isOpen = () => cur, zones = () => cur?.zones() ?? [];
 const FONT = Object.fromEntries('A25755 B65656 C34443 D65556 E74647 F74644 G34553 H55755 I72227 J11152 K55655 L44447 M57755 N57775 O25552 P65644 Q25563 R65655 S34216 T72222 U55557 V55552 W55775 X55255 Y55222 Z71247 075557 126227 271747 371717 455711 574717 674757 771111 875757 975717 .00002 :02020 -00700 +02720 ?71202 !22202 ,00024 /11244'.split(' ').map((s) => [s[0], s.slice(1)]));
