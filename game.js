@@ -1,13 +1,13 @@
 // The game around the pictures: thoughts, items, time, weather, nights, saving, and the title screen.
-import { flame } from './flame.js?v=f48b18e0e4';
-import E from './main.js?v=f48b18e0e4';
-import { S, f, set, has, fresh, load } from './state.js?v=f48b18e0e4';
-import { refresh } from './rooms.js?v=f48b18e0e4';
-import './outdoors.js?v=f48b18e0e4';
-import * as panels from './panels.js?v=f48b18e0e4';
-import * as snd from './sound.js?v=f48b18e0e4';
-import { DOCS, ITEMS, today } from './docs.js?v=f48b18e0e4';
-import story, { STEPS, SPENT, weather } from './story.js?v=f48b18e0e4';
+import { flame } from './flame.js?v=7557fce0a0';
+import E from './main.js?v=7557fce0a0';
+import { S, f, set, has, fresh, load } from './state.js?v=7557fce0a0';
+import { refresh } from './rooms.js?v=7557fce0a0';
+import './outdoors.js?v=7557fce0a0';
+import * as panels from './panels.js?v=7557fce0a0';
+import * as snd from './sound.js?v=7557fce0a0';
+import { DOCS, ITEMS, today } from './docs.js?v=7557fce0a0';
+import story, { STEPS, SPENT, weather } from './story.js?v=7557fce0a0';
 const { $, q, U, VIEWS, PROP, rooms, T, cam, clamp, ss, mix } = E, fx = snd.fx, ui = $('ui'), sleep = (ms) => new Promise((r) => setTimeout(r, G.fast ? Math.min(ms, 4) : ms));
 let busy = 0, held = null, queue = [], onEmpty = [], playing = false, tempLight = 0, lineDone = null, cp = null, lastPoke = 0, clockT = 0, crossT = 0, save = null;
 
@@ -64,21 +64,27 @@ const DIRS = { N: 0, E: 90, S: 180, W: 270 }, off = (v) => v.set(0, 0, 0), tmp =
 VIEWS.bow = { name: 'The bow', from: [1060, 66, 17, true], to: [-500, 100, 145, true], fov: 50, sea: 'east', tall: 2.4 };
 const STORM = { rain: .93, dark: .5, wind: 1, fog: 0 }, WAVE = 11.5, FOOT = new T.Vector3(1, 9.4, 0); let boltT = 1.4, boltAt = -9, seaBase = null, crew = null, crash = -9, sunk = 0;
 // the name stands in the sky far behind the island. In the dark it's all but lost. Lightning strikes behind it and shows its shape, and the light only just reaches it as it passes.
-const sign = { uT: { value: new T.TextureLoader().load('art/ui_title.png') }, uB: { value: null }, uK: { value: 0 }, uX: { value: 160 }, uL: { value: new T.Vector2(154, 70) }, uD: { value: new T.Vector3() } }, boltC = Object.assign(document.createElement('canvas'), { width: 320, height: 180 });
+const sign = { uT: { value: new T.TextureLoader().load('art/ui_title.png') }, uB: { value: null }, uK: { value: 0 }, uX: { value: 160 }, uL: { value: new T.Vector2(154, 70) }, uD: { value: new T.Vector3() }, uTime: U.uTime }, boltC = Object.assign(document.createElement('canvas'), { width: 320, height: 180 });
 { const b = sign.uB.value = new T.CanvasTexture(boltC); for (const x of [b, sign.uT.value]) { x.minFilter = x.magFilter = T.NearestFilter; x.generateMipmaps = false; }
-  const FAR = 4200, h = 2 * FAR * Math.tan(25 * Math.PI / 180), m = PROP.sign = new T.Mesh(new T.PlaneGeometry(h * 16 / 9, h), new T.ShaderMaterial({ uniforms: sign, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, vertexShader: 'varying vec2 p; void main(){ p=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec2 p; uniform sampler2D uT, uB; uniform float uK, uX; uniform vec2 uL; uniform vec3 uD;
-    void main(){ vec2 q=vec2(p.x*320.,(1.-p.y)*180.); vec3 s=texture2D(uT,p).rgb; float b=texture2D(uB,p).r*smoothstep(.25,.5,uK), near=exp(-pow((q.x-uX)/70.,2.));
-      vec2 v=q-uL; float lit=uD.z*(.82*smoothstep(uD.x+16.,uD.x-16.,q.x)+.5*exp(-pow((q.x-uD.x)/24.,2.)));
+  const FAR = 4200, h = 2 * FAR * Math.tan(25 * Math.PI / 180), m = PROP.sign = new T.Mesh(new T.PlaneGeometry(h * 16 / 9, h), new T.ShaderMaterial({ uniforms: sign, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, vertexShader: 'varying vec2 p; void main(){ p=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec2 p; uniform sampler2D uT, uB; uniform float uK, uX; uniform vec2 uL; uniform vec3 uD; uniform float uTime;
+    float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
+    float cloud(vec2 q){ q.x+=uTime*1.6; return n2(q*vec2(.022,.050))*.55+n2(q*vec2(.055,.11)+7.)*.30+n2(q*vec2(.13,.24)+3.)*.15; }
+    void main(){ vec2 q=floor(vec2(p.x*320.,(1.-p.y)*180.))+.5; vec3 s=texture2D(uT,p).rgb; float b=texture2D(uB,p).r*smoothstep(.25,.5,uK), near=exp(-pow((q.x-uX)/70.,2.));
+      vec2 v=q-uL; float up=max(0.,uL.y-q.y), past=uD.x-q.x, climb=smoothstep(-10.,14.,past*1.5-up), low=mix(.60,1.,exp(-up/34.)), lit=uD.z*low*(.95*climb+.45*exp(-pow(past/26.,2.))*exp(-up/22.));          // the beam is flat and passes underneath, so its light climbs from the bottom of the letters to the top, and is strongest low down
+      float d=cloud(q), belly=clamp((d-cloud(q+vec2(0.,7.)))*3.2+.30,0.,1.)*smoothstep(.36,.60,d), wisp=smoothstep(.58,.72,d)*.42, under=s.b>.5?1.-step(.5,texture2D(uT,p-vec2(0.,2./180.)).b):0.;
       float mist=exp(-length(v*vec2(1.,1.25))/21.)*.85, ba=max(b,uK*(.10+.50*near)*smoothstep(165.,50.,q.y)); vec3 back=mix(vec3(.36,.44,.45),vec3(.88,.94,.92),b);
-      vec3 face=mix(vec3(.20,.17,.14),vec3(.50,.46,.38),s.r)*lit*1.55+vec3(.40,.48,.48)*s.g*uK*near*.45; float fa=max(.30,max(lit*.95,min(1.,uK*2.2)));
-      gl_FragColor=s.b>.5?vec4(face,fa):vec4(back,ba); gl_FragColor=mix(gl_FragColor,vec4(.62,.55,.36,1.),mist);          // the rain round the lamp is always lit, so the eye goes to the tower first
+      vec3 face=mix(vec3(.20,.17,.14),vec3(.50,.46,.38),s.r)*lit*1.6+vec3(.62,.57,.43)*under*lit*.9+vec3(.40,.48,.48)*s.g*uK*near*.45; float fa=max(.30,max(lit*.95,min(1.,uK*2.2)));
+      vec3 fog=vec3(.47,.47,.39)*(.35+.9*belly); float fl=lit*belly*.80*step(q.y,uL.y+6.); vec4 air=vec4(mix(back,fog,fl/max(.001,fl+ba)),max(ba,fl)); gl_FragColor=s.b>.5?vec4(mix(face,fog*lit*1.1,wisp*(1.-uK)),fa):air;          // storm cloud round the letters and drifting across them, its belly lit from below
+      gl_FragColor=mix(gl_FragColor,vec4(.62,.55,.36,1.),mist);          // the rain round the lamp is always lit, so the eye goes to the tower first
       }` })); m.renderOrder = -.5; m.frustumCulled = false; m.visible = false; E.scene.add(m); }
-const turnAt = (t) => t / 10 * 2 * Math.PI, tiltAt = (t) => (9 - 15 * Math.cos(offBeam(t) * Math.PI / 180)) * Math.PI / 180, offBeam = (t) => { const L = PROP.beam.position, a = turnAt(t) - Math.atan2(seaBase.p.z - L.z, seaBase.p.x - L.x); return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) * 180 / Math.PI; };          // degrees between the beam and us. At the title it dips toward us and lifts as it swings away, up across the name behind it.
+const turnAt = (t) => t / 10 * 2 * Math.PI, tiltAt = (t) => { const L = PROP.beam.position; return -Math.atan2(L.y - seaBase.p.y, Math.hypot(L.x - seaBase.p.x, L.z - seaBase.p.z)) * (1 - ss(20, 165, offBeam(t))); }, offBeam = (t) => { const L = PROP.beam.position, a = turnAt(t) - Math.atan2(seaBase.p.z - L.z, seaBase.p.x - L.x); return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) * 180 / Math.PI; };          // degrees between the beam and us. The beam sweeps flat, as a real one does. It's only lowered the few degrees it takes to meet our eyes.
+const glare = { s: 180, k: 0 }, washC = Object.assign(document.createElement('canvas'), { width: 640, height: 360 });          // s: degrees the beam is past us. k: how full in our eyes it is
+{ const g = washC.getContext('2d'), im = g.createImageData(640, 360), B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; for (let y = 0; y < 360; y++) for (let x = 0; x < 640; x++) { const X = x - 320, Y = y - 180, r = Math.hypot(X, Y * 1.15), a = .95 * Math.exp(-r / 13) + .50 * Math.exp(-r / 62) + .20 + .55 * Math.exp(-Math.abs(Y) / 2.2 - Math.abs(X) / 95) + .28 * Math.exp(-Math.abs(X) / 1.6 - Math.abs(Y) / 34), v = Math.min(1, Math.floor(a * 9 + (B[(y & 3) * 4 + (x & 3)] + .5) / 16) / 9), i = (y * 640 + x) * 4; im.data.set([236, 226, 186, v * 255], i); } g.putImageData(im, 0, 0); }
 function drawSign(t) {
   const m = PROP.sign, L = PROP.beam.position, eye = cam.position, back = cam.quaternion.clone().invert(); m.quaternion.copy(cam.quaternion); const M = cam.projectionMatrix.elements; m.position.set(0, M[9] * 4200 / M[5], -4200).applyQuaternion(cam.quaternion).add(eye);
-  const px = (v) => { v.sub(eye).applyQuaternion(back); const s = 90 * M[5] / -v.z; return [160 + v.x * s, 90 - v.y * s + 90 * M[9]]; }, [lx, ly] = px(L.clone()), a = turnAt(t), fx0 = L.x - seaBase.p.x, fz0 = L.z - seaBase.p.z, th = Math.atan2(Math.cos(a) * -fz0 + Math.sin(a) * fx0, Math.cos(a) * fx0 + Math.sin(a) * fz0) * 180 / Math.PI; sign.uL.value.set(lx, ly);
+  const px = (v) => { v.sub(eye).applyQuaternion(back); const s = 90 * M[5] / -v.z; return [160 + v.x * s, 90 - v.y * s + 90 * M[9]]; }, [lx, ly] = px(L.clone()), a = turnAt(t), fx0 = L.x - seaBase.p.x, fz0 = L.z - seaBase.p.z, th = Math.atan2(Math.cos(a) * -fz0 + Math.sin(a) * fx0, Math.cos(a) * fx0 + Math.sin(a) * fz0) * 180 / Math.PI; sign.uL.value.set(lx, ly); glare.s = ((th % 360) + 360) % 360 - 180; glare.k = Math.exp(-Math.pow(glare.s / 13, 2));
   // th: how far the beam is past pointing straight away from us. It crosses the name from left to right, and what it has crossed stays lit until the whole name has been read.
-  sign.uD.value.set(th < -70 ? -60 : th > 70 ? 400 : lx + 90 * M[5] * Math.tan(th * Math.PI / 180), 0, ss(-62, -42, th) * (1 - ss(82, 122, th)));
+  sign.uD.value.set(th < -70 ? -60 : th > 70 ? 400 : lx + 90 * M[5] * Math.tan(th * Math.PI / 180), 0, ss(-62, -42, th) * (1 - ss(108, 150, th)));
 }
 // lightning as it really looks: a thin bright channel that wanders and forks, with ever fainter branches, and a little lit cloud round it. Near strokes cross half the sky. Far ones are short and dim, low over the sea. All of it is behind the name and the island.
 function lightning() {
@@ -90,19 +96,20 @@ function lightning() {
 }
 function storm(t) {          // two or three quick strokes, then dark. The sky lights up, so the island stands black against it.
   if (t > boltT) { boltAt = t; boltT = t + 3.5 + Math.random() * 6; const near = lightning(); if ($('title').classList.contains('on')) setTimeout(() => fx.thunder(), near ? 350 : 1300 + Math.random() * 1400); }
-  const a = t - boltAt, k = q.has('bolt') ? +q.get('bolt') : a < .09 ? 1 : a < .16 ? .15 : a < .26 ? .85 : a < .9 ? .5 * (1 - (a - .26) / .64) : 0; U.uAmb.value.multiplyScalar(.34 + .3 * beamOn); U.uHor.value.multiplyScalar(.62).addScalar(.20 * k); U.uZen.value.multiplyScalar(.6).addScalar(.10 * k);
-  sign.uK.value = k; if (!seaBase) seaBase = { p: cam.position.clone(), q: cam.quaternion.clone() }; const { x, z } = seaBase.p, T0 = U.uTime.value; U.uFog.value = .00046; U.uSwell.value.set(WAVE, x - 740, z + 250, Math.max(k, beamOn * .55));
+  const a = t - boltAt, k = q.has('bolt') ? +q.get('bolt') : a < .09 ? 1 : a < .16 ? .15 : a < .26 ? .85 : a < .9 ? .5 * (1 - (a - .26) / .64) : 0; U.uAmb.value.multiplyScalar(.34 + .3 * beamOn + .2 * glare.k); U.uHor.value.multiplyScalar(.62).addScalar(.20 * k); U.uZen.value.multiplyScalar(.6).addScalar(.10 * k);
+  sign.uK.value = k; if (!seaBase) seaBase = { p: cam.position.clone(), q: cam.quaternion.clone() }; const { x, z } = seaBase.p, T0 = U.uTime.value; U.uFog.value = .00046; U.uSwell.value.set(WAVE, x - 740, z + 250, Math.max(k, beamOn * .45 + glare.k * .45));
   const hill = (a) => Math.exp(Math.sin(a) - 1) * 2 - .93, swell = (X, Z) => WAVE * (1.05 * hill(X * .0125 - Z * .0030 - T0 * .80) + .85 * hill(X * .0110 + Z * .0185 - T0 * 1.04 + 1) + .50 * hill(X * .0120 + Z * .0380 - T0 * 1.40 + 2)), mean = (X, Z) => (swell(X - 12, Z) + swell(X, Z) + swell(X + 12, Z)) / 3;
   // the trawler herself, the same one that lies wrecked on the beach. She pitches and rolls under us. Our eyes stay on the light, so the island and the tower keep still.
   if (!crew) { crew = PROP.boat.clone(); E.scene.add(crew); crew.rotation.order = 'YZX'; crew.updateMatrixWorld(true); const inv = crew.matrixWorld.clone().invert(); for (const o of crew.children) { const b = new T.Box3().setFromObject(o, true).applyMatrix4(inv); if (b.min.x > -7 || (b.max.x > 0 && b.max.y > 19) || (b.max.y > 25 && Math.abs(b.min.z + b.max.z) < 2)) o.visible = false; } }          // we stand on the deck by the mast, looking straight over the bow. The mast and the stay to the stem would hide the lighthouse, so they and what's behind us are out of sight
   const up = (mean(x - 24, z) - mean(x + 24, z)) / 48, side = (mean(x, z - 24) - mean(x, z + 24)) / 48, pitch = clamp(up * .62, -.15, .15), roll = clamp(side * .55, -.13, .13) + Math.sin(t * 1.1 + .6) * .04, d = tmp.set(0, 0, -1).applyQuaternion(seaBase.q), yaw = Math.atan2(d.z, -d.x), y = U.uTide.value + mean(x, z) * .85;
   crew.visible = true; crew.rotation.set(roll, yaw, -pitch); crew.position.set(x, y + 6.6, z).sub(FOOT.clone().applyEuler(crew.rotation)); crew.updateMatrixWorld(true); U.uBoat.value.copy(crew.matrixWorld).invert(); cam.position.set(x, y + 12.4, z); cam.quaternion.copy(seaBase.q);
-  const L = U.uLampP.value, C = U.uLampC.value; L[1].set(x + 2, y + 24, z, 26); C[1].set(.62, .74, .78).multiplyScalar(k * 1.1 + beamOn * .35); const hung = new T.Vector3(-3, 19, 1).applyMatrix4(crew.matrixWorld); L[2].set(hung.x, hung.y, hung.z, 34); C[2].set(.95, .66, .34).multiplyScalar(.85 + .06 * Math.sin(t * 9));          // the lightning on her wet planks, and a little lamplight from the wheelhouse behind us
+  const L = U.uLampP.value, C = U.uLampC.value; const aft = tmp.set(1, 0, 0).applyQuaternion(seaBase.q), g = glare.k + beamOn * .2, w = g > k ? 1 : 0; L[1].set(x + (w ? -16 - aft.x * glare.s * 1.5 : 2), y + (w ? 19 : 24), z - (w ? aft.z * glare.s * 1.5 : 0), w ? 46 : 26); if (w) C[1].set(1, .93, .72).multiplyScalar(g * 1.05); else C[1].set(.62, .74, .78).multiplyScalar(k * 1.1);          // the beam crosses her deck from one side to the other
+  const hung = new T.Vector3(-3, 19, 1).applyMatrix4(crew.matrixWorld); L[2].set(hung.x, hung.y, hung.z, 34); C[2].set(.95, .66, .34).multiplyScalar(.85 + .06 * Math.sin(t * 9));          // the lightning on her wet planks, and a little lamplight from the wheelhouse behind us
   const stem = new T.Vector3(-29.6, 14, 0).applyMatrix4(crew.matrixWorld), deep = U.uTide.value + swell(stem.x, stem.z) - stem.y; if (t - crash > 4.5 && deep > -5.5 && deep < sunk || t - crash > 11) crash = t; sunk = deep; drawBow(t, k, stem);
 }
 const hash2 = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); }, soft = (x, y) => { const X = Math.floor(x), Y = Math.floor(y), a = x - X, b = y - Y, u = a * a * (3 - 2 * a), w = b * b * (3 - 2 * b); return (hash2(X, Y) * (1 - u) + hash2(X + 1, Y) * u) * (1 - w) + (hash2(X, Y + 1) * (1 - u) + hash2(X + 1, Y + 1) * u) * w; };
 function drawBow(t, k, stem) {          // painted over the scene, dot by dot: the sea breaking over the bow, and the nearest rain
-  const g = $('bow').getContext('2d'), lit = Math.max(k, beamOn * .5); g.clearRect(0, 0, 320, 180); const dot = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  const g = $('bow').getContext('2d'), lit = Math.max(k, beamOn * .5, glare.k); g.clearRect(0, 0, 320, 180); if (glare.k > .04) { g.globalAlpha = Math.ceil(glare.k * 10) / 10 * .66; g.drawImage(washC, Math.round(sign.uL.value.x) - 320, Math.round(sign.uL.value.y) - 180); g.globalAlpha = 1; } const dot = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
   const s = stem.clone().project(cam), sx = 160 + s.x * 160, sy = 90 - s.y * 90, n = q.has('wave') ? +q.get('wave') : t - crash, id = q.has('wave') ? 3 : Math.floor(crash * 7) % 97, F = lit > .45 ? ['#b3c1be', '#7f9293', '#43555a', '#29373c'] : ['#7f9293', '#43555a', '#29373c', '#1d2a2f'];
   if (n < 3.4) {
     const rise = n < .45 ? 1 - Math.pow(1 - n / .45, 2) : 1 - Math.pow((n - .45) / .95, 2), lean = Math.max(0, n - .35) * 16;
