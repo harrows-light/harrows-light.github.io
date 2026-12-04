@@ -1,4 +1,4 @@
-# The Horror at Harrow Light
+# Harrow's Light
 
 A point-and-click mystery for desktop browsers. In development.
 
