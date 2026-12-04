@@ -1,6 +1,6 @@
 // The sea coming aboard on the title: real water on the trawler's deck, and the spray she throws up.
 // The water is a grid of one-foot columns. It runs downhill as she pitches and rolls, and her bulwarks, her companionway and her wheelhouse hold it in. What's left drains away along the rail.
-import * as T from 'three'; import { common } from './shaders.js?v=6aa350f34d';
+import * as T from 'three'; import { common } from './shaders.js?v=280dc6ef34';
 const NX = 41, NZ = 20, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), hash = (i, m) => { const v = Math.sin(i * 127.1 + m * 311.7) * 43758.5453; return v - Math.floor(v); };
 const half = (u) => u < .4 ? 8.6 * Math.pow(1 - Math.pow(1 - u / .4, 2.1), .85) : 8.6 - 2.6 * Math.pow((u - .4) / .6, 2.4), deckY = (u) => 9.3 + 2.6 * Math.pow(clamp(1 - u / .4), 1.7);          // the same hull as in main.js
 const at = (i, j) => i * NZ + j, H = new Float32Array(NX * NZ), N = new Float32Array(NX * NZ), FX = new Float32Array(NX * NZ), FZ = new Float32Array(NX * NZ), FOAM = new Float32Array(NX * NZ), B = new Float32Array(NX * NZ), open = new Uint8Array(NX * NZ);
