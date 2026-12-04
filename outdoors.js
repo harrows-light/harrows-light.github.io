@@ -1,7 +1,7 @@
 // Everything outdoors that the story needs: the dock and boathouse, the old lighthouse, Greaves's hide, and so on.
-import E from './main.js?v=c036e336e7';
-import { S, f } from './state.js?v=c036e336e7';
-import { when, SIGN } from './rooms.js?v=c036e336e7';
+import E from './main.js?v=19f463c06c';
+import { S, f } from './state.js?v=19f463c06c';
+import { when, SIGN } from './rooms.js?v=19f463c06c';
 E.reseed(729183503);          // the same dice every time, so a change indoors never moves a rock out here
 const { T, M, mat, add, box, rod, at, height, scene, tower, oil, PROP, LOOM, boulder, shard, tree, barked, W, J, CART, DROP, noise, hash, fbm, mix, ss, rr, rnd, TX, TY, U } = E, PI = Math.PI;
 let qs = 4711; const qr = (a, b) => a + (b - a) * (qs = qs * 16807 % 2147483647) / 2147483647;          // separate dice, for anything added later
@@ -58,8 +58,9 @@ for (const [x, y, ry, lean, n] of [[738, 136, .5, .06, 0], [741.2, 140.6, 1.9, -
   blood(c, -.2, .12, 0, 3.8, 2); blood(g, .3, .13, 2.2, 3.6, 2.4, .4); blood(g, 1.8, .14, 3.5, 2, 1.3, 1.1); if (!n) blood(g, 3.1, .15, 4.7, 1.4, .8, .7); const st = blood(c, .4, .5, 1.175, 2.2, .7); st.rotation.x = 0; const s3 = blood(c, .5, .9, -1.03, 2.2, 1.4); s3.rotation.x = 0;
   for (const [fx, fy, fz, fr, k] of [[-1.3, .25, .3, .3, 0], [-.5, .24, -.4, 2.8, 1], [.3, .24, .35, .9, 1], [1.1, .25, -.2, -.4, 0], [-.8, .36, .05, -.5, 1], [.6, .37, -.1, 2.2, 2], [1.4, .24, .5, 1.7, 1], [-.1, .42, .1, .1, 0]]) fish(c, fx, fy, fz, fr, 0, k);
   for (const [fx, fz, fr, k] of [[.1, 1.9, .5, 1], [1.2, 2.9, 2.6, 2], [-1, 2.7, -.6, 2], [2.4, 3.9, 1, 1]]) fish(g, fx, .2, fz, fr, 0, k); }
-// scratches up the outside of the tower, beside the door
-{ const H = W.floors.at(-1), R = (h) => 11 + (W.radius - 11) * Math.pow(1 - h / H, 1.35); for (let k = 0; k < 4; k++) for (let i = 0; i < 4; i++) { const h = 8.5 + k * 5.5 + (i % 2) * .5, a = .92 + (k % 2) * .16 + i * .05, p = (y, b) => [Math.cos(b) * (R(y) + .02), y, Math.sin(b) * (R(y) + .02)]; rod(p(h, a), p(h + 3.2 - Math.abs(i - 1.4) * .5, a + .07), .045, pale, tower, .02); } }
+// scratches low on the outside of the tower, beside the window: something pawed at the same patch of wall again and again, as a dog does at a door. None go up it.
+{ const H = W.floors.at(-1), R = (h) => 11 + (W.radius - 11) * Math.pow(1 - h / H, 1.35), v = (n) => { const q = Math.sin(n * 57.3 + 1.7) * 43758.5453; return q - Math.floor(q); }, fresh = [mat('FLAT', [.40, .42, .40]), mat('FLAT', [.31, .33, .32])], p = (y, b) => [Math.cos(b) * (R(y) + .015), y, Math.sin(b) * (R(y) + .015)];
+  for (let k = 0; k < 11; k++) { const top = 3.5 + v(k) * 2.6, a0 = .72 + v(k + 40) * .30, lean = (v(k + 80) - .5) * .07, long = .9 + v(k + 120) * 1.1; for (let i = 0; i < 4; i++) { const t = top - Math.abs(i - 1.4) * .16, a = a0 + i * .021, l = long * (.75 + .35 * v(k * 4 + i + 200)), bend = lean * .6 + .006; rod(p(t, a), p(t - l * .5, a + bend), .018, fresh[k % 2], tower, .026); rod(p(t - l * .5, a + bend), p(t - l, a + lean), .026, fresh[k % 2], tower, .008); } } }
 // the old well in the middle of the Tower Yard: a ring of fieldstone, two posts, a windlass, and what's left of its cover
 { const g = spot(-258, -2, 0, .5, 1.6), h = (i) => { const v = Math.sin(i * 91.7 + 3.1) * 43758.5453; return v - Math.floor(v); }, grey = [mat('CAVE', [.40, .41, .39]), mat('CAVE', [.34, .355, .34]), mat('CAVE', [.45, .45, .42])], old = mat('WOOD', [.33, .31, .27]), moss = mat('WOOD', [.25, .28, .20]);
   for (let c = 0; c < 4; c++) for (let i = 0; i < 13; i++) { const n = c * 13 + i; if (c === 3 && (i === 3 || i === 4 || i === 9)) continue; const a = (i + (c % 2) * .5 + (h(n) - .5) * .2) / 13 * 6.283, r = 2.25 + (h(n + 60) - .5) * .16, q = new T.SphereGeometry(1, 9, 7), p = q.attributes.position; for (let k = 0; k < p.count; k++) { const s = (v) => Math.sign(v) * Math.pow(Math.abs(v), .55); p.setXYZ(k, s(p.getX(k)) * .60, s(p.getY(k)) * .36, s(p.getZ(k)) * .48); } q.computeVertexNormals(); const o = add(q, grey[n * 7 % 3], g); o.position.set(Math.cos(a) * r, -.05 + c * .64, Math.sin(a) * r); o.rotation.set((h(n + 9) - .5) * .16, -a + Math.PI / 2, (h(n + 20) - .5) * .18); }
