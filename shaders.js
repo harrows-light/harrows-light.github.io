@@ -146,7 +146,8 @@ HULL: /* glsl */`
   float seam=smoothstep(.0,.14,abs(fract(pl)-.5)*2.>.86?0.:.14), g=fbm2(vec2(uv0.x*.5,uv0.y*3.)), streak=fbm2(vec2(uv0.x*1.9,uv0.y*.16+3.));
   vec3 top=vec3(.17,.26,.245), low=vec3(.31,.155,.12); float wl=uv0.y-5.1; alb=mix(low,top,smoothstep(-.05,.05,wl));
   alb=mix(alb,vec3(.60,.63,.60),smoothstep(.22,.16,abs(wl-.2)));
-  alb=mix(alb,vec3(.30,.285,.265),smoothstep(.54,.63,g)*.8); alb=mix(alb,vec3(.30,.195,.15),smoothstep(.55,.72,streak)*smoothstep(1.,6.,wl+3.)*.75);
+  float ink=1.; { float fu=clamp(uv0.x/60.,0.,1.), dk=9.3+2.6*pow(clamp(1.-fu/.4,0.,1.),1.7); vec2 q=vec2(uv0.x-2.7,uv0.y-dk+1.55)/1.18; if(side<.5) q.x=5.52-q.x; if(gl_FrontFacing&&q.x>-.3&&q.x<5.8&&q.y>-.3&&q.y<1.3) { float on=step(mariah(q),0.); alb=mix(alb,vec3(.70,.69,.60)*(.85+.3*g),on*smoothstep(.80,.72,g)); ink=1.-.6*on; } }          // her name, on both bows
+  alb=mix(alb,vec3(.30,.285,.265),smoothstep(.54,.63,g)*.8*ink); alb=mix(alb,vec3(.30,.195,.15),smoothstep(.55,.72,streak)*smoothstep(1.,6.,wl+3.)*.75*ink);
   alb=mix(alb,vec3(.15,.175,.12),smoothstep(.2,-2.8,wl+g*3.-1.5)*.7); alb*=mix(.5,1.,seam)*(.8+.4*g);
   alb=mix(alb,vec3(.42,.35,.28),side*smoothstep(1.16,1.04,edge)); if(!gl_FrontFacing){ nn=-n; if(uv0.y>9.25){ alb=mix(vec3(.385,.395,.36),vec3(.27,.25,.22),smoothstep(.50,.62,g))*mix(.55,1.,seam)*(.75+.4*fbm2(uv0*vec2(1.,4.))); alb=mix(alb,vec3(.26,.17,.12),smoothstep(.60,.74,streak)*.7); } else alb*=.16; } wet=gl_FrontFacing||uv0.y>9.25?.5:0.;`,
 WOOD: /* glsl */`
@@ -165,6 +166,9 @@ PLASTER: /* glsl */`
   // where it has flaked, the brick shows
   float pk=f*.55+g*.45+.05*smoothstep(2.5,.0,y)+.04*damp, hole=smoothstep(.625,.635,pk)*(1.-low*boards), cs=floor(y/.27), bx=x/.82+.5*mod(cs,2.); vec2 j=vec2(abs(fract(bx)-.5)*2.,abs(fract(y/.27)-.5)*2.); vec3 brick=mix(vec3(.27,.185,.15),vec3(.37,.27,.215),h21(vec2(floor(bx),cs)))*(.7+.6*f); brick=mix(brick,vec3(.36,.35,.32),max(step(.93,j.x),step(.80,j.y))*.8); alb=mix(alb,brick,hole); alb*=1.-.45*smoothstep(.600,.626,pk)*(1.-hole)*(1.-low*boards);
   float ck=abs(fbm2(uv0*.55+vec2(0.,9.))-.5); alb*=1.-.45*step(ck,.0045)*(1.-low*boards); alb*=mix(.60,1.,smoothstep(.0,1.1,y+g)); wet=.12;`,
+BOARD: /* glsl */`
+  // the same name on a painted board. uv: feet
+  alb=mix(vec3(.15,.235,.215),vec3(.27,.23,.19),smoothstep(.55,.68,fbm2(uv0*vec2(1.4,5.)))*.7)*(.8+.4*n2(uv0*9.)); alb=mix(alb,vec3(.74,.72,.60),step(mariah((uv0-vec2(-2.21,-.40))/.80),0.)); wet=.4;`,
 PAINT: /* glsl */`
   float g=fbm3(vL*vec3(.9,2.4,.9)+vSeed*9.), s=fbm3(vL*vec3(2.2,.22,2.2)+5.), bd=abs(fract((vL.x+vL.z)/.8)-.5)*2.;
   alb=tint*(.82+.3*g)*(bd>.9?.78:1.); alb=mix(alb,vec3(.30,.265,.23),smoothstep(.56,.66,g)); alb=mix(alb,vec3(.36,.21,.14),smoothstep(.55,.75,s)*.65); wet=.4;`,
@@ -378,7 +382,15 @@ GLASS: /* glsl */`
 CAPTAIN: /* glsl */`
   vec2 cp=vec2(mix(20.,460.,vUv.x)/480.,1.-mix(250.,18.,vUv.y)/270.); over=byLantern(texture2D(uArt,cp).rgb,cp); wet=0.;`,
 };
-const heads = { CAPTAIN: 'uniform sampler2D uArt;', PLAQUE: 'uniform sampler2D uArt;' };
+const NAME = /* glsl */`
+float sg(vec2 p, vec2 a, vec2 b){ vec2 d=b-a; return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.)); }
+float stem(vec2 p, float x){ return min(sg(p,vec2(x,0.),vec2(x,1.))-.095,min(sg(p,vec2(x-.15,0.),vec2(x+.15,0.)),sg(p,vec2(x-.15,1.),vec2(x+.15,1.)))-.05); }
+float letA(vec2 p){ return min(min(sg(p,vec2(.08,0.),vec2(.42,1.))-.06,sg(p,vec2(.42,1.),vec2(.78,0.))-.095),min(sg(p,vec2(.22,.33),vec2(.64,.33))-.05,min(sg(p,vec2(-.02,0.),vec2(.18,0.)),sg(p,vec2(.64,0.),vec2(.92,0.)))-.05)); }
+// MARIAH, as a sign painter would letter it. One unit high and 5.52 long. Below zero is paint.
+float mariah(vec2 p){ float d=min(min(stem(p,.15),stem(p,.95)),min(sg(p,vec2(.15,1.),vec2(.55,.14)),sg(p,vec2(.55,.14),vec2(.95,1.)))-.07);
+  d=min(d,min(letA(p-vec2(1.30,0.)),letA(p-vec2(3.70,0.)))); vec2 r=p-vec2(2.36,0.); d=min(d,min(stem(r,.13),sg(r,vec2(.40,.48),vec2(.74,0.))-.085)); d=min(d,min(sg(r,vec2(.13,1.),vec2(.40,1.)),sg(r,vec2(.13,.48),vec2(.40,.48)))-.055); if(r.x>.40) d=min(d,abs(length(r-vec2(.40,.74))-.26)-.075);
+  return min(d,min(stem(p,3.42),min(min(stem(p,4.80),stem(p,5.38)),sg(p,vec2(4.80,.5),vec2(5.38,.5))-.055))); }`;
+const heads = { HULL: NAME, BOARD: NAME, CAPTAIN: 'uniform sampler2D uArt;', PLAQUE: 'uniform sampler2D uArt;' };
 // hand-painted close-ups: drawn pixel for pixel over the scene, dimmed in steps with the daylight
 export const artVS = /* glsl */`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 export const artFS = common + /* glsl */`uniform sampler2D uArt; uniform float uFall, uPane; varying vec2 vUv; void main(){ vec3 pic=texture2D(uArt,vUv).rgb; float lr=length((vUv-vec2(.58,.24))*vec2(1.5,1.)), lk=ceil(max(0.,1.-lr/.95)*6.)/6.; vec3 c=mix(uPane>.5?byLantern(pic,vUv):pic*(paintLight()+uLampC[0]*lk*.42),uHor*.8,uPour*.22);          // a lantern held over it lights the middle

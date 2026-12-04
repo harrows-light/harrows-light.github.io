@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=7894c4fb27';
+import * as S from './shaders.js?v=0034e66287';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=7894c4fb27')).json();
+const W = await (await fetch('world.json?v=0034e66287')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
@@ -322,6 +322,8 @@ const barked = (g, type) => { const u = g.attributes.uv; for (let i = 0; i < u.c
   rod([mx + .5, mt - 5, .3], [F(36), D + 12.5, 5.5], .06, M.iron, b); rod([F(36), D + 12.5, 5.5], [F(37), D + 1, 9.6], .06, M.iron, b);
   box(4.6, .5, 5, M.iron, F(33.5), D + .3, 0, b); for (const z of [-1.5, 1.5]) { const d = add(new T.CylinderGeometry(.95, .95, 1.9, 12), M.iron, b); d.rotation.x = Math.PI / 2; d.position.set(F(33.5), D + 1.6, z); } for (const z of [-2.7, 0, 2.7]) box(1.6, 2.6, .25, M.iron, F(33.5), D + 1.6, z, b); // winch
   box(5, 1.5, 5, M.deck, F(26), D + .75, 0, b); box(5.5, .25, 5.5, M.dark, F(26), D + 1.6, 0, b); box(3.2, 3, 3.4, M.white, F(10.5), D + 2.2, 0, b);
+  // her name: on the wheelhouse over the windows. It's painted on both bows too (HULL in shaders.js)
+  for (const [w, h, x, y, r] of [[6.6, 1.16, F(41) - .22, D + 7.42, -1]]) { const g = new T.PlaneGeometry(w, h), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (u.getX(i) - .5) * 4.9, (u.getY(i) - .5) * 1.14); const o = add(g, M.board ??= mat('BOARD'), b); o.position.set(x, y, 0); o.rotation.y = r * Math.PI / 2; box(.1, h + .14, w + .14, M.dark, x - r * .07, y, 0, b); }
   // the working deck: ribs inside the bulwark, a plank along them, pound boards, fish boxes, warp coiled by the winch, and what the sea left
   { const cream = mat('PAINT', [.44, .45, .41]), tar = mat('HIDE', [.16, .14, .12]), hemp = mat('ROPE', [.40, .35, .26]), pine = mat('WOOD', [.40, .35, .26]), at2 = (u, s, k = 0) => [X(u, 1), deckY(u), half(u) * s - s * k];
     for (let i = 5; i < 31; i++) for (const s of [-1, 1]) { const u = i / 32, q = at2(u, s, .12); if (!(s > 0 && u > .41 && u < .53)) box(.34, 2.2, .42, cream, q[0], q[1] + 1.1, q[2], b); } for (const s of [-1, 1]) for (let i = 8; i < 60; i += 2) { const A = at2(i / 64, s, .3), B = at2((i + 2) / 64, s, .3); if (!(s > 0 && i > 25 && i < 34)) rod([A[0], A[1] + .12, A[2]], [B[0], B[1] + .12, B[2]], .16, M.dark, b); }
@@ -471,7 +473,7 @@ addEventListener('resize', fit); loom(LOOM);
 let last = 0, frames = 0, since = performance.now();
 function frame(now) {
   requestAnimationFrame(frame); if (now - last < 1000 / 30 - 3) return; const dt = Math.min(.1, (now - last) / 1000); last = now;                      // 30 frames a second is plenty for pixel art
-  const t = q.has('still') ? +(q.get('t') ?? 12.3) : now / 1000; U.uTime.value = Math.floor(t * 24) / 24; U.uCloudT.value = Math.floor(t * 6) / 6; E.tick(dt, t);
+  const t = q.has('still') ? +(q.get('t') ?? 12.3) : now / 1000; U.uTime.value = Math.floor(t * 24) / 24; U.uCloudT.value = Math.floor(t * 6) / 6; E.clock = t; E.tick(dt, t);
   gl.setRenderTarget(rt); gl.clear(); gl.render(VIEWS[E.here].room && !E.rooms[VIEWS[E.here].room]?.aloft ? inside : scene, cam); if (painted.visible) gl.render(over, cam); gl.setRenderTarget(null); gl.render(flat, flatCam);
   E.outline?.();
   if (++frames, now - since > 1000) { E.fps = Math.round(frames * 1000 / (now - since)); frames = 0; since = now; }
