@@ -1,7 +1,7 @@
 // Every indoor scene, built from simple shapes and drawn through the same pixel shader as the island.
 // Feet, measured from the middle of each floor. East is +x, up is +y, south is +z.
-import E from './main.js?v=a4de025436';
-import { S, f } from './state.js?v=a4de025436';
+import E from './main.js?v=f48b18e0e4';
+import { S, f } from './state.js?v=f48b18e0e4';
 const { T, M, mat, add, rod, inside, rnd, rr, noise, fbm, boulder, shard, rooms, PROP } = E, PI = Math.PI;
 const conds = []; export const when = (o, fn) => { conds.push([o, fn]); return o; }, refresh = () => { for (const [o, fn] of conds) o.visible = !!fn(); };
 const stone = {}, block = (tint) => stone[tint] ??= mat('BLOCK', tint), G = (tint) => stone['g' + tint] ??= mat('FLAT', tint, { double: true }), glow = (hex) => mat('GLOW', [0, 2, 4].map((i) => parseInt(hex.substr(i, 2), 16) / 255), { double: true });
@@ -136,7 +136,8 @@ new Room('first', { win: [], open: .55, up: 1.2 }, (R) => { R.round(13, 13, [.42
     R.cyl(.2, .2, .16, M.iron, 1.3, 3.05, .2, null, op, 10); R.box(.9, .05, .5, M.paper, .7, 3, -.2, [0, .5, 0], op); R.box(1.3, .7, .9, M.wood, 1.1, .55, -.1, [0, .12, 0], op);
     for (const s of [-1, 1]) { const d = R.group(s * 2.2, 3.7, .9, 0, op); d.rotation.y = s * 1.95; R.box(2.1, 7, .14, side, -s * 1.05, 0, 0, null, d); for (const y of [-2.4, 2.4]) R.box(1.8, .34, .08, M.wood, -s * 1.05, y, -.1, null, d); R.ball(.15, M.brass, -s * 1.85, .1, .12, [1, 1, 1], d); } }
   const beam = when(R.group(-6.4, 0, 6.6, 2.35), () => !f('n1')); R.box(11, 1, 1, M.wood, .8, 4, .5, [0, 0, .62], beam); when(R.box(10, 1, 1, M.wood, -2, .5, 9.4, [0, -.5, 0]), () => f('n1'));
-  R.rod([1.8, 0, -11.6], [1.8, 13, -11.6], .22, M.iron); barrel(R, 7.4, 1.45, -8.9); barrel(R, 9.6, 1.45, -6.9, 1, [0, 1, 0]); barrel(R, 8.9, 4.3, -8.2, .96, [0, 2, 0]); sack(R, 5, 0, -10, 1.25, .5); sack(R, 3.4, 0, -10.8, 1.1, -.3, null, [.37, .33, .26]); coil(R, 10.2, 0, 5.4, 1.3);
+  R.rod([1.8, 0, -11.6], [1.8, 13, -11.6], .22, M.iron); barrel(R, 8, 1.45, -8.7); barrel(R, 9.8, 1.45, -7.2, 1, [0, 1, 0]); barrel(R, 7.1, 1.08, -5.7, .96, [0, -.69, PI / 2]); for (const s of [-1, 1]) R.box(.5, .34, .8, M.wood, 7.1 + s * .64 * .95, .15, -5.7 - s * .77 * .95, [0, .88, -s * .5]);          // two on end, and one on its side with a wedge each side to stop it rolling
+  sack(R, 5, 0, -10, 1.25, .5); sack(R, 3.4, 0, -10.8, 1.1, -.3, null, [.37, .33, .26]); coil(R, 10.2, 0, 5.4, 1.3);
   for (const [x, z, a, l] of [[4, -3, .4, 1.6], [6.3, 3.6, 2.2, 2.2], [8.6, 4.4, 1, 1.1], [5.2, .8, 2.8, 1.3], [7.4, -4.4, .9, .9], [3.4, 4.6, 1.5, 1.4], [9.8, 2, .2, .8]]) R.box(l, .08, .22, M.wood, x, .06, z, [0, a, 0]);
   { const pr = R.group(11.1, 6.6, 5.9, -1.08 - PI / 2 + PI); R.rod([-2, 0, 0], [2, 0, 0], .1, M.wood, pr); } for (const [x, z, w, h, a, y] of [[10.2, .3, 4.4, 3.4, .2, .03], [7.9, -1, 3.4, 2, .5, .03], [5.9, .9, 2, 1.1, -.4, .03]]) { const o = add(new T.PlaneGeometry(w, h), mat('PUDDLE'), R.g); o.position.set(x, y, z); o.rotation.set(-PI / 2, 0, a); } web(R, -8.6, 11.3, -8.6, 4, [0, .78, 0]);
   // the door, smashed inward

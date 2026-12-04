@@ -400,7 +400,8 @@ export const skyFS = common + /* glsl */`varying vec3 vD; void main(){ gl_FragCo
 
 // a short, steep, confused sea: four trains of waves crossing, each with a sharp crest and a broad trough, up to about five feet from trough to crest
 const chopGL = /* glsl */`float crest(float x){ float c=1.-abs(sin(x*.5)); return c*c*(1.6-.6*c); }
-float waves(vec2 p){ p+=14.*(vec2(n2(p*.021+uTime*.02),n2(p*.021+9.))-.5); float gust=.55+.9*n2(p*.0065+uTime*.015); return (2.2*crest(dot(p,vec2(.085,.034))+uTime*1.15)+1.5*crest(dot(p,vec2(.118,-.094))+uTime*1.45+1.)+.9*crest(dot(p,vec2(.21,.19))+uTime*2.+2.)+.5*crest(dot(p,vec2(-.24,.44))+uTime*2.6))*gust-1.5; }
+uniform vec2 uWay; vec2 ashore(vec2 p){ return vec2(dot(p,uWay),p.y*uWay.x-p.x*uWay.y); }          // uWay points out to sea from the coast in view, so every train of waves rolls in toward it
+float waves(vec2 p){ p=ashore(p); p+=14.*(vec2(n2(p*.021+uTime*.02),n2(p*.021+9.))-.5); float gust=.55+.9*n2(p*.0065+uTime*.015); return (2.2*crest(dot(p,vec2(.085,.034))+uTime*1.15)+1.5*crest(dot(p,vec2(.118,-.094))+uTime*1.45+1.)+.9*crest(dot(p,vec2(.21,.19))+uTime*2.+2.)+.5*crest(dot(p,vec2(.24,.44))+uTime*2.6))*gust-1.5; }
 `;
 export const seaVS = common + chopGL + /* glsl */`
 uniform sampler2D uLand; uniform vec4 uLandBox; varying vec3 vW; varying float vH;
@@ -408,7 +409,7 @@ void main(){ vec3 p=position; p.xz+=uSwell.yz; float land=texture2D(uLand,(p.xz-
   float s=uSwell.x>0.?sin(p.x*.085+p.z*.021+uTime*.95)+.6*sin(p.x*.05-p.z*.052+uTime*.7+1.3)+.4*sin(p.x*.17+p.z*.11+uTime*1.5):waves(p.xz)*2.; vH=s*.5; p.y=uTide+s*.5*a; if(uSwell.x>0.) p.y+=swell(p.xz)*smoothstep(0.,34.,uTide-land); vW=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
 export const seaFS = common + chopGL + /* glsl */`
 uniform sampler2D uLand; uniform vec4 uLandBox; uniform mat4 uBoat; varying vec3 vW; varying float vH;
-float chop(vec2 p){ return fbm2(p*vec2(.16,.075)+uTime*vec2(.22,.03))*1.5+fbm2(p*vec2(.5,.27)-uTime*vec2(-.35,.12))*.55; }
+float chop(vec2 p){ p=ashore(p); return fbm2(p*vec2(.16,.075)+uTime*vec2(.22,.03))*1.5+fbm2(p*vec2(.5,.27)-uTime*vec2(-.35,.12))*.55; }
 void main(){ vec3 v=cameraPosition-vW; float dist=length(v); v/=dist; float land=texture2D(uLand,(vW.xz-uLandBox.xy)/uLandBox.zw).r, deep=vW.y-land;
   // the trawler: water stays outside her planking (the torn hold still floods, below the deck) and breaks white along it
   vec3 bp=(uBoat*vec4(vW,1.)).xyz; float bu=(bp.x+30.)/60., hug=0.; if(bu>-.06&&bu<1.06&&bp.y<14.){ float uu=clamp(bu,0.,1.), hw=uu<.4?8.6*pow(max(1.-pow(1.-uu/.4,2.1),0.),.85):8.6-2.6*pow((uu-.4)/.6,2.4), dk=9.3+2.6*pow(clamp(1.-uu/.4,0.,1.),1.7)+.7*pow(clamp((uu-.7)/.3,0.,1.),2.);
@@ -429,7 +430,7 @@ void main(){ vec3 v=cameraPosition-vW; float dist=length(v); v/=dist; float land
   // surf: lines that roll in, broken up by noise, and a ragged lip at the water's edge
   float nz=fbm2(vW.xz*.35+uTime*.12), nb=fbm2(vW.xz*.07), w=sin(deep*1.05+nb*7.+uTime*.95); float shal=smoothstep(7.5,.6,deep);
   float foam=smoothstep(.52,.66,nz+w*.17*shal-.10+.16*shal)*shal; float lace=smoothstep(.40,.56,fbm2(vW.xz*.9+vec2(uTime*.25,nz*3.))); foam*=.35+.65*lace; foam=max(foam,smoothstep(.75,.1,deep+nz*1.3-.45)*mix(lace,1.,smoothstep(.35,.05,deep))); foam=max(foam,smoothstep(.69,.74,nz+vH*.13)*.55*smoothstep(400.,60.,dist));
-  { vec2 q=vW.xz-vec2(uTime*1.2,uTime*.5); float torn=n2(q*vec2(.30,.11))*.8+n2(q*vec2(.9,.5))*.55, cap=wh+torn-(2.15-.5*uPour); foam=max(foam,big*smoothstep(0.,.10,cap)*(.55+.45*step(.35,cap))*smoothstep(2600.,500.,dist)); float web=abs(n2(q*vec2(.10,.15)+n2(q*.2)*1.5)-.5); foam=max(foam,.38*big*step(web,.030)*step(.1,wh)*smoothstep(420.,90.,dist)); }          // whitecaps torn off the tops, and the streaks they leave
+  { vec2 q=ashore(vW.xz)+vec2(uTime*1.2,uTime*.5); float torn=n2(q*vec2(.30,.11))*.8+n2(q*vec2(.9,.5))*.55, cap=wh+torn-(2.15-.5*uPour); foam=max(foam,big*smoothstep(0.,.10,cap)*(.55+.45*step(.35,cap))*smoothstep(2600.,500.,dist)); float web=abs(n2(q*vec2(.10,.15)+n2(q*.2)*1.5)-.5); foam=max(foam,.38*big*step(web,.030)*step(.1,wh)*smoothstep(420.,90.,dist)); }          // whitecaps torn off the tops, and the streaks they leave
   foam=max(foam,hug*smoothstep(.36,.52,fbm2(vW.xz*1.1+uTime*.3))); c=mix(c,vec3(.74,.79,.77)*L*.85,foam*.85); if(dist<90.){ vec2 g=floor(vW.xz*mix(9.,3.,smoothstep(10.,35.,dist))); if(h21(g+floor(uTime*12.)*11.7)>1.-.014*uRain-.13*uPour) c+=L*(.13+.16*uPour); }
   gl_FragColor=vec4(fogged(c,vW),clamp(max(smoothstep(-.05,2.6,deep)*.96,foam),0.,1.)); }`;
 
