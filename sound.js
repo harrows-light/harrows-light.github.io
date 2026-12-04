@@ -1,5 +1,5 @@
 // Real recordings, all public domain (see art/sounds.py), run through an old arcade machine's poor hearing. The sounds made in code below them are for the moment before they've loaded, and for the music. Atmosphere and music each have their own volume.
-import { CUTS, LOOPS } from './cuts.js?v=ab6d1e3a4a';
+import { CUTS, LOOPS } from './cuts.js?v=451d545a91';
 let A, air, score, fxBus, noiseBuf, verb; const L = {}, vol = { air: .8, music: .55, off: false }, rnd = (a, b) => a + Math.random() * (b - a);
 const gain = (v, to) => { const g = A.createGain(); g.gain.value = v; g.connect(to); return g; };
 const filt = (type, f, q, to) => { const b = A.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
@@ -136,8 +136,8 @@ const ONE = {
   rocks() { rec('rockfall', .95, { r: .82, n: 0, j: .03 }); rec('thud', .55, { r: .6 }); later(140, () => rec('rockfall', .55, { r: .72, n: 1, pan: -.3 })); later(350, () => rec('thud', .45, { r: .7 })); later(900, () => rec('clatter', .80, { r: .88, pan: .25 })); later(3700, () => rec('roll', .46, { r: .9, pan: -.35 })); later(5300, () => rec('roll', .28, { pan: .4 })); later(6900, () => rec('pebble', .16, { pan: .2 })); }, well() { duck(9); rec('well', 1, { j: .03 }); },
   // the storm that takes the trawler
   boom(near = 1) { duck(1.6); rec('boom', near ? 2.3 : 1.4, { r: near ? .84 : .74, j: .07, pan: rnd(-.3, .3), lp: near ? 0 : 420 }); if (near) later(60, () => rec('thunder', .9, { r: .7 })); }, timber: (v = 1) => rec('timber', 1.15 * v * rnd(.6, 1), { r: rnd(.72, 1.05), pan: rnd(-.5, .5), wet: .12 }), breaker(v = 1) { duck(.9); rec('breaker', 1.7 * v, { r: .9, j: .1, pan: rnd(-.2, .2) }); },
-  shouts(v = 1) { for (const [t, n, p] of [[0, 3, -.5], [1300, 0, .3], [2500, 4, .6], [3300, 1, -.2], [4700, 5, -.6], [5600, 2, .4], [6900, 0, -.1]]) later(t, () => rec('shout', v * rnd(1.15, 1.5), { n, r: rnd(.86, .96), pan: p, wet: .12 })); },
-  founder() { duck(5); rec('founder', 2.6, { j: 0 }); rec('slam', 1.5, { r: .5 }); tone({ f: 52, f2: 22, d: 2.2, v: .9 }); later(420, () => rec('shout', 1.9, { n: 1, r: 1.02, pan: -.3 })); later(1500, () => rec('breaker', 1.6, { r: .7 })); later(2300, () => rec('wreck', 1.1, { r: .6 })); },
+  shouts(v = 1) { for (const [t, n, p] of [[0, 0, -.3], [2300, 1, .4], [4600, 2, -.4], [6900, 0, .2]]) later(t, () => rec('shout', v * rnd(1, 1.25), { n, r: rnd(.88, .97), pan: p, wet: .2 })); },
+  founder() { duck(5); rec('founder', 2.6, { j: 0 }); rec('slam', 1.5, { r: .5 }); tone({ f: 52, f2: 22, d: 2.2, v: .9 }); later(420, () => rec('shout', 1.5, { n: 1, r: 1.02, pan: -.3, wet: .2 })); later(1500, () => rec('breaker', 1.6, { r: .7 })); later(2300, () => rec('wreck', 1.1, { r: .6 })); },
   plunge() { rec('plunge', 1.5, { r: .85, j: 0 }); for (const [t, v] of [[1500, .55], [3600, .42], [6100, .24]]) later(t, () => rec('gurgle', v)); for (const [t, v] of [[900, .8], [2100, .7], [3500, .6], [5200, .45], [7300, .3]]) later(t, () => rec('heart', v, { r: .7, lp: 300 })); },
   thunder() { rec('thunder', .46, { r: .85, j: .1, pan: rnd(-.4, .4) }); }, call: (v = 1, dark = 0) => rec('call', .85 * v, { j: .07, wet: 'deep', lp: dark && Math.max(900, dark) }), cry: () => rec('cry', .95, { j: .05, wet: 'deep' }), hit() { rec('attack', 1); rec('slam', .7, { r: .6 }); tone({ f: 58, f2: 24, d: 1.6, v: .8 }); },
 }; real(fx, ONE, .5);
