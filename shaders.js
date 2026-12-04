@@ -324,6 +324,9 @@ PLAQUE: /* glsl */`
   // an engraved brass plate: hands have polished the high metal, and the cut lines hold the dirt. Verdigris creeps in from the edges, and the engraving is nearly rubbed away in places.
   vec2 q=vUv*vec2(6.5,1.), e=min(q,vec2(6.5,1.)-q); float f=fbm2(q*3.+3.), g=fbm2(q*9.+8.), scr=step(.80,n2(vec2(q.x*2.+q.y*5.,q.y*60.+q.x*9.))), a=texture2D(uArt,vUv).r*(1.-.55*smoothstep(.55,.70,fbm2(q*1.3+21.))), hi=texture2D(uArt,vUv+vec2(-1./260.,1./40.)).r;
   float close=1.-smoothstep(.0065,.011,fwidth(vUv.x)); a*=mix(.35,1.,close); alb=mix(vec3(.80,.62,.33),vec3(.50,.385,.22),smoothstep(.38,.62,f))*(.84+.32*g); alb*=1.+.14*scr; alb=mix(alb,vec3(.27,.35,.285),smoothstep(.50,.34,f*.5+min(e.x,e.y)*1.5+.06)*.75); alb=mix(alb,alb*1.45,hi*(1.-a)*.5); alb=mix(alb,vec3(.06,.05,.038),a*.9); wet=.35;`,
+NOTED: /* glsl */`
+  // brown backing card with somebody's handwriting on it, in ink that's gone rusty
+  float f=fbm2(vUv*vec2(7.,10.)+4.), k=fbm2(vUv*vec2(60.,22.)); alb=tint*(.78+.30*f)*(.90+.20*k); alb=mix(alb,vec3(.085,.06,.05),step(.4,texture2D(uArt,vUv).r)*.92);`,
 SCRIBED: /* glsl */`
   // a brass disc with the wheel marked out on it: rings, a line for every tooth, and a punch mark where each gap starts. Turned on a lathe, then handled with wet fingers.
   vec2 k=vUv*2.-1.; float r=length(k), a=atan(k.y,k.x)/6.2832*48., f=fbm2(k*2.6+5.), t=abs(fract(a)-.5); alb=tint*(.72+.5*f)*(.90+.16*step(.5,fract(r*21.+f*.6))); alb=mix(alb,vec3(.20,.27,.21),.5*smoothstep(.58,.66,fbm2(k*4.+9.)));
@@ -394,7 +397,7 @@ float letA(vec2 p){ return min(min(sg(p,vec2(.08,0.),vec2(.42,1.))-.06,sg(p,vec2
 float mariah(vec2 p){ float d=min(min(stem(p,.15),stem(p,.95)),min(sg(p,vec2(.15,1.),vec2(.55,.14)),sg(p,vec2(.55,.14),vec2(.95,1.)))-.07);
   d=min(d,min(letA(p-vec2(1.30,0.)),letA(p-vec2(3.70,0.)))); vec2 r=p-vec2(2.36,0.); d=min(d,min(stem(r,.13),sg(r,vec2(.40,.48),vec2(.74,0.))-.085)); d=min(d,min(sg(r,vec2(.13,1.),vec2(.40,1.)),sg(r,vec2(.13,.48),vec2(.40,.48)))-.055); if(r.x>.40) d=min(d,abs(length(r-vec2(.40,.74))-.26)-.075);
   return min(d,min(stem(p,3.42),min(min(stem(p,4.80),stem(p,5.38)),sg(p,vec2(4.80,.5),vec2(5.38,.5))-.055))); }`;
-const heads = { HULL: NAME, BOARD: NAME, CAPTAIN: 'uniform sampler2D uArt;', PLAQUE: 'uniform sampler2D uArt;' };
+const heads = { HULL: NAME, BOARD: NAME, CAPTAIN: 'uniform sampler2D uArt;', PLAQUE: 'uniform sampler2D uArt;', NOTED: 'uniform sampler2D uArt;' };
 // hand-painted close-ups: drawn pixel for pixel over the scene, dimmed in steps with the daylight
 export const artVS = /* glsl */`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 export const artFS = common + /* glsl */`uniform sampler2D uArt; uniform float uFall, uPane; varying vec2 vUv; void main(){ vec3 pic=texture2D(uArt,vUv).rgb; float lr=length((vUv-vec2(.58,.24))*vec2(1.5,1.)), lk=ceil(max(0.,1.-lr/.95)*6.)/6.; vec3 c=mix(uPane>.5?byLantern(pic,vUv):pic*(paintLight()+uLampC[0]*lk*.42),uHor*.8,uPour*.22);          // a lantern held over it lights the middle
