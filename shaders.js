@@ -340,6 +340,9 @@ EARTH: /* glsl */`
   // torn-up ground: black peat over gray clay, small stones, threads of root, and on the side that was the forest floor, moss and needles
   float g=fbm3(vL*.55+3.), f=fbm3(vL*2.6), st=n2(vL.xy*3.1+vL.z*2.), th=abs(fbm3(vec3(vL.x*2.2,vL.y*.5,vL.z*2.2)+9.)-.5); alb=mix(vec3(.085,.072,.058),vec3(.205,.165,.125),smoothstep(.38,.66,g+.25*(f-.5))); alb=mix(alb,vec3(.235,.235,.22),smoothstep(.60,.68,fbm3(vL*.8+20.))*.8); alb*=.65+.7*f; alb=mix(alb,vec3(.36,.365,.35)*(.7+.5*f),step(.80,st)); alb=mix(alb,vec3(.27,.20,.14),step(th,.018)*.8);
   float top=smoothstep(.25,1.2,vL.z+(g-.5)*2.)*dado; alb=mix(alb,mix(vec3(.12,.15,.07),vec3(.235,.265,.13),f)*(.75+.5*st),top); wet=.35;`,
+// a drawing in brown ink and wash: every tone between paper and ink, on foxed paper
+WASH: /* glsl */`
+  float f=fbm2(vUv*vec2(5.,4.)+tint.r*90.), k=fbm2(vUv*vec2(60.,44.)), a=texture2D(uArt,vUv).r; alb=tint*(.84+.20*f)*(.94+.12*k); alb*=1.-.22*smoothstep(.60,.74,fbm2(vUv*vec2(7.,5.)+31.)); vec2 e=min(vUv,1.-vUv); alb*=.80+.20*smoothstep(0.,.05,min(e.x,e.y)); alb=mix(alb,vec3(.075,.050,.036),a*.95);`,
 SKETCH: /* glsl */`
   // a naturalist's drawing in brown ink: a fish seen from the side, a few notes under it, the paper foxed and curling
   vec2 q=(vUv-.5)*vec2(2.,2.), o; float id=fract(vSeed*37.7); q.x*=id>.5?1.:-1.; float w=.62, bx=q.x/w, body=.30*sqrt(max(1.-bx*bx,0.))*(.75+.45*id)*(1.-.35*bx), y=q.y-.18, ink=0., in1=step(abs(y),body)*step(abs(bx),1.);
@@ -397,7 +400,7 @@ float letA(vec2 p){ return min(min(sg(p,vec2(.08,0.),vec2(.42,1.))-.06,sg(p,vec2
 float mariah(vec2 p){ float d=min(min(stem(p,.15),stem(p,.95)),min(sg(p,vec2(.15,1.),vec2(.55,.14)),sg(p,vec2(.55,.14),vec2(.95,1.)))-.07);
   d=min(d,min(letA(p-vec2(1.30,0.)),letA(p-vec2(3.70,0.)))); vec2 r=p-vec2(2.36,0.); d=min(d,min(stem(r,.13),sg(r,vec2(.40,.48),vec2(.74,0.))-.085)); d=min(d,min(sg(r,vec2(.13,1.),vec2(.40,1.)),sg(r,vec2(.13,.48),vec2(.40,.48)))-.055); if(r.x>.40) d=min(d,abs(length(r-vec2(.40,.74))-.26)-.075);
   return min(d,min(stem(p,3.42),min(min(stem(p,4.80),stem(p,5.38)),sg(p,vec2(4.80,.5),vec2(5.38,.5))-.055))); }`;
-const heads = { HULL: NAME, BOARD: NAME, CAPTAIN: 'uniform sampler2D uArt;', PLAQUE: 'uniform sampler2D uArt;', NOTED: 'uniform sampler2D uArt;' };
+const heads = { HULL: NAME, BOARD: NAME, CAPTAIN: 'uniform sampler2D uArt;', PLAQUE: 'uniform sampler2D uArt;', NOTED: 'uniform sampler2D uArt;', WASH: 'uniform sampler2D uArt;' };
 // hand-painted close-ups: drawn pixel for pixel over the scene, dimmed in steps with the daylight
 export const artVS = /* glsl */`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 export const artFS = common + /* glsl */`uniform sampler2D uArt; uniform float uFall, uPane; varying vec2 vUv; void main(){ vec3 pic=texture2D(uArt,vUv).rgb; float lr=length((vUv-vec2(.58,.24))*vec2(1.5,1.)), lk=ceil(max(0.,1.-lr/.95)*6.)/6.; vec3 c=mix(uPane>.5?byLantern(pic,vUv):pic*(paintLight()+uLampC[0]*lk*.42),uHor*.8,uPour*.22);          // a lantern held over it lights the middle

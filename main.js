@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=235de6b569';
+import * as S from './shaders.js?v=49382491d7';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=235de6b569')).json();
+const W = await (await fetch('world.json?v=49382491d7')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
@@ -346,7 +346,7 @@ const tower = new T.Group(), oil = new T.Group(); scene.add(tower, oil);
   const g = new T.LatheGeometry(pts, 48), u = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 80.6, p.getY(i)); add(g, M.tower, tower);
   const DIR = { E: [1, 0], W: [-1, 0], S: [0, 1], N: [0, -1] };
   const opening = (d, h, w, t, m) => { const o = new T.Group(), r = R(h + t / 2) - .25; o.position.set(d[0] * r, h + t / 2, d[1] * r); o.rotation.y = Math.atan2(d[0], d[1]); tower.add(o); box(w + 1.2, t + 1.2, .9, M.tower, 0, 0, 0, o); box(w, t, 1.1, m, 0, 0, .05, o); box(w + 2, .5, 1.6, M.slate, 0, -t / 2 - .5, .1, o); return o; };
-  W.windows.forEach((w, i) => { if (w !== 'all') for (const d of w.split(' ')) { const first = i === 0, o = opening(i === 0 && d === 'E' ? [.86, .51] : DIR[d], W.floors[i] + 3.2, i === 4 ? 2 : 2.4, i === 4 ? 2 : 4, first ? M.glass : M.slate); if (!first) box(.14, 3.6, 1.2, M.glass, 0, 0, .06, o); } });
+  W.windows.forEach((w, i) => { if (w !== 'all') for (const d of w.split(' ')) { const first = i === 0, o = opening(i === 0 && d === 'E' ? [.86, .51] : DIR[d], W.floors[i] + 3.2, i === 4 ? 2 : 2.4, i === 4 ? 2 : 4, first ? M.glass : M.slate); if (first) PROP.groundWindow = o; else box(.14, 3.6, 1.2, M.glass, 0, 0, .06, o); } });
   const door = opening(DIR.E, .4, 4, 7.4, M.glass), leaf = box(2, 6.8, .25, M.wood, 1.1, -.2, .7, door); leaf.rotation.set(.1, .5, -.14); opening(DIR.N, W.floors[3] + 3.2, 2.2, 3.6, M.glass);
   const ring = (r0, r1, y, h, m = M.slate) => { const o = add(new T.CylinderGeometry(r1, r0, h, 40), m, tower); o.position.y = y; return o; };
   ring(R1 + .3, 14.2, H - 1.6, 2.2, M.tower); ring(14.8, 14.8, H - .2, .7, mat('PLATES', undefined, { dado: 1 }));

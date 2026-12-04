@@ -1,7 +1,7 @@
 // Everything outdoors that the story needs: the dock and boathouse, the old lighthouse, Greaves's hide, and so on.
-import E from './main.js?v=235de6b569';
-import { S, f } from './state.js?v=235de6b569';
-import { when, SIGN } from './rooms.js?v=235de6b569';
+import E from './main.js?v=49382491d7';
+import { S, f } from './state.js?v=49382491d7';
+import { when, SIGN } from './rooms.js?v=49382491d7';
 E.reseed(729183503);          // the same dice every time, so a change indoors never moves a rock out here
 const { T, M, mat, add, box, rod, at, height, scene, tower, oil, PROP, LOOM, boulder, shard, tree, barked, W, J, CART, DROP, noise, hash, fbm, mix, ss, rr, rnd, TX, TY, U } = E, PI = Math.PI;
 let qs = 4711; const qr = (a, b) => a + (b - a) * (qs = qs * 16807 % 2147483647) / 2147483647;          // separate dice, for anything added later
@@ -203,10 +203,15 @@ function lens(p, x, y, z, s) { const g = new T.Group(); g.position.set(x, y, z);
 // the crank handle on the cove winch, and the steps once they are down
 { const h = when(new T.Group(), () => f('crankfit')); PROP.winch.add(h); rod([-8, 3, 3.2], [-8, 3, 4.6], .18, iron, h); rod([-8, 3, 4.5], [-9, 5, 4.5], .18, iron, h); rod([-9, 5, 4.4], [-9, 5, 6], .24, M.wood, h); for (const c of PROP.chains) when(c, () => !f('steps')); PROP.setSteps = () => { PROP.steps.rotation.z = f('steps') ? -.86 : 1.2; }; }
 
-// the Bowed Birch has put up new shoots from its foot, straight as rods. One of them makes a shaft for the harpoon.
-{ const t = E.TRAILS.find((q) => q.kind === 'birch'), [x, y] = t.pt(.5), [x2, y2] = t.pt(.51), a = Math.atan2(y2 - y, x2 - x), white = mat('FLAT', [.56, .55, .50]), twig = mat('FLAT', [.22, .15, .12]), cut = mat('FLAT', [.62, .52, .36]), px = x - 10 * Math.sin(a), py = y + 10 * Math.cos(a), g = spot(px, py, 0, a);
+// the Bowed Birch has put up new shoots from its foot, straight as rods.
+{ const t = E.TRAILS.find((q) => q.kind === 'birch'), [x, y] = t.pt(.5), [x2, y2] = t.pt(.51), a = Math.atan2(y2 - y, x2 - x), white = mat('FLAT', [.56, .55, .50]), twig = mat('FLAT', [.22, .15, .12]) , px = x - 10 * Math.sin(a), py = y + 10 * Math.cos(a), g = spot(px, py, 0, a);
   const shoot = (X, Z, h, l, p) => { const top = [X + l, h, Z + l * .6]; rod([X, -.3, Z], top, .19, white, p, .08); for (let k = 0; k < 5; k++) { const u = .45 + k * .12, q = [X + l * u, h * u, Z + l * .6 * u], b = k * 2.4; rod(q, [q[0] + Math.cos(b) * .55, q[1] + .75, q[2] + Math.sin(b) * .55], .025, twig, p, .01); } for (const u of [.14, .27, .41]) { const b = add(new T.CylinderGeometry(.185, .185, .07, 7), twig, p); b.position.set(X + l * u, h * u, Z + l * .6 * u); } };
-  shoot(-1.5, -1.6, 5.2, -.7, g); shoot(1.5, -2.1, 4.6, .6, g); shoot(.4, -5, 3.6, .5, g); const one = when(new T.Group(), () => !f('stick')), stub = when(new T.Group(), () => f('stick')); g.add(one, stub); shoot(0, -3.6, 8.2, .1, one); rod([0, -.3, -3.6], [0, .9, -3.6], .18, white, stub, .17); rod([0, .9, -3.6], [0, .98, -3.6], .16, cut, stub, .12); PROP.shootAt = (u, h) => [px + u[0] * Math.cos(a) + u[1] * Math.sin(a), py + u[0] * Math.sin(a) - u[1] * Math.cos(a), h]; }
+  shoot(-1.5, -1.6, 5.2, -.7, g); shoot(1.5, -2.1, 4.6, .6, g); shoot(.4, -5, 3.6, .5, g); shoot(0, -3.6, 8.2, .1, g); }
+// the ground floor window from outside: storm shutters, then splinters, then boards nailed up from the inside
+{ const o = PROP.groundWindow, oak = mat('WOOD', [.31, .25, .19]), raw = mat('WOOD', [.56, .465, .33]), bx = (w, h, d, m, x, y, z, p, r = 0) => { const b = add(new T.BoxGeometry(w, h, d), m, p); b.position.set(x, y, z); b.rotation.z = r; return b; }, part = (fn) => { const g = when(new T.Group(), fn); o.add(g); return g; };
+  const shut = part(() => !f('n2')); for (let i = 0; i < 4; i++) bx(.57, 3.9, .12, oak, -.9 + i * .6, 0, .64, shut); for (const y of [-1.2, 1.2]) bx(2.3, .26, .08, iron, 0, y, .73, shut);
+  const burst = part(() => !!f('n2')); bx(.5, 3.5, .12, oak, -1.2, -.1, .68, burst, .07); bx(.5, 1.3, .12, oak, 1.1, 1.2, .68, burst, -.12); for (const [x, y, r] of [[-.8, .9, .5], [-.75, -.7, -.4], [.8, .7, -.6], [.9, .4, .3]]) bx(.1, .7, .08, raw, x, y, .66, burst, r);
+  const nailed = part(() => !!f('boardup')); for (const [y, r] of [[-1.55, .04], [-.8, -.06], [0, .05], [.75, -.03], [1.5, .07]]) bx(2.4, .55, .06, oak, 0, y, .60, nailed, r); }
 // the linchpin, where the cart shook it out: lying in the rut of the supply road, half trodden in
 { const g = when(spot(229, -896, .02, .7), () => !f('linchpin')), rust = mat('IRON', [.42, .26, .17]); rod([-.62, .10, 0], [.5, .05, .04], .085, rust, g); const hd = add(new T.CylinderGeometry(.21, .18, .15, 9), rust, g); hd.position.set(.55, .1, .04); hd.rotation.z = -1.5; }
 // ======== the two graves, once they've been dug ========
