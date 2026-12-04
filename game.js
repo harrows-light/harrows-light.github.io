@@ -1,13 +1,13 @@
 // The game around the pictures: thoughts, items, time, weather, nights, saving, and the title screen.
-import { flame } from './flame.js?v=a7e5315d61';
-import E from './main.js?v=a7e5315d61';
-import { S, f, set, has, fresh, load } from './state.js?v=a7e5315d61';
-import { refresh } from './rooms.js?v=a7e5315d61';
-import './outdoors.js?v=a7e5315d61';
-import * as panels from './panels.js?v=a7e5315d61';
-import * as snd from './sound.js?v=a7e5315d61';
-import { DOCS, ITEMS, today } from './docs.js?v=a7e5315d61';
-import story, { STEPS, SPENT, weather } from './story.js?v=a7e5315d61';
+import { flame } from './flame.js?v=7894c4fb27';
+import E from './main.js?v=7894c4fb27';
+import { S, f, set, has, fresh, load } from './state.js?v=7894c4fb27';
+import { refresh } from './rooms.js?v=7894c4fb27';
+import './outdoors.js?v=7894c4fb27';
+import * as panels from './panels.js?v=7894c4fb27';
+import * as snd from './sound.js?v=7894c4fb27';
+import { DOCS, ITEMS, today } from './docs.js?v=7894c4fb27';
+import story, { STEPS, SPENT, weather } from './story.js?v=7894c4fb27';
 const { $, q, U, VIEWS, PROP, rooms, T, cam, clamp, ss, mix } = E, fx = snd.fx, ui = $('ui'), sleep = (ms) => new Promise((r) => setTimeout(r, G.fast ? Math.min(ms, 4) : ms));
 let busy = 0, held = null, queue = [], onEmpty = [], playing = false, tempLight = 0, lineDone = null, cp = null, lastPoke = 0, clockT = 0, crossT = 0, save = null;
 
@@ -70,7 +70,7 @@ const sign = { uT: { value: new T.TextureLoader().load('art/ui_title.png') }, uB
     float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
     float cloud(vec2 q){ q.x+=uTime*1.6; return n2(q*vec2(.022,.050))*.55+n2(q*vec2(.055,.11)+7.)*.30+n2(q*vec2(.13,.24)+3.)*.15; }
     void main(){ vec2 q=floor(vec2(p.x*320.,(1.-p.y)*180.))+.5; vec3 s=texture2D(uT,p).rgb; float b=texture2D(uB,p).r*smoothstep(.25,.5,uK), near=exp(-pow((q.x-uX)/70.,2.));
-      vec2 v=q-uL; float up=max(0.,uL.y-q.y), past=uD.x-q.x, climb=smoothstep(-10.,14.,past*1.5-up), low=mix(.60,1.,exp(-up/34.)), lit=uD.z*low*(.95*climb+.45*exp(-pow(past/26.,2.))*exp(-up/22.));          // the beam is flat and passes underneath, so its light climbs from the bottom of the letters to the top, and is strongest low down
+      vec2 v=q-uL; float up=max(0.,uL.y-q.y), past=uD.x-q.x, low=mix(.60,1.,exp(-up/34.)), lit=uD.z*low*(1.05*exp(-pow(past/(58.+up*.35),2.))+.30*exp(-pow(past/130.,2.))+.40*exp(-pow(past/22.,2.))*exp(-up/22.));          // the beam is flat and passes underneath. It lights what's right above it, spreading a little as it climbs, and nothing it has already left
       float d=cloud(q), belly=clamp((d-cloud(q+vec2(0.,7.)))*3.2+.30,0.,1.)*smoothstep(.36,.60,d), wisp=smoothstep(.58,.72,d)*.42, under=s.b>.5?1.-step(.5,texture2D(uT,p-vec2(0.,2./180.)).b):0.;
       float mist=exp(-length(v*vec2(1.,1.25))/21.)*.85, ba=max(b,uK*(.10+.50*near)*smoothstep(165.,50.,q.y)); vec3 back=mix(vec3(.36,.44,.45),vec3(.88,.94,.92),b);
       vec3 face=mix(vec3(.20,.17,.14),vec3(.50,.46,.38),s.r)*lit*1.6+vec3(.62,.57,.43)*under*lit*.9+vec3(.40,.48,.48)*s.g*uK*near*.45; float fa=max(.30,max(lit*.95,min(1.,uK*2.2)));
@@ -83,8 +83,8 @@ const glare = { s: 180, k: 0 }, washC = Object.assign(document.createElement('ca
 function drawSign(t) {
   const m = PROP.sign, L = PROP.beam.position, eye = cam.position, back = cam.quaternion.clone().invert(); m.quaternion.copy(cam.quaternion); const M = cam.projectionMatrix.elements; m.position.set(0, M[9] * 4200 / M[5], -4200).applyQuaternion(cam.quaternion).add(eye);
   const px = (v) => { v.sub(eye).applyQuaternion(back); const s = 90 * M[5] / -v.z; return [160 + v.x * s, 90 - v.y * s + 90 * M[9]]; }, [lx, ly] = px(L.clone()), a = turnAt(t), fx0 = L.x - seaBase.p.x, fz0 = L.z - seaBase.p.z, th = Math.atan2(Math.cos(a) * -fz0 + Math.sin(a) * fx0, Math.cos(a) * fx0 + Math.sin(a) * fz0) * 180 / Math.PI; sign.uL.value.set(lx, ly); glare.s = ((th % 360) + 360) % 360 - 180; glare.k = Math.exp(-Math.pow(glare.s / 13, 2));
-  // th: how far the beam is past pointing straight away from us. It crosses the name from left to right, and what it has crossed stays lit until the whole name has been read.
-  sign.uD.value.set(th < -70 ? -60 : th > 70 ? 400 : lx + 90 * M[5] * Math.tan(th * Math.PI / 180), 0, ss(-62, -42, th) * (1 - ss(108, 150, th)));
+  // th: how far the beam is past pointing straight away from us. It crosses the name from left to right, and the light on the letters and clouds goes exactly where the beam goes.
+  sign.uD.value.set(lx + 90 * M[5] * Math.tan(clamp(th, -80, 80) * Math.PI / 180), 0, ss(-80, -50, th) * (1 - ss(50, 80, th)));
 }
 // lightning as it really looks: a thin bright channel that wanders and forks, with ever fainter branches, and a little lit cloud round it. Near strokes cross half the sky. Far ones are short and dim, low over the sea. All of it is behind the name and the island.
 function lightning() {
@@ -278,6 +278,6 @@ if (q.has('crowd')) setTimeout(() => {          // lists what's hard to tell apa
   for (const k of Object.keys(VIEWS)) { const V = VIEWS[k]; if (!V.hot && !V.trail) continue; E.look(k); cam.updateMatrixWorld(); E.arrows(); const L = (V.hot ?? []).filter((h) => !h.if || h.if()), R = L.map((h) => { if (h.scr) return [h.name, ...h.scr]; const p = E.place(V, h.at), s = E.screen(p), z = 180 / (p.distanceTo(cam.position) * 2 * Math.tan(cam.fov * Math.PI / 360)); return s.ahead ? [h.name, s.x * 320, s.y * 180, Math.max(9.9, h.size[0] * z + 4), Math.max(9.9, h.size[1] * z + 4)] : null; }).filter(Boolean), b = $('c').getBoundingClientRect(), A = [...document.querySelectorAll('.arrow')].map((e) => { const r = e.getBoundingClientRect(); return [e.textContent, (r.left + r.width / 2 - b.left) / b.width * 320, (r.top + r.height / 2 - b.top) / b.height * 180]; }), bad = [];
     R.forEach((m, i) => { const area = m[3] * m[4] * 4; if (m[1] < 0 || m[1] > 320 || m[2] < 0 || m[2] > 158) bad.push('OFF ' + m[0]); for (const n of R.slice(i + 1)) { const w = Math.min(m[1] + m[3], n[1] + n[3]) - Math.max(m[1] - m[3], n[1] - n[3]), t = Math.min(m[2] + m[4], n[2] + n[4]) - Math.max(m[2] - m[4], n[2] - n[4]), o = n[3] * n[4] * 4; if (w > 0 && t > 0 && w * t > .18 * Math.min(area, o) && Math.max(area, o) < 3 * Math.min(area, o)) bad.push(`${m[0]} x ${n[0]} ${Math.round(100 * w * t / Math.min(area, o))}%`); } for (const a of A) if (area < 3000 && Math.abs(a[1] - m[1]) < m[3] + 5 && Math.abs(a[2] - m[2]) < m[4] + 5) bad.push(`${m[0]} x arrow ${a[0]}`); });
     if (bad.length) console.log('CROWD ' + k + ': ' + bad.join(' | ')); } console.log('CROWD done'); }, 1500);
-if (q.has('views')) console.log('VIEWS ' + Object.keys(E.VIEWS).join(' ')); if (q.has('menu')) { E.moving = false; q.get('menu') === 'set' ? settings(pause) : pause(); } if (q.has('dev')) { window.G = G; } if (q.has('auto')) { window.G = G; import('./auto.js?v=a7e5315d61'); } if (q.has('test')) { window.G = G; Object.assign(G, { nights: NIGHTS, caught, snap, advance }); import('./test.js?v=a7e5315d61'); }
+if (q.has('views')) console.log('VIEWS ' + Object.keys(E.VIEWS).join(' ')); if (q.has('menu')) { E.moving = false; q.get('menu') === 'set' ? settings(pause) : pause(); } if (q.has('dev')) { window.G = G; } if (q.has('auto')) { window.G = G; import('./auto.js?v=7894c4fb27'); } if (q.has('test')) { window.G = G; Object.assign(G, { nights: NIGHTS, caught, snap, advance }); import('./test.js?v=7894c4fb27'); }
 E.setSteps = null;
 if (q.has('pick')) setTimeout(() => { for (const p of q.get('pick').split(';')) { const [x, y] = p.split(',').map(Number), r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x / 160 - 1, 1 - y / 90), cam); console.log('PICK', p, r.intersectObjects(E.scene.children, true).slice(0, 4).map((h) => { const m = h.object.material; return `${h.object.geometry.type} ${m.uniforms?.uMat?.value ?? ''} ${m.defines ? JSON.stringify(m.defines) : ''} at ${[h.point.x, -h.point.z, h.point.y].map((v) => v.toFixed(0))} d${h.distance.toFixed(0)}`; }).join(' | ')); } }, 0);
