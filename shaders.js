@@ -231,17 +231,11 @@ MARK: /* glsl */`
   SEG(vec2(0.,.62),vec2(1.,0.)); SEG(vec2(1.,0.),vec2(0.,-.62)); SEG(vec2(0.,.62),vec2(0.,1.5)); SEG(vec2(.5,1.1),vec2(0.,1.5)); SEG(vec2(.45,-.9),vec2(.45,-1.6)); SEG(vec2(0.,-.62),vec2(0.,-1.8)); d=min(d,max(0.,length(w)-.12));
   float g=fbm2(p*2.4+vSeed*7.), ww=.062+.035*(g-.5), cut=smoothstep(ww+.012,ww-.012,d), lip=step(d,ww+.05+.05*n2(p*9.))*(1.-cut); if(cut<.5&&(lip<.5||n2(p*7.+3.)<.42)) discard; alb=cut>.5?tint*(.16+.22*smoothstep(0.,ww,d)+.12*g):tint*(1.05+.5*g); if(!gl_FrontFacing) nn=-n; wet=.2;`,
 CARVING: /* glsl */`
-  // a map cut into the rock, the island seen from the side: the lighthouse standing on the ground, the cellar under it, the steps going down, this gallery with the water's line cut across it, the hollow at the end with the altar in it and the eye over the altar, and the passage out under the cliff to the sea. The rubbing in docs.js is the same picture: change both.
-#define SG(q,a,b) length((q-(a))-((b)-(a))*clamp(dot(q-(a),(b)-(a))/dot((b)-(a),(b)-(a)),0.,1.))
-#define BX(q,c,h) (length(max(abs(q-(c))-(h),0.))+min(max(abs(q-(c)).x-(h).x,abs(q-(c)).y-(h).y),0.))
-  vec2 p=vec2(vUv.x*7.,vUv.y*3.4), w=p+(vec2(n2(p*2.1),n2(p*2.1+7.))-.5)*.05; float ed=min(min(p.x,7.-p.x),min(p.y,3.4-p.y))+(fbm2(p*1.6)-.5)*1.3; if(ed<.12) discard; float d=9.;
-  d=min(d,SG(w,vec2(.3,2.7),vec2(5.9,2.7))); d=min(d,SG(w,vec2(5.9,2.7),vec2(6.15,1.05))); d=min(d,abs(BX(w,vec2(1.12,2.95),vec2(.11,.25)))); d=min(d,max(0.,length(w-vec2(1.12,3.24))-.06)); d=min(d,abs(BX(w,vec2(1.12,2.32),vec2(.3,.18))));
-  for(float k=0.;k<7.;k++){ vec2 a=vec2(1.42+k*.2,2.2-k*.15); d=min(d,SG(w,a,a+vec2(.2,0.))); d=min(d,SG(w,a+vec2(.2,0.),a+vec2(.2,-.15))); } d=min(d,SG(w,vec2(1.42,2.5),vec2(2.4,1.62)));
-  d=min(d,SG(w,vec2(2.82,1.15),vec2(4.36,1.15))); d=min(d,SG(w,vec2(2.4,1.62),vec2(4.36,1.62))); if(w.x>2.9&&w.x<4.3) d=min(d,abs(w.y-1.33-.03*sin(w.x*20.)));
-  { float ch=abs(length((w-vec2(5.,1.38))/vec2(.66,.55))-1.)*.55; if(!(w.x<4.7&&w.y>1.1&&w.y<1.67)&&!(w.x>5.3&&w.y>1.0&&w.y<1.55)) d=min(d,ch); }
-  d=min(d,abs(BX(w,vec2(5.,1.0),vec2(.2,.13)))); d=min(d,abs(length((w-vec2(5.,1.5))/vec2(.24,.09))-1.)*.09); d=min(d,max(0.,length(w-vec2(5.,1.5))-.04));
-  d=min(d,SG(w,vec2(5.62,1.52),vec2(6.2,1.38))); d=min(d,SG(w,vec2(5.62,1.03),vec2(6.2,.98))); for(float k=0.;k<3.;k++) if(w.x>6.2&&w.x<6.85) d=min(d,abs(w.y-1.05+k*.2-.03*sin(w.x*16.+k*2.)));
-  float g=fbm2(p*1.3), f=n2(p*8.), worn=.6+.4*smoothstep(.62,.40,fbm2(p*.9+4.)), cut=smoothstep(.07,.035,d)*mix(.35,1.,worn), lip=smoothstep(.12,.075,d)*(1.-cut)*worn; alb=mix(vec3(.29,.30,.285),vec3(.44,.435,.395),g)*(.72+.45*f); alb*=1.-.80*cut; alb+=.11*lip; alb=mix(alb,vec3(.10,.125,.07),smoothstep(1.10,.40,p.y+g*.6)*.65); alb*=mix(1.,.6,smoothstep(.12,.30,.42-ed)); nn=normalize(n+vec3(dFdx(d),dFdy(d),0.)*-2.*cut); wet=.5;`,
+  // the map from carving.js, cut into the rock: uArt is white where the stone is cut away. Old, worn smooth in places, and green where the sea reaches
+  vec2 p=vec2(vUv.x*7.,vUv.y*3.4), px=vec2(1./560.,1./272.), uv=vUv+(vec2(n2(p*3.1),n2(p*3.1+7.))-.5)*.0025; float ed=min(min(p.x,7.-p.x),min(p.y,3.4-p.y))+(fbm2(p*1.6)-.5)*1.1; if(ed<.10) discard;
+  float c0=texture2D(uArt,uv).r, cx=texture2D(uArt,uv+vec2(px.x*1.5,0.)).r-texture2D(uArt,uv-vec2(px.x*1.5,0.)).r, cy=texture2D(uArt,uv+vec2(0.,px.y*1.5)).r-texture2D(uArt,uv-vec2(0.,px.y*1.5)).r, ring=max(max(texture2D(uArt,uv+vec2(px.x*3.,0.)).r,texture2D(uArt,uv-vec2(px.x*3.,0.)).r),max(texture2D(uArt,uv+vec2(0.,px.y*3.)).r,texture2D(uArt,uv-vec2(0.,px.y*3.)).r));
+  float g=fbm2(p*1.3), f=n2(p*8.), worn=.55+.45*smoothstep(.66,.42,fbm2(p*.9+4.)), cut=c0*worn, lip=max(0.,ring-c0)*worn;
+  alb=mix(vec3(.29,.30,.285),vec3(.44,.435,.395),g)*(.72+.45*f); alb*=1.-.78*cut; alb+=.12*lip; alb=mix(alb,vec3(.10,.125,.07),smoothstep(1.10,.40,p.y+g*.6)*.65); alb*=mix(1.,.6,smoothstep(.10,.28,.40-ed)); nn=normalize(n+vec3(cx,cy,0.)*-1.6*worn); wet=.5;`,
 STAIN: /* glsl */`
   // something spilled, and what ran from it. tint: its color. boards: 1 if it ran down a wall
   vec2 q=vUv-.5; float g=fbm2(vUv*4.+vSeed*40.), b=boards>.5?smoothstep(.0,.75,vUv.y)*(.35+n2(vec2(vUv.x*15.+vSeed*30.,vUv.y*.8)))-.45*abs(q.x)*2.:1.-length(q)*2.1; float a=b+(g-.5)*1.1; if(a<.34) discard; alb=tint*(.55+.7*g)*mix(1.,.6,smoothstep(.34,.40,a)*step(a,.46)); if(!gl_FrontFacing) nn=-n; wet=.6;`,
@@ -411,7 +405,7 @@ float letA(vec2 p){ return min(min(sg(p,vec2(.08,0.),vec2(.42,1.))-.06,sg(p,vec2
 float mariah(vec2 p){ float d=min(min(stem(p,.15),stem(p,.95)),min(sg(p,vec2(.15,1.),vec2(.55,.14)),sg(p,vec2(.55,.14),vec2(.95,1.)))-.07);
   d=min(d,min(letA(p-vec2(1.30,0.)),letA(p-vec2(3.70,0.)))); vec2 r=p-vec2(2.36,0.); d=min(d,min(stem(r,.13),sg(r,vec2(.40,.48),vec2(.74,0.))-.085)); d=min(d,min(sg(r,vec2(.13,1.),vec2(.40,1.)),sg(r,vec2(.13,.48),vec2(.40,.48)))-.055); if(r.x>.40) d=min(d,abs(length(r-vec2(.40,.74))-.26)-.075);
   return min(d,min(stem(p,3.42),min(min(stem(p,4.80),stem(p,5.38)),sg(p,vec2(4.80,.5),vec2(5.38,.5))-.055))); }`;
-const heads = { HULL: NAME, BOARD: NAME, CAPTAIN: 'uniform sampler2D uArt;', PLAQUE: 'uniform sampler2D uArt;', NOTED: 'uniform sampler2D uArt;', WASH: 'uniform sampler2D uArt;' };
+const heads = { HULL: NAME, BOARD: NAME, CAPTAIN: 'uniform sampler2D uArt;', PLAQUE: 'uniform sampler2D uArt;', CARVING: 'uniform sampler2D uArt;', NOTED: 'uniform sampler2D uArt;', WASH: 'uniform sampler2D uArt;' };
 // hand-painted close-ups: drawn pixel for pixel over the scene, dimmed in steps with the daylight
 export const artVS = /* glsl */`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 export const artFS = common + /* glsl */`uniform sampler2D uArt; uniform float uFall, uPane; varying vec2 vUv; void main(){ vec3 pic=texture2D(uArt,vUv).rgb; float lr=length((vUv-vec2(.58,.24))*vec2(1.5,1.)), lk=ceil(max(0.,1.-lr/.95)*6.)/6.; vec3 c=mix(uPane>.5?byLantern(pic,vUv):pic*(paintLight()+uLampC[0]*lk*.42),uHor*.8,uPour*.22);          // a lantern held over it lights the middle
