@@ -1,4 +1,4 @@
-// The map cut into the wall of the low gallery, drawn once here and used twice: as the stone itself (CARVING in shaders.js) and as the pencil rubbing (docs.js).
+// The map cut into the wall of the low gallery, drawn once here and used twice: as the stone itself (CARVING in shaders.js) and as the copy in the journal (docs.js).
 // The island cut through from the side. White is what's cut away. The tower stands on the clifftop; under it the cellar; steps go down to this gallery,
 // which has the water's line cut along it; at the end, a round chamber with a block in it; and from the chamber a passage out through the cliff to the sea.
 export const MW = 560, MH = 272;
