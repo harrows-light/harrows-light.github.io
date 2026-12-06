@@ -1,6 +1,6 @@
 // Everything written down on the island. The journal and the tide table are worked out as the game goes along.
-import { S, f } from './state.js?v=0954cd82a3';
-import { mapCanvas, MW, MH } from './carving.js?v=0954cd82a3';
+import { S, f } from './state.js?v=95a1c19cdd';
+import { mapCanvas, MW, MH } from './carving.js?v=95a1c19cdd';
 const DAY = ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday'], date = (d) => { const n = 16 + d; return n > 30 ? `December ${n - 30}` : `November ${n}`; };
 export const today = (min) => date(Math.floor(min / 1440));
 // the carving in the low gallery (CARVING in shaders.js), too big for a rubbing, so copied by hand: pencil outlines of each cut, shaded loosely inside

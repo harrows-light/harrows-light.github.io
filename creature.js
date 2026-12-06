@@ -1,5 +1,5 @@
 // The creature, as one detailed model that every picture of it is drawn from (Dallin, Dec 6): the body of a ray made into a man,
-// tall and heavy, with ray's skin (slate above, pale below, pale spots), a fold of skin from forearm to flank, long webbed hands with black hooked claws,
+// tall and slim, with unnaturally long limbs and fingers, with ray's skin (slate above, pale below, pale spots), a fold of skin from forearm to flank, long webbed hands with black hooked claws,
 // and the head from his picture: a round hairless dome too big for the neck, large black eyes sunk in rings of folded skin, two short fins where ears would be,
 // heavy dark lips, and row on row of fine teeth curving inward.
 // Sculpted as a signed distance field (bones and muscles blended into one skin), meshed finely near the surface. Meters; it stands 3 m (10 ft) at full height.
@@ -8,16 +8,23 @@ import * as T from 'three';
 
 // ---- the skeleton: each joint hangs off its parent; turning a joint turns everything below it ----
 const BONES = [
-  ['pelvis', null, [0, 1.42, 0]], ['chest', 'pelvis', [0, .55, 0]], ['neck', 'chest', [0, .36, .06]], ['head', 'neck', [0, .14, .16]],
-  ['shL', 'chest', [.46, .32, -.04]], ['elL', 'shL', [0, -.62, 0]], ['wrL', 'elL', [0, -.68, 0]], ['haL', 'wrL', [0, -.13, 0]],
-  ['shR', 'chest', [-.46, .32, -.04]], ['elR', 'shR', [0, -.62, 0]], ['wrR', 'elR', [0, -.68, 0]], ['haR', 'wrR', [0, -.13, 0]],
-  ['hipL', 'pelvis', [.2, -.06, 0]], ['knL', 'hipL', [0, -.64, 0]], ['anL', 'knL', [0, -.62, 0]], ['toL', 'anL', [0, -.07, .24]],
-  ['hipR', 'pelvis', [-.2, -.06, 0]], ['knR', 'hipR', [0, -.64, 0]], ['anR', 'knR', [0, -.62, 0]], ['toR', 'anR', [0, -.07, .24]]];
+  ['pelvis', null, [0, 1.64, 0]], ['chest', 'pelvis', [0, .55, 0]], ['neck', 'chest', [0, .4, 0]], ['head', 'neck', [0, .2, .05]],
+  ['shL', 'chest', [.38, .32, -.04]], ['elL', 'shL', [0, -.74, 0]], ['wrL', 'elL', [0, -.82, 0]], ['haL', 'wrL', [0, -.13, 0]],
+  ['shR', 'chest', [-.38, .32, -.04]], ['elR', 'shR', [0, -.74, 0]], ['wrR', 'elR', [0, -.82, 0]], ['haR', 'wrR', [0, -.13, 0]],
+  ['hipL', 'pelvis', [.15, -.06, 0]], ['knL', 'hipL', [0, -.76, 0]], ['anL', 'knL', [0, -.74, 0]], ['toL', 'anL', [0, -.07, .24]],
+  ['hipR', 'pelvis', [-.15, -.06, 0]], ['knR', 'hipR', [0, -.76, 0]], ['anR', 'knR', [0, -.74, 0]], ['toR', 'anR', [0, -.07, .24]]];
 // poses: degrees about x (forward is +), y, z (out from the body is + on the left, - on the right), per joint; curl: how far the fingers hook
 export const POSES = {
-  stand: { r: { pelvis: [8, 0, 0], chest: [14, 0, 0], neck: [12, 0, 0], head: [-30, 0, 0], shL: [-18, 0, 9], shR: [-18, 0, -9], elL: [-28, 0, 0], elR: [-28, 0, 0], wrL: [0, 0, -6], wrR: [0, 0, 6], hipL: [-22, 0, 3], hipR: [-22, 0, -3], knL: [32, 0, 0], knR: [32, 0, 0], anL: [-12, 0, 0], anR: [-12, 0, 0] }, curl: .55, mouth: .3 },
+  stand: { r: { pelvis: [8, 0, 0], chest: [14, 0, 0], neck: [2, 0, 0], head: [-18, 0, 0], shL: [-18, 0, 9], shR: [-18, 0, -9], elL: [-28, 0, 0], elR: [-28, 0, 0], wrL: [0, 0, -6], wrR: [0, 0, 6], hipL: [-22, 0, 3], hipR: [-22, 0, -3], knL: [32, 0, 0], knR: [32, 0, 0], anL: [-12, 0, 0], anR: [-12, 0, 0] }, curl: .55, mouth: .3 },
   // up on the gallery rail, the head bowed to glare down at you, both arms flung up and out, jaws wide: the rage
   rage: { r: { pelvis: [4, 0, 0], chest: [10, 0, 0], neck: [14, 0, 0], head: [12, 0, 0], shL: [-12, 0, 132], shR: [-12, 0, -132], elL: [-12, 0, 28], elR: [-12, 0, -28], wrL: [-10, 0, 10], wrR: [-10, 0, -10], hipL: [-12, 0, 8], hipR: [-12, 0, -8], knL: [20, 0, 0], knR: [20, 0, 0], anL: [-8, 0, 0], anR: [-8, 0, 0] }, curl: .2, mouth: 1 },
+  // walking: two strides, swapped like stop-motion
+  walk1: { r: { pelvis: [6, 0, 0], chest: [10, 0, 0], neck: [4, 0, 0], head: [-12, 0, 0], shL: [-28, 0, 8], shR: [22, 0, -8], elL: [-25, 0, 0], elR: [-15, 0, 0], hipL: [-38, 0, 3], hipR: [16, 0, -3], knL: [18, 0, 0], knR: [42, 0, 0], anL: [-6, 0, 0], anR: [12, 0, 0] }, curl: .5, mouth: .25 },
+  walk2: { r: { pelvis: [6, 0, 0], chest: [10, 0, 0], neck: [4, 0, 0], head: [-12, 0, 0], shL: [22, 0, 8], shR: [-28, 0, -8], elL: [-15, 0, 0], elR: [-25, 0, 0], hipL: [16, 0, 3], hipR: [-38, 0, -3], knL: [42, 0, 0], knR: [18, 0, 0], anL: [12, 0, 0], anR: [-6, 0, 0] }, curl: .5, mouth: .25 },
+  // at the rail, its long hands on it, the head bowed to look down
+  rail: { r: { pelvis: [4, 0, 0], chest: [14, 0, 0], neck: [12, 0, 0], head: [16, 0, 0], shL: [-38, 0, 14], shR: [-38, 0, -14], elL: [-55, 0, 0], elR: [-55, 0, 0], wrL: [20, 0, 0], wrR: [20, 0, 0], hipL: [-8, 0, 4], hipR: [-8, 0, -4], knL: [12, 0, 0], knR: [12, 0, 0] }, curl: .6, mouth: .3 },
+  // its arms held straight out to the sides, the head thrust out and down at you, screaming
+  spread: { r: { pelvis: [2, 0, 0], chest: [6, 0, 0], neck: [18, 0, 0], head: [10, 0, 0], shL: [-6, 0, 92], shR: [-6, 0, -92], elL: [-8, 0, 6], elR: [-8, 0, -6], wrL: [0, 0, 10], wrR: [0, 0, -10], hipL: [-6, 0, 10], hipR: [-6, 0, -10], knL: [14, 0, 0], knR: [14, 0, 0], anL: [-6, 0, -8], anR: [-6, 0, 8] }, curl: .05, mouth: 1 },
   // running at you: low, the head thrust out, one arm reaching
   run: { r: { pelvis: [24, 0, 0], chest: [14, 0, 0], neck: [10, 0, 0], head: [-42, 0, 0], shL: [-75, 0, 14], shR: [30, 0, -12], elL: [-30, 0, 0], elR: [-55, 0, 0], wrL: [-10, 0, 0], wrR: [0, 0, 0], hipL: [-12, 0, 4], hipR: [-75, 0, -4], knL: [70, 0, 0], knR: [55, 0, 0], anL: [20, 0, 0], anR: [-20, 0, 0] }, curl: .7, mouth: .75 },
 };
@@ -81,54 +88,54 @@ function sculpt(pose, mouth) {
   const fin = (tag, a, b, c, th, k = .03) => { const m = [0, 1, 2].map((i) => (a[i] + b[i] + c[i]) / 3); add(tag, (x, y, z) => tri(x, y, z, a, b, c) - th, m, Math.max(len(m, a), len(m, b), len(m, c)) + th, k); };
   const at = (n, v) => new T.Vector3(...v).applyQuaternion(J[n].q).add(J[n].p).toArray();          // a point in a joint's own frame
   // the trunk: a heavy pelvis, belly, a deep ribcage, and the great hump of shoulders the head sinks into
-  egg('skin', at('pelvis', [0, .02, 0]), [.3, .22, .21], J.pelvis.q, .1);
-  cone('skin', P('pelvis'), P('chest'), .25, .33, .12);
-  egg('skin', at('chest', [0, .08, .03]), [.4, .34, .29], J.chest.q, .12);
-  egg('skin', at('chest', [0, -.08, .1]), [.24, .2, .16], J.chest.q, .1);          // the pale belly, swelling forward
-  cone('skin', P('shL'), P('shR'), .17, .17, .1);
-  for (const s of ['L', 'R']) { cone('skin', at('neck', [0, .02, -.06]), P('sh' + s), .2, .14, .12); egg('skin', at('sh' + s, [0, -.03, 0]), [.19, .19, .17], J['sh' + s].q, .06); egg('skin', at('chest', [s === 'L' ? .17 : -.17, -.04, -.12]), [.16, .26, .1], J.chest.q, .1); }          // trapezius, deltoids, and the lats along the back
-  cone('skin', at('neck', [0, -.06, -.02]), at('head', [0, -.12, -.06]), .2, .16, .1);          // the neck: thick, and short
+  egg('skin', at('pelvis', [0, .02, 0]), [.23, .19, .17], J.pelvis.q, .1);
+  cone('skin', P('pelvis'), P('chest'), .19, .25, .12);
+  egg('skin', at('chest', [0, .08, .03]), [.31, .3, .22], J.chest.q, .12);
+  egg('skin', at('chest', [0, -.08, .1]), [.19, .17, .12], J.chest.q, .1);          // the pale belly, swelling forward
+  cone('skin', P('shL'), P('shR'), .12, .12, .1);
+  for (const s of ['L', 'R']) { cone('skin', at('neck', [0, .02, -.06]), P('sh' + s), .15, .1, .1); egg('skin', at('sh' + s, [0, -.03, 0]), [.13, .13, .12], J['sh' + s].q, .06); egg('skin', at('chest', [s === 'L' ? .17 : -.17, -.04, -.12]), [.12, .24, .08], J.chest.q, .1); }          // trapezius, deltoids, and the lats along the back
+  cone('skin', at('neck', [0, -.06, -.02]), at('head', [0, -.12, -.06]), .15, .12, .1);          // the neck: thick, and short
   // arms: long, heavy, with a fold of skin from each forearm to the flank, like a ray's wing
   for (const s of ['L', 'R']) {
     const sh = P('sh' + s), el = P('el' + s), wr = P('wr' + s), ha = P('ha' + s), sg = s === 'L' ? 1 : -1;
-    cone('skin', sh, el, .14, .1, .06); egg('skin', mid(sh, el, .45), [.11, .2, .115], J['sh' + s].q, .05);
-    cone('skin', el, wr, .11, .06, .05); egg('skin', mid(el, wr, .3), [.1, .19, .095], J['el' + s].q, .04);
+    cone('skin', sh, el, .095, .068, .05); egg('skin', mid(sh, el, .45), [.072, .2, .075], J['sh' + s].q, .05);
+    cone('skin', el, wr, .075, .042, .04); egg('skin', mid(el, wr, .3), [.065, .2, .062], J['el' + s].q, .04);
     fin('fin', mid(el, wr, .1), mid(el, wr, .62), at('pelvis', [sg * .24, .22, -.02]), .016, .05);          // the wing of skin, spread when the arm is up
     fin('fin', mid(el, wr, .1), at('pelvis', [sg * .24, .22, -.02]), at('chest', [sg * .3, .1, -.04]), .016, .05);
     // the hand: a long palm, four long fingers in three joints, webbed to the second knuckle, and a thumb
-    cone('skin', wr, ha, .05, .052, .03); egg('skin', at('wr' + s, [0, -.07, 0]), [.06, .08, .03], J['wr' + s].q, .03);
+    cone('skin', wr, ha, .04, .044, .03); egg('skin', at('wr' + s, [0, -.07, 0]), [.05, .08, .025], J['wr' + s].q, .03);
     const hq = J['wr' + s].q, cu = pose.curl, tips = [];
     for (let i = 0; i < 4; i++) {
       const spread = (i - 1.5) * .17 * sg, base = at('wr' + s, [sg * (i - 1.5) * .032, -.13, 0]);
       let dir = new T.Vector3(Math.sin(spread), -Math.cos(spread), 0).applyQuaternion(hq), p = base, joints = [base];
       const axis = new T.Vector3(1, 0, 0).applyQuaternion(hq);
-      for (const [l, r1, r2] of [[.11, .022, .019], [.085, .019, .016], [.06, .016, .011]]) { dir = dir.clone().applyAxisAngle(axis, -cu * .55); const q = [p[0] + dir.x * l, p[1] + dir.y * l, p[2] + dir.z * l]; cone('skin', p, q, r1, r2, .012); p = q; joints.push(q); }
-      tips.push(joints); extra.claws.push({ at: p, dir: dir.clone().applyAxisAngle(axis, -.6).toArray(), l: .07, r: .013 });
+      for (const [l, r1, r2] of [[.17, .019, .016], [.14, .016, .013], [.1, .013, .009]]) { dir = dir.clone().applyAxisAngle(axis, -cu * .55); const q = [p[0] + dir.x * l, p[1] + dir.y * l, p[2] + dir.z * l]; cone('skin', p, q, r1, r2, .012); p = q; joints.push(q); }
+      tips.push(joints); extra.claws.push({ at: p, dir: dir.clone().applyAxisAngle(axis, -.6).toArray(), l: .08, r: .011 });
     }
     for (let i = 0; i < 3; i++) { fin('web', tips[i][0], tips[i][2], tips[i + 1][2], .007, .015); fin('web', tips[i][0], tips[i + 1][0], tips[i + 1][2], .007, .015); }
-    { const b = at('wr' + s, [sg * .06, -.04, .02]), d = new T.Vector3(sg * .5, -.6, .6).normalize().applyQuaternion(hq), m1 = [b[0] + d.x * .08, b[1] + d.y * .08, b[2] + d.z * .08], m2 = [m1[0] + d.x * .06, m1[1] + d.y * .06 - .02, m1[2] + d.z * .06]; cone('skin', b, m1, .024, .019, .015); cone('skin', m1, m2, .019, .013, .01); extra.claws.push({ at: m2, dir: d.toArray(), l: .05, r: .011 }); }
+    { const b = at('wr' + s, [sg * .05, -.04, .02]), d = new T.Vector3(sg * .5, -.6, .6).normalize().applyQuaternion(hq), m1 = [b[0] + d.x * .12, b[1] + d.y * .12, b[2] + d.z * .12], m2 = [m1[0] + d.x * .1, m1[1] + d.y * .1 - .02, m1[2] + d.z * .1]; cone('skin', b, m1, .024, .019, .015); cone('skin', m1, m2, .019, .013, .01); extra.claws.push({ at: m2, dir: d.toArray(), l: .05, r: .011 }); }
   }
   // legs: thick thighs, a heavy calf, and long webbed feet with three clawed toes
   for (const s of ['L', 'R']) {
     const hip = P('hip' + s), kn = P('kn' + s), an = P('an' + s), to = P('to' + s);
-    cone('skin', hip, kn, .22, .12, .08); egg('skin', mid(hip, kn, .38), [.18, .27, .19], J['hip' + s].q, .08);
-    cone('skin', kn, an, .12, .066, .05); egg('skin', at('kn' + s, [0, -.2, -.06]), [.12, .21, .12], J['kn' + s].q, .05);
+    cone('skin', hip, kn, .15, .085, .07); egg('skin', mid(hip, kn, .38), [.115, .28, .12], J['hip' + s].q, .08);
+    cone('skin', kn, an, .085, .048, .05); egg('skin', at('kn' + s, [0, -.24, -.05]), [.075, .22, .08], J['kn' + s].q, .05);
     cone('skin', an, to, .06, .045, .04); egg('skin', mid(an, to, .5), [.07, .035, .13], J['an' + s].q, .04);
     const fq = J['an' + s].q, toes = [];
     for (let i = 0; i < 3; i++) { const a = (i - 1) * .3, d = new T.Vector3(Math.sin(a), -.15, Math.cos(a)).normalize().applyQuaternion(fq), b = at('an' + s, [(i - 1) * .035, -.07, .22]), e = [b[0] + d.x * .12, b[1] + d.y * .12, b[2] + d.z * .12]; cone('skin', b, e, .024, .015, .015); toes.push([b, e]); extra.claws.push({ at: e, dir: [d.x, d.y - .5, d.z], l: .05, r: .012 }); }
     for (let i = 0; i < 2; i++) fin('web', toes[i][0], toes[i][1], toes[i + 1][1], .007, .015);
   }
   // the head, in its own frame: x across, y up, z out through the face
-  const hq = J.head.q, H = (v) => at('head', v), hm = rows(hq), m = mouth; big = { o: P('head'), s: 1.3 }; const n0 = { e: extra.eyes.length, t: extra.teeth.length };
+  const hq = J.head.q, H = (v) => at('head', v), hm = rows(hq), m = mouth; big = { o: P('head'), s: 1.06 }; const n0 = { e: extra.eyes.length, t: extra.teeth.length };
   egg('skin', H([0, .07, -.03]), [.235, .27, .25], hq, .1);          // the dome, too big for the neck
   egg('skin', H([0, -.08, .08]), [.19, .14, .17], hq, .08);          // the lower face, pushed forward
   for (const sg of [1, -1]) {
     egg('skin', H([sg * .13, -.04, .12]), [.1, .09, .09], hq, .06);          // the cheeks, under the eyes
     const ec = H([sg * .105, .0, .225]), ax = new T.Vector3(sg * .38, .05, 1).normalize().applyQuaternion(hq).toArray();
-    sub('socket', (x, y, z) => ellip(x, y, z, ec, [.064, .058, .06], hm), ec, .07, .02);          // the eyes are sunk deep
+    sub('socket', (x, y, z) => ellip(x, y, z, H([sg * .105, .0, .235]), [.064, .058, .085], hm), ec, .09, .02);          // the eyes are sunk deep
     add('skin', (x, y, z) => torus(x, y, z, H([sg * .108, .0, .214]), ax, .066, .013), ec, .09, .02);          // in rings of folded skin
     add('skin', (x, y, z) => torus(x, y, z, H([sg * .11, -.012, .2]), ax, .088, .012), ec, .1, .02);
-    extra.eyes.push({ at: H([sg * .104, .004, .168]), r: .05 });
+    extra.eyes.push({ at: H([sg * .104, .004, .148]), r: .046 });
     egg('skin', H([sg * .108, -.068, .2]), [.075, .03, .04], hq, .02);          // a heavy fold under each eye
     fin('fin', H([sg * .2, .1, -.02]), H([sg * .21, -.01, .03]), H([sg * .37, .1, -.1]), .011, .035);          // the fins where ears would be
   }
@@ -236,6 +243,8 @@ export function makeCreature({ pose = 'stand', mouth, look = 'skin' } = {}) {
   const spike = new T.ConeGeometry(.5, 1, 5);
   for (const [list, color] of [[built.teeth, [.62, .6, .5]], [built.claws, [.04, .04, .035]]]) { const im = new T.InstancedMesh(spike, shadow ? skin : new T.MeshStandardMaterial({ color: new T.Color(...color), roughness: .4 }), list.length); list.forEach((mx, i) => im.setMatrixAt(i, mx)); g.add(im); }
   for (const e of built.eyes) { const s = new T.Mesh(new T.SphereGeometry(e.r, 20, 14), shadow ? new T.MeshBasicMaterial({ color: 0x000000 }) : new T.MeshStandardMaterial({ color: 0x020203, roughness: .05, metalness: .2 })); s.position.set(...e.at); g.add(s); }
+  { const hp = built.J.head.p, at = []; for (const e of built.eyes) { const d = new T.Vector3(...e.at).sub(hp).normalize(); at.push(...new T.Vector3(...e.at).addScaledVector(d, e.r + .03).toArray()); }          // the eyes catching the light: a point each, always a pixel or two across
+    const gl = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(at, 3)), new T.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, fog: false })); gl.visible = false; g.add(gl); g.userData.glint = gl; }
   g.userData.joints = built.J; g.userData.material = skin;
   return g;
 }
