@@ -1,7 +1,7 @@
 // Every indoor scene, built from simple shapes and drawn through the same pixel shader as the island.
 // Feet, measured from the middle of each floor. East is +x, up is +y, south is +z.
-import E from './main.js?v=a4d1c9c0f2';
-import { S, f } from './state.js?v=a4d1c9c0f2';
+import E from './main.js?v=90fe24f9eb';
+import { S, f } from './state.js?v=90fe24f9eb';
 const { T, M, mat, add, rod, inside, rnd, rr, noise, fbm, boulder, shard, rooms, PROP } = E, PI = Math.PI;
 const conds = []; export const when = (o, fn) => { conds.push([o, fn]); return o; }, refresh = () => { for (const [o, fn] of conds) o.visible = !!fn(); };
 const stone = {}, block = (tint) => stone[tint] ??= mat('BLOCK', tint), G = (tint) => stone['g' + tint] ??= mat('FLAT', tint, { double: true }), glow = (hex) => mat('GLOW', [0, 2, 4].map((i) => parseInt(hex.substr(i, 2), 16) / 255), { double: true });
@@ -371,12 +371,9 @@ new Room('cellar', { open: 0, reach: 14, hush: .25 }, (R) => { when(R.box(1.1, .
     for (const [y, a, up, L] of [[5.0, -.35, 1, 1.0], [5.08, .3, 1, .7], [3.65, .25, -1, .95], [3.6, -.5, -1, .6]]) { let o = null; for (let i = 0; i <= 6; i++) { const t = i / 6, w = at(y + up * L * t, face + a + .22 * Math.sin(i * 2.4 + y) * (i ? 1 : 0), 1.05); if (o) R.rod(o, w, .032 * (1.15 - t), M.black, p); o = w; } } };
   // the fuel pipe
   const px = -6.4, pz = -8.6; R.rod([px, 0, pz], [px, 2.5, pz], .24, M.iron); R.rod([px, 6.3, pz], [px, 9.4, pz], .24, M.iron); for (const y of [1.2, 7.8]) R.box(1, .4, 1, M.iron, px, y, pz); const cut = when(R.group(px, 0, pz), () => !f('stub')); burst(cut); for (const [x, z, s, a] of [[.9, 1.5, .34, .4], [-.5, 1.9, .26, 1.9], [1.7, 1.0, .22, 2.7], [.2, 2.6, .18, 1]]) { const o = add(new T.CylinderGeometry(.25, .25, s * 1.6, 7, 2, true, 0, 1.7), mat('FLAKED', [.185, .20, .21], { double: true }), cut); o.position.set(x, .24, z); o.rotation.set(PI / 2 - .15, a, a * 2); } const fix = when(R.group(px, 0, pz), () => f('pipein') || f('pipefit')); R.rod([0, 2.5, 0], [0, 6.3, 0], .24, G([.45, .48, .46]), fix); for (const y of [2.6, 6.2]) R.cyl(.42, .42, .8, M.brass, 0, y, 0, null, fix);  for (const [w, h, x, z, a, y] of [[5.6, 4.4, .5, 1.9, .3, .15], [2.4, 1.7, 2.9, 3.2, -.4, .16]]) { const o = add(new T.PlaneGeometry(w, h), mat('OILPOOL'), R.g); o.position.set(px + x, y, pz + z); o.rotation.set(-PI / 2, 0, a); }
-  // the west wall, fallen in
-  const w = R.group(-10.9, 0, 2.2, PI / 2); R.box(7, 8, .6, bore([-11, 104, 2.2], [-1, -.12, -.45], 3.5), 0, 4, 0, null, w); for (const [x, y] of [[-3.5, 1.5], [3.6, 1.2], [-3.7, 4], [3.5, 4.2], [-3.2, 6.8], [3.3, 7], [-1, 8], [1.4, 7.9]]) hewn(R, q1(1.4, 2), q1(1.6, 2.4), 1.1, x, y, .5, [0, 0, q1(-.1, .1)], w, .15); const heap = when(R.group(0, 0, .6, 0, w), () => !f('wall')); { // the hole it made, with the stones from above fallen into it: a slope that runs out across the floor, and black gaps along the top, too narrow for a man
-    let k = 5077; const q = (a, b) => a + (b - a) * (k = k * 16807 % 2147483647) / 2147483647; R.box(6, 7.4, .1, M.black, 0, 4, -.2, null, heap);
-    for (let v = 0; v < 5; v++) for (let u = 0; u < 5 + (v < 3); u++) { const n = 5 + (v < 3), y = .5 + v * .86, top = Math.abs(u - n / 2 + .5) * (.1 + v * .09); hewn(R, q(1.1, 1.75), q(.8, 1.2), q(1, 1.5), (u - (n - 1) / 2) * 1.16 + q(-.2, .2), y + top + q(-.12, .12), 1.9 - v * .36 + q(-.25, .25), [q(-.35, .2), q(-.5, .5), q(-.38, .38)], heap, .17); }
-    for (const [x, y, s, r] of [[-2.5, 6.3, 1.2, .5], [2.5, 6.0, 1.25, -.45], [.9, 7.1, .95, .3]]) hewn(R, s * 1.5, s, 1.2, x, y, .15, [.1, .3, r], heap, .17);
-    for (let i = 0; i < 16; i++) hewn(R, q(.4, 1.1), q(.3, .8), q(.4, 1), q(-3.4, 3.4), .25, q(2.6, 4.6), [q(0, 1), q(0, 3), 0], heap, .12); } const rest = when(R.group(0, 0, .6, 0, w), () => f('wall')); for (const [x, y, s] of [[-3, .6, 1], [-3.4, 1.9, .9], [3, .6, 1.1], [3.4, 2, .9], [-2, .4, .8], [2.2, .4, .7], [-3.5, 3.3, .9], [3.5, 3.4, .8]]) hewn(R, s * 1.5, s * 1.15, 1.2, x, y, .4, [x * .03, x * .05, y * .03 - .06], rest, .16);
+  // the west wall, broken through from the far side
+  const w = R.group(-10.9, 0, 2.2, PI / 2); R.box(7, 8, .6, bore([-11, 104, 2.2], [-1, -.12, -.45], 3.5), 0, 4, 0, null, w); for (const [x, y] of [[-3.5, 1.5], [3.6, 1.2], [-3.7, 4], [3.5, 4.2], [-3.2, 6.8], [3.3, 7], [-1, 8], [1.4, 7.9]]) hewn(R, q1(1.4, 2), q1(1.6, 2.4), 1.1, x, y, .5, [0, 0, q1(-.1, .1)], w, .15); const rest = R.group(0, 0, .6, 0, w);          // the hole it made, coming up from the cave: open, with the stones thrown into the room
+    for (const [x, y, s] of [[-3, .6, 1], [-3.4, 1.9, .9], [3, .6, 1.1], [3.4, 2, .9], [-2, .4, .8], [2.2, .4, .7], [-3.5, 3.3, .9], [3.5, 3.4, .8]]) hewn(R, s * 1.5, s * 1.15, 1.2, x, y, .4, [x * .03, x * .05, y * .03 - .06], rest, .16);
   const l = R.group(8.2, 0, 4.6, -.9); for (const x of [-1, 1]) R.rod([x, 0, 1], [x, 9.4, -.4], .16, M.wood, l); for (let i = 0; i < 8; i++) R.rod([-1, 1 + i * 1.1, 1 - i * .165], [1, 1 + i * 1.1, 1 - i * .165], .12, M.wood, l); });
 
 // ---------- the sea cave ----------
