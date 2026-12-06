@@ -1,7 +1,7 @@
 // The whole story: every scene's things to examine, every step, and every night. See STORYLINE.md and ACT1.md.
-import E from './main.js?v=de873a4983';
-import { S, f, set, has } from './state.js?v=de873a4983';
-import { refresh } from './rooms.js?v=de873a4983';
+import E from './main.js?v=a4d1c9c0f2';
+import { S, f, set, has } from './state.js?v=a4d1c9c0f2';
+import { refresh } from './rooms.js?v=a4d1c9c0f2';
 const { VIEWS, V2, P, J, TX, TY, CART, DOWN, PROP, height } = E, act = () => STEPS[S.step]?.act ?? 6;
 // ---------- the steps, in order. Each has three hints, from vague to nearly the answer. ----------
 const st = (id, act, done, ...hints) => ({ id, act, done, hints });
@@ -109,7 +109,7 @@ export default function story(G) {
   near('cairnclose', 'grave', 'SOMETHING PALE UNDER THE STONES', 'A SKELETON', [151.5, -250.6, .4], [2.6, 1.3], { d: 3.6, h: 5.2, aim: .2, fov: 46, size: [2, 1.2], if: () => f('cairnfell'), first: ['Oh, Lord... Those are bones. It\'s a person.', 'It was a grave, and I\'ve gone and pulled it down. Forgive me. I ought to have left you in peace...'], look: ['No name. Nothing to say who it was, or how long they\'ve lain here. The skull is turned toward the water. Everything on this island is turned toward the water...', 'I\'m sorry I disturbed your rest.'] });
 
   put('yard', h('cart', 'A HANDCART', [CART[0], CART[1], 2.5], [8, 5], null, { to: 'cart', if: () => !f('haul') && (f('cartAt') || 'yard') === 'yard' }), h('tow', 'THE LIGHTHOUSE', [...E.W.tower, 150, true], [34, 100], 'Dark from top to bottom, and the shutters closed on every floor. It has the look of a man holding his breath...'));
-  near('yard', 'well', 'A RING OF STONES', 'THE OLD WELL', [J.yard[0], J.yard[1], 5], [11, 11], { d: 15.5, h: 13, aim: 3.2, fov: 54, first: ['A well, and older than the lighthouse by a long way. There\'s no bucket. The rope\'s been cut...'], look: () => { fx.well(); say('I drop in a stone, and I listen... and I listen. I never hear it touch bottom.'); } });
+  near('yard', 'well', 'A RING OF STONES', 'THE OLD WELL', [J.yard[0], J.yard[1], 5], [11, 11], { d: 15.5, h: 13, aim: 3.2, fov: 54, first: ['A well, and older than the lighthouse by a long way. There\'s no bucket. The rope\'s been cut...'], look: () => { if (f('wellstone')) return say('I never heard that stone touch bottom. I won\'t send another one after it...'); set('wellstone'); fx.well(); say('I drop in a stone, and I listen... and I listen. I never hear it touch bottom.'); } });
   near('yard', 'sign', 'A POST WITH ARMS', 'A SIGNPOST', [J.yard[0] + 22, J.yard[1] - 60, 7], [3.2, 5], { d: 14.5, h: 6.6, aim: 8.4, first: ['A signpost, but the lettering is worn away.'], look: 'Whoever kept this place knew the way without it. I wish I did...' });
   view('cart', { name: 'The handcart', from: [CART[0] + 9, CART[1] - 19, 8], to: [CART[0] + 1, CART[1] - 2, 2], fov: 50, sea: 'east', near: 'yard', exits: out('yard') });
   put('cart', h('stone', 'A FLAT STONE', [CART[0] - 1.5, CART[1] - 9, .5], [2.4, 1.5], () => { fx.stone(); set('stone'); refresh(); say('That\'s just the height for a lever to rest on.'); }, { if: () => !f('stone') }),
