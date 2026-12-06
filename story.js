@@ -1,7 +1,7 @@
 // The whole story: every scene's things to examine, every step, and every night. See STORYLINE.md and ACT1.md.
-import E from './main.js?v=3144d6e382';
-import { S, f, set, has } from './state.js?v=3144d6e382';
-import { refresh } from './rooms.js?v=3144d6e382';
+import E from './main.js?v=beda20bab8';
+import { S, f, set, has } from './state.js?v=beda20bab8';
+import { refresh } from './rooms.js?v=beda20bab8';
 const { VIEWS, V2, P, J, TX, TY, CART, DOWN, PROP, height } = E, act = () => STEPS[S.step]?.act ?? 6;
 // ---------- the steps, in order. Each has three hints, from vague to nearly the answer. ----------
 const st = (id, act, done, ...hints) => ({ id, act, done, hints });
@@ -340,7 +340,7 @@ export default function story(G) {
     winch: [['leg', 'THE FRAME', [52, 4, 98, 146], 'Heavy timbers, bolted to the rock. I give one a good shove, and it doesn\'t budge.'], ['leg2', 'THE FRAME', [206, 2, 226, 128], 'Heavy timbers, bolted to the rock. I give one a good shove, and it doesn\'t budge.'], ['spot', 'SOMETHING ON THE SHORE', [232, 49, 262, 66], 'There\'s something down there, close to the water. A tent, is it?', { if: () => !f('steps') && !f('pipe') }], ['trees', TREES, [0, 0, 48, 92], 'Spruce. I can\'t see a thing in there.']],
     'yard~well': [['wind', 'THE WINDLASS', [92, 14, 254, 36], 'It still turns. It\'s got nothing to lift.'], ['lid', 'ROTTEN BOARDS', [103, 46, 157, 98], 'They used to cover the well. They\'re as soft as cheese.'], ['lid2', 'A ROTTEN BOARD', [213, 90, 251, 125], 'That came off the cover. It\'s no use to me.']],
     'trawler~tear': [['weed', 'WEEDY ROCKS', [0, 90, 320, 122], 'Every one of them has her paint on it.']],
-    seaward: [['sea', SEA, [0, 88, 320, 136], 'It just keeps coming. It never gets tired...']],
+    seaward: [['sea', SEA, [0, 88, 320, 136], 'The sea. All my life it was the way out, to anywhere a man cared to go. Now it\'s the wall of my cell... and it doesn\'t care a whit whether I live or die.']],
     'wheelhouse~log': [['mug', 'A MUG', [231, 112, 254, 140], 'The skipper\'s coffee. It\'s stone cold, and there\'s half of it left.']],
     'first~cup': [['bits', 'ODDS AND ENDS', [164, 115, 204, 132], 'Only scraps. They\'re no use to me.']],
     clock: [['notice', 'A FRAMED NOTICE', [249, 33, 302, 67], () => doc('station')]],
