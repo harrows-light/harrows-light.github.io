@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=49382491d7';
+import * as S from './shaders.js?v=2ebefc7e29';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=49382491d7')).json();
+const W = await (await fetch('world.json?v=2ebefc7e29')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
@@ -149,7 +149,7 @@ function coast(k) { // worked out the first time each coast is seen
 }
 
 // boulders and loose stones
-function boulder(v) { const g = new T.IcosahedronGeometry(1, 5), p = g.attributes.position, a = new T.Vector3(); for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i); let r = .72 + .5 * fbm(a.x * 1.3 + v * 9 + a.z, a.y * 1.4 + a.z * 1.1 + 4); for (let k = 0; k < 7; k++) { const n = new T.Vector3(hash(v, k) - .5, hash(k, v + 3) - .5, hash(v + 7, k + 1) - .5).normalize(), d = a.dot(n); if (d * r > .72) r = .72 / d; } p.setXYZ(i, a.x * r, a.y * r, a.z * r); } return smooth(g); }
+function boulder(v, fine = 5) { const g = new T.IcosahedronGeometry(1, fine), p = g.attributes.position, a = new T.Vector3(); for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i); let r = .72 + .5 * fbm(a.x * 1.3 + v * 9 + a.z, a.y * 1.4 + a.z * 1.1 + 4); for (let k = 0; k < 7; k++) { const n = new T.Vector3(hash(v, k) - .5, hash(k, v + 3) - .5, hash(v + 7, k + 1) - .5).normalize(), d = a.dot(n); if (d * r > .72) r = .72 / d; } p.setXYZ(i, a.x * r, a.y * r, a.z * r); } return smooth(g); }
 function shard(v) { // a blade of ledge: a solid cut by a few flat planes
   const g = new T.IcosahedronGeometry(1, 7), p = g.attributes.position, a = new T.Vector3(), cut = []; for (let k = 0; k < 17; k++) { const t = k * 2.4 + hash(v, k), e = k < 9 ? (hash(k, v) - .4) * .6 : .35 + hash(k, v + 2) * .8; cut.push([new T.Vector3(Math.cos(t) * Math.cos(e), Math.sin(e), Math.sin(t) * Math.cos(e)), .42 + .4 * hash(v + 5, k)]); } cut.push([new T.Vector3(0, -1, 0), .8]);
   for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i); let r = 1.7; for (const [n, d] of cut) { const c = a.dot(n); if (c > .01) r = Math.min(r, d / c); } p.setXYZ(i, a.x * r, a.y * r, a.z * r); } g.computeVertexNormals(); return g; }
@@ -158,7 +158,8 @@ function smooth(g) { const p = g.attributes.position, m = new Map(), key = (i) =
 function lantern(l, glass) { const part = (geo, m, x, y, r) => { const o = add(geo, m, l); o.position.set(x, y, 0); if (r) o.rotation.z = r; }, cyl = (a, b, h) => new T.CylinderGeometry(a, b, h, 12); part(cyl(.40, .47, .32), M.brass, 0, -.52); part(cyl(.2, .2, .14), M.brass, 0, -.3); const globe = new T.SphereGeometry(.27, 12, 9); globe.scale(1, 1.15, 1); part(globe, glass, 0, .02); part(cyl(.12, .27, .2), M.brass, 0, .38); part(cyl(.1, .1, .16), M.brass, 0, .54); for (const s of [-1, 1]) { part(cyl(.055, .055, .86), M.brass, s * .42, -.02); part(cyl(.055, .055, .36), M.brass, s * .27, .48, s * .9); } part(new T.TorusGeometry(.40, .025, 4, 16, Math.PI), M.brass, 0, .3); part(cyl(.03, .03, .56), M.brass, 0, .06, Math.PI / 2); }
 const tmp = new T.Object3D(), PROP = { sea: PROPS.sea }, WOODS = [], ROCKS = [];
 function scatter(geo, m, list) { const o = new T.InstancedMesh(geo, m, list.length); list.forEach((e, i) => { tmp.position.copy(e.p); tmp.rotation.set(...e.r); tmp.scale.set(...e.s); tmp.updateMatrix(); o.setMatrixAt(i, tmp.matrix); }); o.frustumCulled = false; scene.add(o); return o; }
-function forest(geo, m, list) { const cells = new Map(); for (const e of list) { const k = Math.floor(e.p.x / 260) + ',' + Math.floor(e.p.z / 260); cells.has(k) ? cells.get(k).push(e) : cells.set(k, [e]); } for (const l of cells.values()) { const o = scatter(geo, m, l); o.computeBoundingSphere(); o.frustumCulled = true; } }   // in blocks, so woods behind the camera cost nothing
+// low: the same thing in far fewer triangles, drawn in its place once the whole block is more than `far` feet off, where each one is a dot or two
+const LODS = []; function forest(geo, m, list, low, far = 150) { const cells = new Map(); for (const e of list) { const k = Math.floor(e.p.x / 260) + ',' + Math.floor(e.p.z / 260); cells.has(k) ? cells.get(k).push(e) : cells.set(k, [e]); } for (const l of cells.values()) { const o = scatter(geo, m, l); o.computeBoundingSphere(); o.frustumCulled = true; if (low) LODS.push({ o, geo, low, c: o.boundingSphere.center, r: o.boundingSphere.radius + far }); } }   // in blocks, so woods behind the camera cost nothing
 const onLand = (x, y, sink = 0) => at(x, y, height(x, y) - sink), spin = () => [rr(-.4, .4), rr(0, 6.3), rr(-.4, .4)];
 {
   const sets = [[], [], []], put = (x, y, s, sink = .35) => sets[Math.floor(rnd() * 3)].push({ p: onLand(x, y, s * sink), r: spin(), s: [s * rr(.8, 1.5), s * rr(.6, 1), s * rr(.8, 1.4)] });
@@ -170,9 +171,9 @@ const onLand = (x, y, sink = 0) => at(x, y, height(x, y) - sink), spin = () => [
   for (let i = 0; i < 260; i++) { const x = rr(-52, 74), y = rr(-40, 40), hull = Math.abs(y + 4) < 10 && x > -34 && x < 34; if (hull) { jag(x, y, rr(3, 5), rr(2.2, 3.6)); } else if (y < 0) { if (y > -33 + noise(x * .1, 3) * 14) jag(x, y, rr(3.5, 7), rr(2.5, 6) * (y < -22 ? .7 : 1)); } else jag(x, y, rr(4, 8), rr(5, 11)); }
   for (const [x, y, w, h] of [[2.5, -14, 2.6, 6.2], [-6, -15, 2, 4.4], [12, -16, 2.4, 4.8], [-31, -11, 3.4, 8], [-38, -3, 4, 9], [34, -13, 3.6, 8.5], [41, -6, 4.2, 10], [48, 4, 4, 8], [57, -8, 3.4, 7], [66, 2, 3, 6], [-16, 13, 5, 12], [4, 15, 5, 11], [24, 14, 5, 13], [38, 12, 5, 12], [-34, 12, 5, 11]]) jag(x, y, w, h);
   for (const [x, y, h] of [[0, 0, 19], [14, 9, 13], [-13, 8, 15], [8, -12, 12], [-9, -12, 12], [26, 0, 9], [-27, 14, 7], [-24, 25, 10], [-28, -2, 5], [-22, 8, 6]]) jags[0].push({ p: at(915 + x, -825 + y, 2), r: [.1, x, .35], s: [9 + h * .35, h * 2.2, 10] });                          // the sea rocks
-  jags.forEach((l, i) => scatter(shard(i + 1), M.jag, l));
-  sets.forEach((l, i) => scatter(boulder(i + 1), M.rock, l)); for (const l of sets) for (const e of l) if (e.s[1] > 1.6) ROCKS.push({ x: e.p.x, y: -e.p.z, s: e.s[1] });
-  const cob = []; for (let i = 0; i < 1500; i++) { const a = i % 2, x = a ? rr(690, 790) : rr(590, 700), y = a ? rr(40, 165) : rr(130, 215), s = rr(.12, .42); if (trailDist(x, y) > 7) cob.push({ p: onLand(x, y, s * .2), r: spin(), s: [s * 1.3, s * .7, s] }); } scatter(smooth(new T.IcosahedronGeometry(1, 1)), M.rock, cob);
+  jags.forEach((l, i) => forest(shard(i + 1), M.jag, l));
+  sets.forEach((l, i) => forest(boulder(i + 1), M.rock, l)); for (const l of sets) for (const e of l) if (e.s[1] > 1.6) ROCKS.push({ x: e.p.x, y: -e.p.z, s: e.s[1] });
+  const cob = []; for (let i = 0; i < 1500; i++) { const a = i % 2, x = a ? rr(690, 790) : rr(590, 700), y = a ? rr(40, 165) : rr(130, 215), s = rr(.12, .42); if (trailDist(x, y) > 7) cob.push({ p: onLand(x, y, s * .2), r: spin(), s: [s * 1.3, s * .7, s] }); } forest(smooth(new T.IcosahedronGeometry(1, 1)), M.rock, cob);
 }
 
 // ---------- the woods ----------
@@ -249,7 +250,7 @@ const barked = (g, type) => { const u = g.attributes.uv; for (let i = 0; i < u.c
     const skip = (k) => PAD[k] ?? 4; for (let f = skip(t.a) + 6, i = 0; f < t.L - skip(t.b) - 6; f += 3, i++) { const u = f / t.L, p = t.pt(u), n = t.pt(u + .002), b = Math.atan2(n[1] - p[1], n[0] - p[0]), side = i % 2 ? 1 : -1, w = 8.6 + rr(-.5, .6), px = p[0] - Math.sin(b) * side * w, py = p[1] + Math.cos(b) * side * w, s = rr(.6, 1.25); if (rnd() < .85) stones.push({ p: at(px, py, height(px, py, LOOM) + s * .1), r: spin(), s: [s * 1.3, s * .85, s] });
       if (i % 18 === 3 && t.kind !== 'cliff') { const h = height(px, py, LOOM), l = [rr(-.5, .5), rr(-.5, .5)]; rod([px, h - 1, -py], [px + l[0], h + 5, -py + l[1]], .42, M.wood, posts, .38); pathPosts.push([px, py]); rod([px + l[0] * .78, h + 3.7, -py + l[1] * .78], [px + l[0], h + 5.05, -py + l[1]], .47, tops, posts, .44); } }
   });
-  forest(boulder(2), M.rock, stones);
+  forest(boulder(2), M.rock, stones, boulder(2, 1));
 
   // what grows and falls beside the paths: dead bracken, clumps of grass, sticks, mossy stones, and rotten stumps
   { const strip = (f) => { const pos = [], t = (...l) => pos.push(...l.flat()); f(t); const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); q.computeVertexNormals(); const n = q.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, n.getX(i) * .4, 1, n.getZ(i) * .4); q.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); return q; };
@@ -258,7 +259,7 @@ const barked = (g, type) => { const u = g.attributes.uv; for (let i = 0; i < u.c
     const stick = new T.CylinderGeometry(.05, .10, 1, 5), stump = barked(new T.CylinderGeometry(.75, 1.15, 1, 9, 2), -1), L = { fern: [], tuft: [], stick: [], stone: [], stump: [] }, MIX = { black: [.40, .50, .78, .97], birch: [.30, .68, .86, .97], dead: [.12, .50, .86, .95], crooked: [.06, .66, .80, .99], blown: [.36, .52, .84, .95] }, NAMES = ['fern', 'tuft', 'stick', 'stone', 'stump'];
     for (const t of TRAILS) for (let d = 0; d < t.L; d += .34) { const u = d / t.L, p = t.pt(u), n = t.pt(Math.min(1, u + .003)), b = Math.atan2(n[1] - p[1], n[0] - p[0]), side = rnd() < .5 ? 1 : -1, w = 10 + Math.pow(rnd(), 1.6) * 34, x = p[0] - Math.sin(b) * side * w + rr(-1, 1), y = p[1] + Math.cos(b) * side * w, r = rnd(), m = MIX[t.kind] ?? [0, .82, .88, 1]; if (trailDist(x, y) < 9.6 || inland(x, y) < 62 || Math.hypot(x - CART[0], y - CART[1]) < 10 || Math.hypot(x - W.tower[0], y - W.tower[1]) < 24 || noise(x * .09 + 8, y * .09) < .30) continue;
       let k = NAMES[m.findIndex((v) => r < v)] ?? 'stump'; if (open(x, y) < 0 && (k === 'stump' || k === 'fern')) k = 'tuft'; const s = rr(.7, 1.35), up = (v) => at(x, y, height(x, y, LOOM) + v); L[k].push(k === 'stick' ? { p: up(.07), r: [rr(-.06, .06), rr(0, 6.3), 1.57 + rr(-.08, .08)], s: [s, rr(1.5, 6), s] } : k === 'stone' ? { p: up(0), r: spin(), s: [s * .75, s * .45, s * .62] } : k === 'stump' ? { p: up(.4), r: [rr(-.15, .15), rr(0, 6), rr(-.15, .15)], s: [s, rr(1.2, 3), s] } : { p: up(-.03), r: [rr(-.1, .1), rr(0, 6.3), rr(-.1, .1)], s: [s, s * rr(.8, 1.2), s] }); }
-    forest(fern, mat('FLAT', [.31, .275, .185], { double: true }), L.fern); forest(tuft, mat('FLAT', [.36, .37, .27], { double: true }), L.tuft); forest(stick, mat('FLAT', [.36, .325, .28]), L.stick); forest(boulder(3), M.rock, L.stone); forest(stump, M.tree, L.stump); }
+    forest(fern, mat('FLAT', [.31, .275, .185], { double: true }), L.fern); forest(tuft, mat('FLAT', [.36, .37, .27], { double: true }), L.tuft); forest(stick, mat('FLAT', [.36, .325, .28]), L.stick); forest(boulder(3), M.rock, L.stone, boulder(3, 1)); forest(stump, M.tree, L.stump); }
 
   // a signpost at every crossroads, one arm for each path. The lettering weathered away long ago.
   const arm = mat('PAINT', [.60, .60, .55]);
@@ -470,12 +471,14 @@ function fit() { const d = devicePixelRatio, s = Math.min(innerWidth * d / 320, 
 // for testing: hot=1 outlines everything that can be clicked
 if (q.has('hot')) E.outline = () => { const V = VIEWS[E.here], d = document.getElementById('dev'), b = document.getElementById('ui').getBoundingClientRect(); d.style.cssText = `display:block;background:none;position:fixed;right:auto;left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;pointer-events:none`; d.replaceChildren(...(V.hot ?? []).filter((h) => !h.if || h.if()).map((h) => { let x, y, w, t; if (h.scr) [x, y, w, t] = [h.scr[0] / 320, h.scr[1] / 180, h.scr[2] / 320, h.scr[3] / 180]; else { const p = place(V, h.at), s = screen(p), k = 1 / (p.distanceTo(cam.position) * 2 * Math.tan(cam.fov * Math.PI / 360)); [x, y, w, t] = [s.x, s.y, Math.max(.055, h.size[0] * k + .022) * 9 / 16, Math.max(.055, h.size[1] * k + .022)]; if (!s.ahead) w = 0; } const e = document.createElement('div'); e.style.cssText = `position:absolute;left:${(x - w) * 100}%;top:${(y - t) * 100}%;width:${w * 200}%;height:${t * 200}%;outline:1px solid #fd4;color:#fd4;font:13px monospace;text-shadow:1px 1px #000,-1px -1px #000`; e.textContent = h.name; return e; })); };
 addEventListener('resize', fit); loom(LOOM);
-let last = 0, frames = 0, since = performance.now();
+let last = 0, frames = 0, since = performance.now(); const PERF = q.has('perf') ? { n: 0, ms: 0 } : null; if (PERF) gl.info.autoReset = false;          // ?perf=1 reports what a frame costs, once every 60 frames
 function frame(now) {
   requestAnimationFrame(frame); if (now - last < 1000 / 30 - 3) return; const dt = Math.min(.1, (now - last) / 1000); last = now;                      // 30 frames a second is plenty for pixel art
-  const t = q.has('still') ? +(q.get('t') ?? 12.3) : now / 1000; U.uTime.value = Math.floor(t * 24) / 24; U.uCloudT.value = Math.floor(t * 6) / 6; E.clock = t; E.tick(dt, t);
-  gl.setRenderTarget(rt); gl.clear(); gl.render(VIEWS[E.here].room && !E.rooms[VIEWS[E.here].room]?.aloft ? inside : scene, cam); if (painted.visible) gl.render(over, cam); gl.setRenderTarget(null); gl.render(flat, flatCam);
+  const t = q.has('still') ? +(q.get('t') ?? 12.3) : now / 1000; U.uTime.value = Math.floor(t * 24) / 24; U.uCloudT.value = Math.floor(t * 6) / 6; E.clock = t; if (PERF) { PERF.t0 = performance.now(); gl.info.reset(); } E.tick(dt, t);
+  for (const l of LODS) l.o.geometry = cam.position.distanceTo(l.c) > l.r ? l.low : l.geo;
+  gl.setRenderTarget(rt); gl.clear(); gl.render(VIEWS[E.here].room && !E.rooms[VIEWS[E.here].room]?.aloft ? inside : scene, cam); if (painted.visible) gl.render(over, cam); gl.setRenderTarget(null); gl.render(flat, flatCam); if (PERF) { PERF.calls = gl.info.render.calls; PERF.tris = gl.info.render.triangles; PERF.ms += performance.now() - PERF.t0; }
   E.outline?.();
+  if (PERF && ++PERF.n % 60 === 0) { console.log(`PERF ${E.here}: ${(PERF.ms / 60).toFixed(2)} ms a frame, ${PERF.calls} draw calls, ${PERF.tris} triangles, ${gl.info.memory.geometries} geometries`); PERF.ms = 0; }
   if (++frames, now - since > 1000) { E.fps = Math.round(frames * 1000 / (now - since)); frames = 0; since = now; }
 }
 Object.assign(E, { posts: pathPosts, reach, depth, dots, reseed: (v) => { seed = v; }, lantern, WOODS, ROCKS, seaOf, T, U, M, S, W, P, J, TX, TY, LOOM, TALL, TRAILS, VIEWS, V2, PROP, ART, CART, DROP, PALETTE, scene, inside, cam, tower, oil, painted, mat, add, box, rod, at, height, onLand, boulder, shard, tree, barked, noise, fbm, hash, rnd, rr, mix, ss, clamp, been, walked, look, go, arrows, under, screen, place, label, drawMap, setTime, row, tideAt, rising, clockText, fit, stage, q, $, DOWN, start() { fit(); requestAnimationFrame(frame); } });
