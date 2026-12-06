@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=cfd1a24f6e';
+import * as S from './shaders.js?v=3de6af6d6e';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=cfd1a24f6e')).json();
+const W = await (await fetch('world.json?v=3de6af6d6e')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
@@ -11,7 +11,7 @@ const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 
   210a09 3a100e 541a16 6e2a23  110e0d 1f1a18 312925 463b34 5f5247 7b6d5f  231815 382720 50392e 6a5041
   211810 37281a 544028 775b38 a88250 d6b376 f0dfb4`.trim().split(/\s+/).map((h) => new T.Vector3(...[0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16) / 255)));
 
-const U = { uTime: { value: 0 }, uCloudT: { value: 0 }, uRain: { value: .6 }, uOut: { value: .6 }, uPour: { value: 0 }, uBoat: { value: new T.Matrix4() }, uTide: { value: 5 }, uFog: { value: .0006 }, uSwell: { value: new T.Vector4() }, uRun: { value: new T.Vector2() }, uWay: { value: new T.Vector2(1, 0) }, uSweep: { value: new T.Vector4() }, uDry: { value: new T.Vector4() }, uLampP: { value: [0, 1, 2].map(() => new T.Vector4(0, 0, 0, 1)) }, uLampC: { value: [0, 1, 2].map(() => new T.Vector3()) } };
+const U = { uTime: { value: 0 }, uCloudT: { value: 0 }, uRain: { value: .6 }, uOut: { value: .6 }, uPour: { value: 0 }, uBoat: { value: new T.Matrix4() }, uTide: { value: 5 }, uFog: { value: .0006 }, uSwell: { value: new T.Vector4() }, uRun: { value: new T.Vector2() }, uWay: { value: new T.Vector2(1, 0) }, uSweep: { value: new T.Vector4() }, uKindle: { value: 1 }, uDry: { value: new T.Vector4() }, uLampP: { value: [0, 1, 2].map(() => new T.Vector4(0, 0, 0, 1)) }, uLampC: { value: [0, 1, 2].map(() => new T.Vector3()) } };
 for (const k of ['uKeyDir', 'uKey', 'uAmb', 'uZen', 'uHor', 'uGlow', 'uGlowDir']) U[k] = { value: new T.Vector3() };
 const mat = (kind, tint = [.4, .4, .4], o = {}) => new T.ShaderMaterial({ vertexShader: S.solidVS, fragmentShader: S.solidFS(kind), defines: { [kind]: 1 },
   uniforms: { ...U, tint: { value: new T.Vector3(...tint) }, tint2: { value: new T.Vector3(...(o.tint2 ?? tint)) }, dado: { value: o.dado ?? 0 }, boards: { value: o.boards ? 1 : 0 } }, side: o.double ? T.DoubleSide : T.FrontSide });

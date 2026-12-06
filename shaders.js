@@ -7,6 +7,7 @@ uniform float uFog; uniform vec4 uSwell;          // the title's great waves: ho
 float hill(float a){ return exp(sin(a)-1.)*2.-.93; }
 uniform vec2 uRun;          // how far the trawler has steamed. The sea is drawn slipping back past her by that much, so she seems to drive at the island and never gets there
 float swell(vec2 p){ p-=uRun; return uSwell.x*(1.05*hill(p.x*.0125-p.y*.0030-uTime*.80)+.85*hill(p.x*.0110+p.y*.0185-uTime*1.04+1.)+.50*hill(p.x*.0120+p.y*.0380-uTime*1.40+2.)); }          // three trains of steep hills, all driven by the same wind, coming at us from ahead and from the right. game.js has the same sum, for the boat
+uniform float uKindle;          // how far a newly lit fire has taken, 0 to 1
 uniform vec4 uSweep;          // the great lens, seen from inside its room: the way one panel faces (x, z), and whether it's lit
 uniform vec4 uLampP[3]; uniform vec3 uLampC[3];        // lantern, window, fire: place and reach, then color
 float h11(float p){ p=fract(p*.1031); p*=p+33.33; return fract(p*(p+p)); }
@@ -247,18 +248,20 @@ POOL: /* glsl */`
   alb+=vec3(.15,.19,.19)*step(.71,gl)*patch_*(1.-near); alb+=near*vec3(.024,.034,.034)*(step(.52,rp)-step(rp,.30)); alb+=near*vec3(.13,.165,.16)*step(.64,gl)*patch_*step(.60,rp)*step(.42,fine);      // far off a glint is one fleck. Close by, it breaks up along the ripples.
   alb+=vec3(.035,.05,.05)*(1.-near)*step(abs(fract(vW.x*.16+vW.z*.42+w*2.6-uTime*.05)-.5),.055);`,
 FIRE: /* glsl */`
-  // burning wood: tongues that climb, split, and tear loose at the top. Each sheet has its own seed in tint.x; tint.y is 1 if it throws sparks.
-  float sd=tint.x*37., t=floor(uTime*13.)/13.+sd, y=vUv.y, x=(vUv.x-.5)*2., heat=0.; vec2 fp=fwidth(vUv);
-  x+=(n2(vec2(y*2.4-t*1.9,sd))-.5)*.75*y+(n2(vec2(y*6.-t*3.6,sd+9.))-.5)*.22*y;
-  float tall=.80*(.30+.85*n2(vec2(x*2.1+sd,t*.85))*(.55+.75*n2(vec2(x*4.6-sd,t*1.7))))*(1.-pow(abs(x),2.4)), q=fbm2(vec2(x*3.4+sd,y*3.1-t*2.5));
-  heat=1.-y/max(tall,.001); heat+=(q-.48)*1.7*smoothstep(.0,.30,y); heat*=smoothstep(1.,.72,abs(x)); heat*=.72+.5*smoothstep(.0,.12,y);
-  vec3 fc=heat>.80?vec3(1.,.93,.70):heat>.60?vec3(.99,.80,.42):heat>.42?vec3(.95,.60,.20):heat>.27?vec3(.83,.40,.11):heat>.15?vec3(.60,.23,.07):vec3(.34,.11,.05);
-  bool on=heat>.075&&y<.97; if(tint.y>.5) for(int i=0;i<6;i++){ float k=float(i), life=fract(uTime*(.28+.13*h11(k+3.))+h11(k+7.)), run=floor(uTime*(.28+.13*h11(k+3.))+h11(k+7.)); vec2 at=vec2(.5+(h11(k+run*3.1)-.5)*.5+.10*sin(life*9.+k*2.)*life,.25+life*.74); if(abs(vUv.x-at.x)<fp.x*.6&&abs(vUv.y-at.y)<fp.y*.6&&h11(run+k*5.)>.35){ on=true; fc=life<.5?vec3(.99,.74,.34):vec3(.80,.34,.10); } }
+  // burning wood: separate tongues that climb, lean, split, and tear loose at the top, rooted raggedly in the logs. Each sheet has its own seed in tint.x; tint.y is 1 if it throws sparks.
+  // uKindle runs 0 to 1 as a new fire takes: one small flame low in the kindling, then wider and taller.
+  float sd=tint.x*37., t=floor(uTime*14.)/14.+sd, y=vUv.y, kd=uKindle, x=(vUv.x-.5)*2./(.16+.84*smoothstep(.04,.85,kd)), heat=0.; vec2 fp=fwidth(vUv);
+  x+=(n2(vec2(y*2.4-t*1.9,sd))-.5)*.8*y+(n2(vec2(y*6.-t*3.6,sd+9.))-.5)*.26*y;
+  float pk=n2(vec2(x*2.7+sd,t*.8)), pk2=n2(vec2(x*6.8-sd,t*1.9)), tall=(.13+.87*smoothstep(.1,1.,kd))*(.20+1.0*pk*(.45+.85*pk2))*(1.-pow(min(abs(x),1.),2.2)), q=fbm2(vec2(x*3.6+sd,y*3.6-t*2.8));
+  heat=1.-y/max(tall,.001); heat+=(q-.5)*1.9*smoothstep(.0,.32,y); heat*=smoothstep(1.,.55,abs(x)); heat*=smoothstep(-.005,.07+.10*n2(vec2(x*8.+sd,t*.6)),y);
+  heat+=(h21(floor(gl_FragCoord.xy))-.5)*.07;
+  vec3 fc=heat>.84?vec3(1.,.95,.76):heat>.70?vec3(1.,.87,.52):heat>.56?vec3(.99,.74,.32):heat>.43?vec3(.95,.57,.18):heat>.31?vec3(.86,.41,.11):heat>.21?vec3(.68,.27,.08):heat>.13?vec3(.46,.16,.06):vec3(.27,.09,.05);
+  bool on=heat>.08&&y<.97; if(tint.y>.5&&kd>.6) for(int i=0;i<7;i++){ float j=float(i), life=fract(uTime*(.28+.13*h11(j+3.))+h11(j+7.)), run=floor(uTime*(.28+.13*h11(j+3.))+h11(j+7.)); vec2 at=vec2(.5+(h11(j+run*3.1)-.5)*.5+.10*sin(life*9.+j*2.)*life,.25+life*.74); if(abs(vUv.x-at.x)<fp.x*.6&&abs(vUv.y-at.y)<fp.y*.6&&h11(run+j*5.)>.35){ on=true; fc=life<.5?vec3(.99,.74,.34):vec3(.80,.34,.10); } }
   if(!on) discard; over=fc; wet=0.;`,
 EMBER: /* glsl */`
   // wood burned to charcoal: black, split into small blocks, gray ash on top, and red heat breathing in the cracks
-  float id; vec4 k=stones(vUv*vec2(9.,8.)*tint.x+vSeed*7.,id); float hot=fbm3(vW*1.5+vec3(0.,-uTime*.22,uTime*.13)), ash=smoothstep(.1,.8,n.y)*smoothstep(.35,.6,fbm3(vL*5.+4.)); alb=mix(vec3(.065,.06,.06)*(.7+.8*id),vec3(.36,.35,.34),ash*.75); wet=0.;
-  float e=(1.-smoothstep(.02,.17,k.y))*smoothstep(.28,.62,hot+.10*tint.y)+tint.y*.42*smoothstep(.40,.66,hot)*step(.35,id); e*=1.-.6*ash; if(e>.22) over=e>.80?vec3(.98,.68,.28):e>.56?vec3(.86,.38,.11):e>.36?vec3(.58,.18,.07):vec3(.30,.09,.05);`,
+  float id; vec4 k=stones(vUv*vec2(9.,8.)*tint.x+vSeed*7.,id); float hot=fbm3(vW*1.5+vec3(0.,-uTime*.22,uTime*.13)), ash=smoothstep(.1,.8,n.y)*smoothstep(.35,.6,fbm3(vL*5.+4.)); alb=mix(vec3(.065,.06,.06)*(.7+.8*id),vec3(.36,.35,.34),ash*.75); alb=mix(vec3(.20,.155,.11)*(.65+.7*id),alb,smoothstep(.2,.95,uKindle)); wet=0.;
+  float e=(1.-smoothstep(.02,.13,k.y))*smoothstep(.40,.72,hot+.14*tint.y)*(.5+.5*smoothstep(.5,-.4,n.y)+.4*tint.y)+tint.y*.42*smoothstep(.40,.66,hot)*step(.35,id); e*=(1.-.6*ash)*smoothstep(.3,1.,uKindle); if(e>.22) over=e>.80?vec3(.98,.68,.28):e>.56?vec3(.86,.38,.11):e>.36?vec3(.58,.18,.07):vec3(.30,.09,.05);`,
 GLOW: /* glsl */`
   over=tint; wet=0.;`,
 SAND: /* glsl */`
