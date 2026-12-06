@@ -1,7 +1,7 @@
 // The whole story: every scene's things to examine, every step, and every night. See STORYLINE.md and ACT1.md.
-import E from './main.js?v=15e1a6b07b';
-import { S, f, set, has } from './state.js?v=15e1a6b07b';
-import { refresh } from './rooms.js?v=15e1a6b07b';
+import E from './main.js?v=e07ae6f094';
+import { S, f, set, has } from './state.js?v=e07ae6f094';
+import { refresh } from './rooms.js?v=e07ae6f094';
 const { VIEWS, V2, P, J, TX, TY, CART, DOWN, PROP, height } = E, act = () => STEPS[S.step]?.act ?? 6;
 // ---------- the steps, in order. Each has three hints, from vague to nearly the answer. ----------
 const st = (id, act, done, ...hints) => ({ id, act, done, hints });
@@ -53,7 +53,7 @@ const nailing = () => (f('n1') && !f('barred')) || (f('n2') && !f('boardup'));  
 export const SPENT = { oil: () => f('filled') && f('prybar'), shovel: () => f('b_keeper') && f('b_skipper') && (f('hafted') || f('bound')), hammer: () => f('boardup'), nails: () => f('boardup'), key_oil: () => f('oilopen'), key_trunk: () => f('trunkopen'), key_north: () => f('vaultopen'), level: () => f('levelled'), gear_stripped: () => f('gearfit'), prybar: () => f('railing') && f('wheelhouse') && f('cartfixed') && f('crateopen'), rope: () => f('crate') && f('winched') && f('hatch'), knife: () => f('lantern') && f('hose') && f('gasket') && f('wick') && f('panel'), wrench: () => f('pipefit') && f('gearout') && f('bopen') };
 export const at = (id) => S.step >= STEPS.findIndex((s) => s.id === id);
 const asked = +new URLSearchParams(location.search).get('act');          // for testing: ?act=5 gives that act's weather
-export const weather = () => f('end') ? { rain: .12, fog: 1.6, wind: .2 } : [{ rain: .35, wind: .35 }, { rain: .35, wind: .35 }, { rain: .62, wind: .45 }, { rain: .12, fog: 16, wind: .1 }, { rain: .74, dark: .22, wind: .85 }, { rain: 1, dark: .55, wind: 1, thunder: 1 }, { rain: .22, wind: .3 }][asked || act()];
+export const weather = () => f('end') ? { rain: .12, fog: 1.6, wind: .2 } : f('lampLit') && !asked ? { rain: 1, dark: .55, wind: 1, thunder: 1 } : [{ rain: .35, wind: .35 }, { rain: .35, wind: .35 }, { rain: .62, wind: .45 }, { rain: .12, fog: 16, wind: .1 }, { rain: .74, dark: .22, wind: .85 }, { rain: 1, dark: .55, wind: 1, thunder: 1 }, { rain: .22, wind: .3 }][asked || act()];
 
 export default function story(G) {
   const { say, give, take, fx, doc, go, scene, rooms } = G;
