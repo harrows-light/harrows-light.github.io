@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=5326b9972d';
+import * as S from './shaders.js?v=8107312b5a';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=5326b9972d')).json();
+const W = await (await fetch('world.json?v=8107312b5a')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
@@ -426,7 +426,7 @@ function arrows() {
   E.screen = screen; E.place = place; E.ways = list; E.pass = (to) => list.find((e) => e.to === to)?.press();          // a door or stairway that's clicked does just what its arrow does
   const box4 = (l) => [Math.min(...l.map((p) => p[0])) - 9, Math.min(...l.map((p) => p[1])) - 7, Math.max(...l.map((p) => p[0])) + 9, Math.max(...l.map((p) => p[1])) + 7], meet = (a, b) => { const p = box4(a), r = box4(b); return p[0] < r[2] && r[0] < p[2] && p[1] < r[3] && r[1] < p[3]; };
   if (V.exits && !V.place) for (const a of list) for (const b of list) if (a !== b && b.line.at(-1)[1] > b.line[0][1] && meet(a.line, b.line)) { a.line = [[143, 148], [143, 136]]; b.line = [[177, 136], [177, 148]]; }       // two that would meet stand side by side
-   for (const e of list) { const b = document.createElement('button'), s = document.createElement('span'), n = document.createElement('i'), a = arrowArt(e.line), W = Math.max(a.w, 30), H = Math.max(a.h, 20), P = (v) => `calc(${v} * var(--p))`; b.className = 'arrow' + (e.shut ? ' shut' : ''); Object.assign(b.style, { left: P(a.x0 - (W - a.w) / 2), top: P(a.y0 - (H - a.h) / 2), width: P(W), height: P(H) }); Object.assign(n.style, { left: P((W - a.w) / 2), top: P((H - a.h) / 2), width: P(a.w), height: P(a.h) });
+   for (const e of list) { const b = document.createElement('button'), s = document.createElement('span'), n = document.createElement('i'), a = arrowArt(e.line), W = Math.max(a.w, 30), H = Math.max(a.h, 20), P = (v) => `calc(${v} * var(--p))`; b.className = 'arrow' + (e.shut ? ' shut' : ''); { const lift = a.y0 + a.h - 150; if (lift > 0 && a.x0 + a.w > 64 && a.x0 < 256) { b.classList.add('low'); b.style.setProperty('--lift', `calc(${-lift - 2} * var(--p))`); } }          /* only what the open tray would cover steps up, just clear of it */ Object.assign(b.style, { left: P(a.x0 - (W - a.w) / 2), top: P(a.y0 - (H - a.h) / 2), width: P(W), height: P(H) }); Object.assign(n.style, { left: P((W - a.w) / 2), top: P((H - a.h) / 2), width: P(a.w), height: P(a.h) });
     ['--rest', '--over', '--white'].forEach((v, i) => b.style.setProperty(v, a.img[i])); const mid = (a.x0 + a.w / 2) / 320; b.style.setProperty('--shift', mid < .2 ? '-20%' : mid > .8 ? '-80%' : '-50%'); s.textContent = e.text; s.style.setProperty('--u', dots(clamp((a.y0 + a.h / 2 - 62) / 78, 0, 1))); b.append(n, s);
     e.press = () => b.click(); b.onclick = () => { if (E.moving || E.busy?.()) return; b.classList.add('gone'); setTimeout(() => b.classList.remove('gone'), 350); if (e.shut) { e.stop?.(true); return E.step(e); } if (E.step(e) === false) return; E.moving = true; setTimeout(() => go(e.to, e), E.fast ? 1 : 200); }; box.append(b); }
 }
