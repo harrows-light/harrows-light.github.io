@@ -1,7 +1,7 @@
 // The whole story: every scene's things to examine, every step, and every night. See STORYLINE.md and ACT1.md.
-import E from './main.js?v=1d9c25bbf3';
-import { S, f, set, has } from './state.js?v=1d9c25bbf3';
-import { refresh } from './rooms.js?v=1d9c25bbf3';
+import E from './main.js?v=d54b21366f';
+import { S, f, set, has } from './state.js?v=d54b21366f';
+import { refresh } from './rooms.js?v=d54b21366f';
 const { VIEWS, V2, P, J, TX, TY, CART, DOWN, PROP, height } = E, act = () => STEPS[S.step]?.act ?? 6;
 // ---------- the steps, in order. Each has three hints, from vague to nearly the answer. ----------
 const st = (id, act, done, ...hints) => ({ id, act, done, hints });
@@ -135,7 +135,7 @@ export default function story(G) {
 
   put('landing', h('boathouse', 'THE BOATHOUSE', [209, -970, 7], [22, 10], null, { to: 'workshop' }), h('cartL', 'THE SUPPLY ROAD', [222, -890, 1], [4, 2], 'Two ruts. They wheeled everything up from here.'), h('ship', 'THE BOAT', [288, -1115, 16, true], [42, 24], () => G.ending(), { if: () => f('turning') }));
   VIEWS.landing.exits = [{ text: 'OUT ON THE DOCK', to: 'dock', when: () => !f('haul'), at: [[250, -985, 13.4, true], [251, -1003, 13.4, true]] }, { text: 'INTO THE BOATHOUSE', to: 'workshop', when: () => !f('haul'), line: [[288, 112], [300, 102]] }];
-  near('landing', 'pin', 'SOMETHING IN THE RUT', 'A RUSTED PIN', [229, -896, .4], [2.4, 1.6], { d: 5, h: 5, fov: 40, size: [1.3, 1.1], first: 'There\'s a bit of iron trodden into the rut.', look: () => { if (f('linchpin')) return say('Only the hole it left, filling up with rain.'); fx.take(); set('linchpin'); give('linchpin'); refresh(); say('A linchpin. That\'s what holds a wheel on its axle.', f('sawcart') ? 'It\'s off that cart in the yard, or I\'m a Dutchman.' : 'Somebody\'s cart went on from here without it. Not very far, I shouldn\'t think.'); } });
+  near('landing', 'pin', 'SOMETHING IN THE RUT', 'A RUSTED PIN', [229, -896, .4], [2.4, 1.6], { d: 5, h: 5, fov: 40, size: [1.3, 1.1], first: ['There\'s a bit of iron trodden into the rut.'], look: () => { if (f('linchpin')) return say('Only the hole it left, filling up with rain.'); fx.take(); set('linchpin'); give('linchpin'); refresh(); say('A linchpin. That\'s what holds a wheel on its axle.', f('sawcart') ? 'It\'s off that cart in the yard, or I\'m a Dutchman.' : 'Somebody\'s cart went on from here without it. Not very far, I shouldn\'t think.'); } });
   view('dock', { name: 'The dock', from: [254, -1012, 19, true], to: [247, -1058, 10, true], fov: 56, sea: 'south', near: 'landing', exits: out('landing', 'BACK TO THE LANDING') });
   const water = () => `The water stands at ${Math.round(E.tideAt(S.min))} feet and it's ${E.rising(S.min) ? 'rising' : 'falling'}.`;
   put('dock', h('post', 'THE TIDE POST', [244.6, -1050, 10, true], [2.6, 7], () => { const hi = G.atHighWater(); say(hi ? 'High water. It\'s stopped rising. For a moment the whole sea stands still...' : water()); if (hi && f('watch') && !f('watchset')) say(has('table') || S.docs.includes('table') ? 'If I set the watch by the table this very minute, it\'ll be right.' : 'If I only knew what hour high water was today.'); }), h('sit', 'SIT AND WATCH THE WATER', [255, -1040, 15, true], [2, 2], () => G.waitMenu()), h('sea', 'THE SEA', [230, -1300, 5, true], [120, 22], () => say(f('n2') ? 'Whatever was in the tower that night was dripping wet. I can\'t stop looking for it out there. I think I\'d sooner see it than not...' : 'Gray, and empty, and not quite still. I\'ve worked that water since I was a child.'), { if: () => !f('turning') }), h('boat', 'THE BOAT', [288, -1115, 16, true], [42, 24], () => G.ending(), { if: () => f('turning') }));
