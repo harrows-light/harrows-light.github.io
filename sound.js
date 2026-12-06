@@ -1,5 +1,5 @@
 // Real recordings, all public domain (see art/sounds.py), run through an old arcade machine's poor hearing. The sounds made in code below them are for the moment before they've loaded, and for the music. Atmosphere and music each have their own volume.
-import { CUTS, LOOPS } from './cuts.js?v=6095b63c27';
+import { CUTS, LOOPS } from './cuts.js?v=67a7632d8a';
 let A, air, score, fxBus, noiseBuf, verb; const L = {}, vol = { air: .8, music: .55, off: false }, rnd = (a, b) => a + Math.random() * (b - a);
 const gain = (v, to) => { const g = A.createGain(); g.gain.value = v; g.connect(to); return g; };
 const filt = (type, f, q, to) => { const b = A.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
@@ -158,7 +158,7 @@ const backward = {}; const flip = (b) => { const c = A.createBuffer(b.numberOfCh
 export function voice(k, { v = .4, r = 1, pan = 0, pan2, lp = 0, hp = 0, dry = 1, deep = 1, rev = false, d, ms = 0 } = {}) { if (!A || !R['his-' + k]) return false; later(ms, () => { const b = rev ? (backward[k] ??= flip(R['his-' + k][0])) : R['his-' + k][0], t = at(), s = A.createBufferSource(); s.buffer = b; s.playbackRate.value = r;
     const p = A.createStereoPanner(); p.pan.value = pan; p.connect(fxBus); const len = Math.min(d ?? 99, b.duration / r); if (pan2 != null) { p.pan.setValueAtTime(pan, t); p.pan.linearRampToValueAtTime(pan2, t + len); }
     const g = A.createGain(); g.gain.value = v; let head = g; if (lp) head = filt('lowpass', lp, .5, head); if (hp) head = filt('highpass', hp, .5, head); s.connect(head); g.connect(gain(dry, p)); if (deep) g.connect(gain(deep, L.deep ??= gain(2.4, L.abyss)));
-    if (d) { g.gain.setValueAtTime(v, t + Math.max(0, d - .8)); g.gain.linearRampToValueAtTime(0, t + d); s.stop(t + d + .05); } s.start(t); until = Math.max(until, t + len); }); return true; }
+    s.start(t); if (d) { g.gain.setValueAtTime(v, t + Math.max(0, d - .8)); g.gain.linearRampToValueAtTime(0, t + d); s.stop(t + d + .05); } until = Math.max(until, t + len); }); return true; }
 // what's he doing, and where: each one is a way to use him in a scene
 export const VOICE = {
   'call': ['His call, as it is', () => voice('call')], 'call low': ['Lower and slower, bigger', () => voice('call', { r: .8, v: .45 })], 'call strained': ['Higher, strained', () => voice('call', { r: 1.16, v: .36 })],
