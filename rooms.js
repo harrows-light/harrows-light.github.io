@@ -1,7 +1,7 @@
 // Every indoor scene, built from simple shapes and drawn through the same pixel shader as the island.
 // Feet, measured from the middle of each floor. East is +x, up is +y, south is +z.
-import E from './main.js?v=beda20bab8';
-import { S, f } from './state.js?v=beda20bab8';
+import E from './main.js?v=87428fb5f7';
+import { S, f } from './state.js?v=87428fb5f7';
 const { T, M, mat, add, rod, inside, rnd, rr, noise, fbm, boulder, shard, rooms, PROP } = E, PI = Math.PI;
 const conds = []; export const when = (o, fn) => { conds.push([o, fn]); return o; }, refresh = () => { for (const [o, fn] of conds) o.visible = !!fn(); };
 const stone = {}, block = (tint) => stone[tint] ??= mat('BLOCK', tint), G = (tint) => stone['g' + tint] ??= mat('FLAT', tint, { double: true }), glow = (hex) => mat('GLOW', [0, 2, 4].map((i) => parseInt(hex.substr(i, 2), 16) / 255), { double: true });

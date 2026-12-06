@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=beda20bab8';
+import * as S from './shaders.js?v=87428fb5f7';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=beda20bab8')).json();
+const W = await (await fetch('world.json?v=87428fb5f7')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
@@ -354,7 +354,7 @@ const tower = new T.Group(), oil = new T.Group(); scene.add(tower, oil);
   for (let i = 0; i < 28; i++) { const a = i / 28 * 6.2832, b = (i + 1) / 28 * 6.2832, s = (t, y, r = 14.3) => [Math.cos(t) * r, y, Math.sin(t) * r]; if (Math.abs(a - Math.PI) < .42) { if (i % 2) rod(s(a, H), s(a, H + 2.2, 16), .13, M.iron, tower); continue; } rod(s(a, H), s(a, H + 3.6), .15, M.iron, tower); for (const y of [1.8, 3.6]) rod(s(a, H + y), s(b, H + y), .11, M.iron, tower); }   // torn open on the west side
   ring(7.6, 7.6, H + 1.4, 2.6, M.dark); ring(7, 7, H + 6.6, 8, M.glass); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832, c = Math.cos(a) * 7.1, s = Math.sin(a) * 7.1; rod([c, H + 2.6, s], [c, H + 10.6, s], .17, M.iron, tower); } for (const y of [5.3, 8]) { const t = add(new T.TorusGeometry(7.1, .12, 4, 24), M.iron, tower); t.rotation.x = Math.PI / 2; t.position.y = H + y; }
   ring(8.3, 8.1, H + 10.9, .8); add(new T.LatheGeometry([[8.2, 0], [7.1, 2], [4.9, 3.9], [2, 5.1], [1, 5.4], [1, 6.6], [0, 7.2]].map((v) => new T.Vector2(...v)), 24), M.slate, tower).position.y = H + 11.2; rod([0, H + 18, 0], [0, H + 23, 0], .12, M.iron, tower);
-  box(14, 8, 11, M.tower, 0, 4, 0, oil); const roof = add(new T.CylinderGeometry(.01, 8.8, 5, 4, 1), M.slate, oil); roof.rotation.y = Math.PI / 4; roof.scale.set(1.25, 1, 1); roof.position.y = 10.5; box(3, 6, .1, mat('FLAT', [.018, .018, .018]), 0, 3, 5.5, oil);
+  // the Oil House itself is built in outdoors.js
 }
 function loom(k) { land(k); for (const [g, p] of [[tower, W.tower], [oil, P.oil]]) { g.position.copy(at(p[0], p[1], height(p[0], p[1], k))); g.scale.setScalar(TALL); } }
 
@@ -375,7 +375,7 @@ const VIEWS = {
   cairn: V2('The Cairn', [216, -224, 15], [118, -262, 2], 60, 'east', { place: 'cairn', back: 'beach', clear: [[[150, -250, 3.4], 18, 12], [[159, -237, 8], 15, 16]] }),
   yard: V2('Tower Yard', [-246, -45, 25], [-368, 60, 46, true], 60, 'east', { place: 'yard', back: 'cairn', clear: [[[...J.yard, 4.5], 17, 14]] }),
   tower: V2('The Lighthouse', [-447, 72, 7], [-492, 103, 10], 62, 'east', { place: 'tower', back: 'yard', tall: 1 }),
-  oil: V2('Oil House', [-312, 104, 9], [-331, 230, 12], 56, 'north', { place: 'oil', back: 'yard' }),
+  oil: V2('Oil House', [-283, 160, 7], [-326, 216, 16], 56, 'north', { place: 'oil', back: 'yard' }),
   landing: V2('The Landing', [206, -852, 16], [280, -950, 0], 58, 'south', { place: 'landing', back: 'cairn' }),
   point: V2('South Point', [704, -788, 12], [880, -818, 0], 54, 'point', { place: 'point', back: 'landing' }),
   head: V2('North Head', [-66, 984, 18], [-92, 850, 4], 62, 'north', { place: 'head' }),
