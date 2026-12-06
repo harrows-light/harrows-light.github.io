@@ -1,5 +1,5 @@
 // Real recordings, all public domain (see art/sounds.py), run through an old arcade machine's poor hearing. The sounds made in code below them are for the moment before they've loaded, and for the music. Atmosphere and music each have their own volume.
-import { CUTS, LOOPS } from './cuts.js?v=fc65f91f6f';
+import { CUTS, LOOPS } from './cuts.js?v=e5e7f51ff7';
 let A, air, score, fxBus, noiseBuf, verb; const L = {}, vol = { air: .8, music: .55, off: false }, rnd = (a, b) => a + Math.random() * (b - a);
 const gain = (v, to) => { const g = A.createGain(); g.gain.value = v; g.connect(to); return g; };
 const filt = (type, f, q, to) => { const b = A.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
@@ -188,3 +188,10 @@ Object.assign(fx, {
   bell() { duck(5); const ring = (v) => { const f = 174 * rnd(.995, 1.005); for (const [k, a, d] of [[.5, .35, 9], [1, .5, 7], [1.19, .3, 5], [1.5, .22, 4.5], [2, .28, 4], [2.52, .12, 3], [2.66, .1, 2.6], [3.01, .06, 2], [4.1, .05, 1.4]]) tone({ f: f * k * rnd(.997, 1.003), d, v: a * v, a: .004, wet: 1 }); knock(f * 3, .3 * v, .05, 1); }; ring(.55); later(1900, () => ring(.3)); later(3600, () => ring(.14)); },
   burst() { duck(3); rec('break', 1.3, { r: .8 }); rec('glass', 1.1, { r: .85 }); later(60, () => { tone({ f: 60, f2: 30, d: 1.2, v: .9 }); fx.kindle(); }); },
 });
+// now and then, after dark and in the cave, something far off: never loud, never twice the same, and always from somewhere you can't see
+const HAUNT = {
+  cave: [() => voice('far', { r: rnd(.62, .78), v: .26, lp: 520, dry: .15, deep: 2.2, pan: rnd(-.8, .8) }), () => rec('grind', .16, { r: rnd(.5, .65), wet: 1, lp: 700, pan: rnd(-.9, .9) }), () => { const p = rnd(-.9, .9); rec('splash', .12, { r: .7, wet: 1, lp: 900, pan: p }); later(rnd(900, 1600), () => rec('wade', .10, { r: .8, wet: 1, lp: 700, pan: p })); }, () => voice('breath', { v: .14, r: .8, lp: 700, dry: .2, deep: 1.8, pan: rnd(-1, 1) }), () => rec('pebble', .2, { r: .8, wet: 1, pan: rnd(-.9, .9) })],
+  out: [() => voice('far', { v: .3, lp: 1100, dry: .35, deep: 1.7, pan: rnd(-1, 1) }), () => voice('call', { rev: true, v: .2, r: .7, lp: 700, dry: .2, deep: 2, pan: rnd(-1, 1) }), () => rec('splash', .14, { r: .62, wet: 1, lp: 800, pan: rnd(-1, 1) }), () => voice('grief', { v: .16, r: .75, lp: 600, dry: .2, deep: 2, pan: rnd(-1, 1) })],
+  in: [() => rec('knock', .22, { r: .6, lp: 420, wet: .4, pan: rnd(-.9, .9) }), () => rec('creak', .2, { r: .62, lp: 900, wet: .3, pan: rnd(-.9, .9) }), () => voice('hum', { v: .12, r: .8, lp: 300, dry: .5, deep: .4, pan: rnd(-.6, .6) }), () => rec('scuff', .16, { r: .55, lp: 500, wet: .3, pan: rnd(-.9, .9) })],
+}, hauntLast = {};
+export function haunt(place) { const list = HAUNT[place]; if (!A || !list) return; let i; do i = Math.floor(Math.random() * list.length); while (list.length > 1 && i === hauntLast[place]); hauntLast[place] = i; list[i](); }
