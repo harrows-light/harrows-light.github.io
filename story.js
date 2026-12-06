@@ -1,7 +1,7 @@
 // The whole story: every scene's things to examine, every step, and every night. See STORYLINE.md and ACT1.md.
-import E from './main.js?v=352cc9ef56';
-import { S, f, set, has } from './state.js?v=352cc9ef56';
-import { refresh } from './rooms.js?v=352cc9ef56';
+import E from './main.js?v=ffb0138ed9';
+import { S, f, set, has } from './state.js?v=ffb0138ed9';
+import { refresh } from './rooms.js?v=ffb0138ed9';
 const { VIEWS, V2, P, J, TX, TY, CART, DOWN, PROP, height } = E, act = () => STEPS[S.step]?.act ?? 6;
 // ---------- the steps, in order. Each has three hints, from vague to nearly the answer. ----------
 const st = (id, act, done, ...hints) => ({ id, act, done, hints });
