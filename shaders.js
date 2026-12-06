@@ -227,12 +227,17 @@ MARK: /* glsl */`
   SEG(vec2(0.,.62),vec2(1.,0.)); SEG(vec2(1.,0.),vec2(0.,-.62)); SEG(vec2(0.,.62),vec2(0.,1.5)); SEG(vec2(.5,1.1),vec2(0.,1.5)); SEG(vec2(.45,-.9),vec2(.45,-1.6)); SEG(vec2(0.,-.62),vec2(0.,-1.8)); d=min(d,max(0.,length(w)-.12));
   float g=fbm2(p*2.4+vSeed*7.), ww=.062+.035*(g-.5), cut=smoothstep(ww+.012,ww-.012,d), lip=step(d,ww+.05+.05*n2(p*9.))*(1.-cut); if(cut<.5&&(lip<.5||n2(p*7.+3.)<.42)) discard; alb=cut>.5?tint*(.16+.22*smoothstep(0.,ww,d)+.12*g):tint*(1.05+.5*g); if(!gl_FrontFacing) nn=-n; wet=.2;`,
 CARVING: /* glsl */`
-  // five people cut into the living rock, knee deep in the sea, carrying something long between them. A hand is held flat above the waves. The rubbing in docs.js is the same picture: change both.
-  vec2 p=vec2(vUv.x*7.,vUv.y*3.4), w=p+(vec2(n2(p*2.1),n2(p*2.1+7.))-.5)*.10; float ed=min(min(p.x,7.-p.x),min(p.y,3.4-p.y))+(fbm2(p*1.6)-.5)*1.3; if(ed<.12) discard; float d=9.;
-  for(int i=0;i<5;i++){ float fi=float(i), h=1.20+.12*h11(fi*3.1); vec2 o=w-vec2(.80+fi*.94,1.02); d=min(d,abs(length((o-vec2(.04,h*1.08))/vec2(.82,1.12))-.165)); float t=clamp(o.y/(h*.84),0.,1.), side=mix(.15,.27,smoothstep(.1,1.,t)); if(o.y>-.06&&o.y<h*.86) d=min(d,abs(abs(o.x)-side)); if(abs(o.x)<.27) d=min(d,abs(o.y-h*.86)); if(o.y<.34&&o.y>-.06) d=min(d,abs(o.x)); }
-  float sag=1.58-.05*cos((w.x-2.7)*1.5), cx=clamp(w.x,.62,4.75), cap=length(vec2(w.x-cx,w.y-sag))-mix(.13,.23,smoothstep(2.4,.0,abs(w.x-2.7))); if(cap<0.) d=9.; d=min(d,abs(cap)); if(cap<0.){ d=min(d,abs(fract((w.x+w.y*.25)*1.06)-.5)/1.06); }
-  { vec2 o=w-vec2(5.15,1.42), b=abs(o-vec2(.52,.27))-vec2(.44,.20); float q=abs(length(max(b,0.))+min(max(b.x,b.y),0.)-.08); if(o.x>.02&&o.x<.58) for(float k=0.;k<3.;k++) q=min(q,abs(o.y-.12-k*.15)); vec2 th=o-vec2(.36,-.12); th.y-=th.x*.28; th.x-=clamp(th.x,0.,.42); q=min(q,abs(length(th)-.085)); if(o.x>1.03&&o.x<1.8) q=min(q,min(abs(o.y-.08),abs(o.y-.44))); d=min(d,q); }
-  for(float k=0.;k<3.;k++){ float yy=.95-k*.22; d=min(d,abs(w.y-yy-.055*sin(w.x*7.+k*2.))*.9); }
+  // a map cut into the rock, the cave seen from the side: the tower and its cellar on top, the steps down, the low gallery with a wave cut across it and a flat hand above (no higher), the altar's hollow marked with the eye, and the passage out to the sea. The rubbing in docs.js is the same picture: change both.
+#define SG(q,a,b) length((q-(a))-((b)-(a))*clamp(dot(q-(a),(b)-(a))/dot((b)-(a),(b)-(a)),0.,1.))
+#define BX(q,c,h) (length(max(abs(q-(c))-(h),0.))+min(max(abs(q-(c)).x-(h).x,abs(q-(c)).y-(h).y),0.))
+  vec2 p=vec2(vUv.x*7.,vUv.y*3.4), w=p+(vec2(n2(p*2.1),n2(p*2.1+7.))-.5)*.08; float ed=min(min(p.x,7.-p.x),min(p.y,3.4-p.y))+(fbm2(p*1.6)-.5)*1.3; if(ed<.12) discard; float d=9.;
+  d=min(d,abs(w.y-2.9-.04*sin(w.x*3.))); d=min(d,abs(BX(w,vec2(1.12,3.08),vec2(.11,.2)))); d=min(d,max(0.,length(w-vec2(1.12,3.16))-.05)); d=min(d,abs(BX(w,vec2(1.12,2.56),vec2(.3,.17))));
+  for(float k=0.;k<6.;k++){ vec2 a=vec2(1.42+k*.2,2.42-k*.17); d=min(d,SG(w,a,a+vec2(.2,0.))); d=min(d,SG(w,a+vec2(.2,0.),a+vec2(.2,-.17))); }
+  d=min(d,SG(w,vec2(2.62,1.62),vec2(4.3,1.62))); d=min(d,SG(w,vec2(2.62,1.4),vec2(3.05,1.18))); d=min(d,SG(w,vec2(3.05,1.18),vec2(3.95,1.18))); d=min(d,SG(w,vec2(3.95,1.18),vec2(4.3,1.3)));
+  if(w.x>3.0&&w.x<4.0) d=min(d,abs(w.y-1.32-.035*sin(w.x*18.))); d=min(d,SG(w,vec2(3.38,1.49),vec2(3.66,1.49))); for(float k=0.;k<4.;k++) d=min(d,SG(w,vec2(3.40+k*.08,1.49),vec2(3.40+k*.08,1.57)));
+  { float ch=abs(length((w-vec2(5.,1.5))/vec2(.74,.6))-1.)*.6; if(!(w.x<4.5&&w.y>1.2&&w.y<1.65)&&!(w.x>5.5&&w.y>.92&&w.y<1.45)) d=min(d,ch); }
+  d=min(d,abs(BX(w,vec2(5.,1.06),vec2(.24,.14)))); d=min(d,abs(length((w-vec2(5.,1.66))/vec2(.3,.11))-1.)*.1); d=min(d,max(0.,length(w-vec2(5.,1.66))-.05));
+  d=min(d,SG(w,vec2(5.66,1.42),vec2(6.75,1.32))); d=min(d,SG(w,vec2(5.62,.95),vec2(6.75,.9))); for(float k=0.;k<3.;k++) if(w.x>5.95) d=min(d,abs(w.y-1.08+k*.24-.035*sin(w.x*14.+k*2.)));
   float g=fbm2(p*1.3), f=n2(p*8.), worn=.45+.55*smoothstep(.62,.40,fbm2(p*.9+4.)), cut=smoothstep(.062,.030,d)*mix(.25,1.,worn), lip=smoothstep(.11,.065,d)*(1.-cut)*worn; alb=mix(vec3(.29,.30,.285),vec3(.44,.435,.395),g)*(.72+.45*f); alb*=1.-.80*cut; alb+=.11*lip; alb=mix(alb,vec3(.10,.125,.07),smoothstep(1.10,.40,p.y+g*.6)*.65); alb*=mix(1.,.6,smoothstep(.12,.30,.42-ed)); nn=normalize(n+vec3(dFdx(d),dFdy(d),0.)*-2.*cut); wet=.5;`,
 STAIN: /* glsl */`
   // something spilled, and what ran from it. tint: its color. boards: 1 if it ran down a wall
