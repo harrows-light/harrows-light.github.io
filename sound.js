@@ -1,5 +1,5 @@
 // Real recordings, all public domain (see art/sounds.py), run through an old arcade machine's poor hearing. The sounds made in code below them are for the moment before they've loaded, and for the music. Atmosphere and music each have their own volume.
-import { CUTS, LOOPS } from './cuts.js?v=3b441b6202';
+import { CUTS, LOOPS } from './cuts.js?v=6095b63c27';
 let A, air, score, fxBus, noiseBuf, verb; const L = {}, vol = { air: .8, music: .55, off: false }, rnd = (a, b) => a + Math.random() * (b - a);
 const gain = (v, to) => { const g = A.createGain(); g.gain.value = v; g.connect(to); return g; };
 const filt = (type, f, q, to) => { const b = A.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
@@ -152,3 +152,34 @@ const MOODS = { title: { root: 65.4, scale: [0, 1, 3, 6, 7, 8], p: .20, pad: .06
 function music() { const m = MOODS[now.mood] ?? MOODS.calm; if (!A || A.state !== 'running') return; if (beat++ % 6 === 0) for (const [k, v] of [[1, 1], [1.006, .9], [1.498, .5], [2.003, .5], [Math.random() < .5 ? 2.119 : 2.828, .22]]) tone({ f: m.root * k, d: 10, a: 4.5, v: m.pad * v, type: 'triangle', to: score });
   if (Math.random() < m.p) { lastN = Math.max(0, Math.min(m.scale.length - 1, lastN + Math.round(rnd(-2.4, 2.4)))); const f = m.root * 2 * Math.pow(2, m.scale[lastN] / 12); for (const [k, v] of [[1, .085], [2.001, .030], [3.01, .014], [5.43, .006]]) tone({ f: f * k, d: 5.5 / Math.sqrt(k), a: .02, v, to: score, wet: 1 }); } }
 export const KINDS = { walk: Object.keys(STEP), touch: Object.keys(TOUCH), got: Object.keys(GOT) };
+// ---- his voice, placed: the same six recordings, moved about in space and pitched up or down, so he never sounds the same twice. Only ever one of him.
+// where: pan from -1 (left) to 1 (right), and pan2 to sweep there over the sound; lp muffles (a wall, a floor, distance); dry is how much reaches you straight, the rest comes out of the deep echo.
+const backward = {}; const flip = (b) => { const c = A.createBuffer(b.numberOfChannels, b.length, b.sampleRate); for (let i = 0; i < b.numberOfChannels; i++) c.getChannelData(i).set(b.getChannelData(i).slice().reverse()); return c; };
+export function voice(k, { v = .4, r = 1, pan = 0, pan2, lp = 0, hp = 0, dry = 1, deep = 1, rev = false, d, ms = 0 } = {}) { if (!A || !R['his-' + k]) return false; later(ms, () => { const b = rev ? (backward[k] ??= flip(R['his-' + k][0])) : R['his-' + k][0], t = at(), s = A.createBufferSource(); s.buffer = b; s.playbackRate.value = r;
+    const p = A.createStereoPanner(); p.pan.value = pan; p.connect(fxBus); const len = Math.min(d ?? 99, b.duration / r); if (pan2 != null) { p.pan.setValueAtTime(pan, t); p.pan.linearRampToValueAtTime(pan2, t + len); }
+    const g = A.createGain(); g.gain.value = v; let head = g; if (lp) head = filt('lowpass', lp, .5, head); if (hp) head = filt('highpass', hp, .5, head); s.connect(head); g.connect(gain(dry, p)); if (deep) g.connect(gain(deep, L.deep ??= gain(2.4, L.abyss)));
+    if (d) { g.gain.setValueAtTime(v, t + Math.max(0, d - .8)); g.gain.linearRampToValueAtTime(0, t + d); s.stop(t + d + .05); } s.start(t); until = Math.max(until, t + len); }); return true; }
+// what's he doing, and where: each one is a way to use him in a scene
+export const VOICE = {
+  'call': ['His call, as it is', () => voice('call')], 'call low': ['Lower and slower, bigger', () => voice('call', { r: .8, v: .45 })], 'call strained': ['Higher, strained', () => voice('call', { r: 1.16, v: .36 })],
+  'far off': ['Far out across the water', () => voice('far', { v: .5, lp: 1400, dry: .5, deep: 1.6 })], 'far, answering': ['From very deep water, a long way off', () => voice('far', { r: .72, v: .55, lp: 600, dry: .3, deep: 2 })],
+  'under the floor': ['Right under the floorboards', () => voice('call', { r: .86, v: .9, lp: 260, deep: .2 })], 'through the wall': ['Through a stone wall, on the left', () => voice('rage', { v: .7, lp: 480, pan: -.8, deep: .3 })],
+  'circling': ['Going round the tower, left to right', () => voice('call', { v: .5, pan: -1, pan2: 1, lp: 2400 })], 'circling back': ['Coming back round, right to left, farther', () => voice('far', { v: .5, pan: 1, pan2: -1, lp: 1600 })],
+  'behind you': ['Breathing, behind and to the right', () => voice('breath', { v: .5, pan: .9, pan2: .4, deep: .1, d: 6 })], 'in your ear': ['Breathing right at your left ear', () => voice('breath', { v: .6, pan: -1, hp: 220, deep: 0, d: 4 })],
+  'down the steps': ['From down the cave steps', () => voice('call', { r: .9, v: .45, lp: 1800, dry: .4, deep: 2.6 })], 'in the cave': ['Filling the whole cave', () => voice('rage', { r: .85, v: .5, dry: .5, deep: 3 })],
+  'grief far': ['Grieving, a long way off', () => voice('grief', { r: .95, lp: 2500, v: .45, dry: .5, deep: 1.6 })], 'grief close': ['Grieving, close', () => voice('grief')], 'grief broken': ['Grief, slowed and cracking', () => voice('grief', { r: .78, v: .5 })],
+  'hum': ['Humming, as to a child', () => voice('hum')], 'hum door': ['Humming, through a door', () => voice('hum', { lp: 700, v: .5, pan: .4 })], 'hum low': ['Humming, slowed, very low', () => voice('hum', { r: .76, v: .5 })],
+  'rage': ['Rage, close', () => voice('rage')], 'rage deep': ['Rage, pitched down', () => voice('rage', { r: .74, v: .5 })], 'rage passing': ['Rage, passing left to right', () => voice('rage', { pan: -1, pan2: 1, v: .5 })],
+  'backward call': ['His call, backward, far', () => voice('call', { rev: true, v: .35, lp: 1500, dry: .4, deep: 2 })],
+};
+// frights: sudden, loud, and always after a quiet. Each one is a sound you could use where he catches you.
+export const SCARE = {
+  'sting': ['A sudden roar right on top of you', () => { duck(3); voice('rage', { v: .9, r: 1.05, deep: .5, d: 3 }); rec('slam', 1.3, { r: .55 }); tone({ f: 46, f2: 20, d: 2, v: 1 }); for (const f of [466, 494, 523]) tone({ f, f2: f * 1.03, d: 1.4, v: .07, type: 'sawtooth', wet: 1 }); }],
+  'riser': ['A roar sucked backward, then it hits', () => { voice('rage', { rev: true, v: .6, deep: .6, d: 2.6 }); later(2550, () => { duck(3); voice('rage', { v: .9, deep: .5, d: 3 }); rec('slam', 1.4, { r: .6 }); tone({ f: 44, f2: 18, d: 2, v: 1 }); }); }],
+  'window': ['Glass bursts in, and he roars', () => { duck(3); rec('break', 1.2, { r: .9 }); rec('glass', 1.2, { r: .8 }); later(80, () => rec('bang', 1.1, { r: .7 })); later(300, () => voice('rage', { v: .8, pan: .5, d: 3 })); }],
+  'door': ['Something hits the door, hard', () => { duck(2); rec('slam', 1.5, { r: .5 }); rec('oak', 1, { r: .7 }); tone({ f: 52, f2: 22, d: 1.6, v: .9 }); later(900, () => voice('breath', { v: .5, lp: 900, d: 3 })); }],
+  'ear': ['Silence, a breath in your ear, then the roar', () => { voice('breath', { v: .7, pan: -1, hp: 200, deep: 0, d: 1.6 }); later(1500, () => { duck(3); voice('rage', { v: 1, pan: -.6, deep: .4, d: 3 }); tone({ f: 48, f2: 20, d: 1.8, v: 1 }); }); }],
+  'claws': ['Claws dragged down the wall behind you', () => { for (const [t, r] of [[0, .9], [260, .75], [520, .7]]) later(t, () => rec('claw', 1, { r, pan: .6, wet: 1 })); later(900, () => voice('breath', { v: .5, pan: .7, d: 3 })); }],
+  'drop': ['The floor shakes, and he lands behind you', () => { duck(3); rec('thud', 1.4, { r: .45 }); rec('fall', 1, { r: .6, wet: .3 }); tone({ f: 38, f2: 22, d: 1.4, v: 1 }); later(600, () => voice('rage', { v: .8, pan: .8, d: 3 })); }],
+  'heart then': ['Your heart, faster and faster, then him', () => { for (let i = 0; i < 9; i++) later(i * (900 - i * 70), () => fx.heart()); later(5600, () => { duck(3); voice('rage', { v: 1, deep: .5, d: 3 }); rec('slam', 1.2, { r: .6 }); }); }],
+};
