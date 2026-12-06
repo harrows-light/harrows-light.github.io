@@ -1,5 +1,5 @@
 // Real recordings, all public domain (see art/sounds.py), run through an old arcade machine's poor hearing. The sounds made in code below them are for the moment before they've loaded, and for the music. Atmosphere and music each have their own volume.
-import { CUTS, LOOPS } from './cuts.js?v=80103a2a34';
+import { CUTS, LOOPS } from './cuts.js?v=352cc9ef56';
 let A, air, score, fxBus, noiseBuf, verb; const L = {}, vol = { air: .8, music: .55, off: false }, rnd = (a, b) => a + Math.random() * (b - a);
 const gain = (v, to) => { const g = A.createGain(); g.gain.value = v; g.connect(to); return g; };
 const filt = (type, f, q, to) => { const b = A.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
@@ -184,9 +184,9 @@ export const SCARE = {
   'drop': ['The floor shakes, and it lands behind you', () => { duck(3); rec('thud', 1.4, { r: .45 }); rec('fall', 1, { r: .6, wet: .3 }); tone({ f: 38, f2: 22, d: 1.4, v: 1 }); later(600, () => voice('rage', { v: .8, pan: .8, d: 3 })); }],
   'heart then': ['Your heart, faster and faster, then it', () => { for (let i = 0; i < 9; i++) later(i * (900 - i * 70), () => fx.heart()); later(5600, () => { duck(3); voice('rage', { v: 1, deep: .5, d: 3 }); rec('slam', 1.2, { r: .6 }); }); }],
 };
-// the old bell on the altar: bronze, a little cracked, so its partials don't quite agree. It swings back and strikes again, softer.
+// the old bell in the cave: a small ship's bell (a recording). The clapper swings back and strikes again, softer, and once more.
 Object.assign(fx, {
-  bell() { duck(5); const ring = (v) => { const f = 174 * rnd(.995, 1.005); for (const [k, a, d] of [[.5, .35, 9], [1, .5, 7], [1.19, .3, 5], [1.5, .22, 4.5], [2, .28, 4], [2.52, .12, 3], [2.66, .1, 2.6], [3.01, .06, 2], [4.1, .05, 1.4]]) tone({ f: f * k * rnd(.997, 1.003), d, v: a * v, a: .004, wet: 1 }); knock(f * 3, .3 * v, .05, 1); }; ring(.55); later(1900, () => ring(.3)); later(3600, () => ring(.14)); },
+  bell() { duck(5); rec('bell', 1, { r: .97, wet: .8 }); later(620, () => rec('bell', .55, { r: .97, wet: .8 })); later(1500, () => rec('bell', .25, { r: .97, wet: .9 })); },
   burst() { duck(3); rec('break', 1.3, { r: .8 }); rec('glass', 1.1, { r: .85 }); later(60, () => { tone({ f: 60, f2: 30, d: 1.2, v: .9 }); fx.kindle(); }); },
 });
 // now and then, after dark and in the cave, something far off: never loud, never twice the same, and always from somewhere you can't see
