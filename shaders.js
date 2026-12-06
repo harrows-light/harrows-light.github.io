@@ -441,9 +441,9 @@ uniform sampler2D uLand; uniform vec4 uLandBox; varying vec3 vW; varying float v
 void main(){ vec3 p=position; p.xz+=uSwell.yz; float land=texture2D(uLand,(p.xz-uLandBox.xy)/uLandBox.zw).r, deep=smoothstep(0.,16.,uTide-land); float a=mix(.16,1.35+.6*uPour,deep);
   float s=uSwell.x>0.?sin(p.x*.085+p.z*.021+uTime*.95)+.6*sin(p.x*.05-p.z*.052+uTime*.7+1.3)+.4*sin(p.x*.17+p.z*.11+uTime*1.5):waves(p.xz)*2.; vH=s*.5; p.y=uTide+s*.5*a; if(uSwell.x>0.) p.y+=(swell(p.xz)+crag(p.xz).x*smoothstep(26.,70.,length(p.xz-cameraPosition.xz)))*smoothstep(0.,34.,uTide-land); vW=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
 export const seaFS = common + cragGL + chopGL + /* glsl */`
-uniform sampler2D uLand; uniform vec4 uLandBox; uniform mat4 uBoat; varying vec3 vW; varying float vH;
+uniform sampler2D uLand; uniform vec4 uLandBox; uniform mat4 uBoat; uniform float uZoom; varying vec3 vW; varying float vH;
 float chop(vec2 p){ p=ashore(p); return fbm2(p*vec2(.16,.075)+uTime*vec2(.22,.03))*1.5+fbm2(p*vec2(.5,.27)-uTime*vec2(-.35,.12))*.55; }
-void main(){ vec3 v=cameraPosition-vW; float dist=length(v); v/=dist; float land=texture2D(uLand,(vW.xz-uLandBox.xy)/uLandBox.zw).r, deep=vW.y-land;
+void main(){ vec3 v=cameraPosition-vW; float dist=length(v); v/=dist; dist*=uZoom;          /* through the spyglass, far water shows its detail as if it were near */ float land=texture2D(uLand,(vW.xz-uLandBox.xy)/uLandBox.zw).r, deep=vW.y-land;
   // the trawler: water stays outside her planking (the torn hold still floods, below the deck) and breaks white along it
   vec3 bp=(uBoat*vec4(vW,1.)).xyz; float bu=(bp.x+30.)/60., hug=0.; if(bu>-.06&&bu<1.06&&bp.y<14.){ float uu=clamp(bu,0.,1.), hw=uu<.4?8.6*pow(max(1.-pow(1.-uu/.4,2.1),0.),.85):8.6-2.6*pow((uu-.4)/.6,2.4), dk=9.3+2.6*pow(clamp(1.-uu/.4,0.,1.),1.7)+.7*pow(clamp((uu-.7)/.3,0.,1.),2.);
     if(bp.y>dk-.9&&bu>0.&&bu<1.&&abs(bp.z)<hw*1.03) discard; float lev=clamp(bp.y/dk,0.,1.), side=abs(bp.z)-hw*pow(lev,.35); hug=smoothstep(2.6,.2,max(side,max(-bu,bu-1.)*60.)+sin(uTime*1.3+bp.x*.35)*.6); }
