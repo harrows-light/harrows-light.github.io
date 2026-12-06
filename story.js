@@ -1,7 +1,7 @@
 // The whole story: every scene's things to examine, every step, and every night. See STORYLINE.md and ACT1.md.
-import E from './main.js?v=5d30fa9d52';
-import { S, f, set, has } from './state.js?v=5d30fa9d52';
-import { refresh } from './rooms.js?v=5d30fa9d52';
+import E from './main.js?v=de873a4983';
+import { S, f, set, has } from './state.js?v=de873a4983';
+import { refresh } from './rooms.js?v=de873a4983';
 const { VIEWS, V2, P, J, TX, TY, CART, DOWN, PROP, height } = E, act = () => STEPS[S.step]?.act ?? 6;
 // ---------- the steps, in order. Each has three hints, from vague to nearly the answer. ----------
 const st = (id, act, done, ...hints) => ({ id, act, done, hints });
@@ -321,7 +321,7 @@ export default function story(G) {
     deck: [['way', 'THE WHEELHOUSE DOOR', [180, 40, 209, 110], 'The wheelhouse door.', { pass: 'wdoor' }], ['boom', 'THE BOOM', [60, 22, 178, 56], 'The big boom, for swinging in the catch. She\'s lashed, but I\'ll keep my head down.'], ['coil', 'A COIL OF ROPE', [177, 122, 203, 143], 'A mooring line, swollen with water. It must weigh sixty pounds. It\'s no use to me.'], ['rail', 'THE RAIL', [50, 61, 120, 88], 'Stout oak, and it held. It\'s about all that did.'], ['sea', SEA, [246, 50, 320, 140], 'It\'s still trying to pull her off the rocks. She groans every time.']],
     wdoor: [['scrape', 'SCRAPED PAINT', [25, 124, 98, 148], 'The paint\'s gouged off, right down to the wood. The rocks, I suppose.'], ['rail', 'THE RAIL', [196, 72, 236, 134], 'One bad step and I\'d be over that. I\'ll keep a hand on it.'], ['sea', SEA, [240, 55, 320, 120], 'Gray water, and white water, and nothing else.']],
     cairn: [['trees', TREES, [0, 20, 320, 70], () => say(act() === 3 ? 'Birch and spruce, on every side. I can hear the fog dripping off them, and not one thing more.' : 'Birch and spruce, on every side. I can hear the rain in them, and not one thing more.')]],
-    cairnclose: [['trees', 'THE BIRCHES', [0, 5, 98, 58], 'A whole stand of birches. They look like bones, in this light.'], ['trees2', 'THE BIRCHES', [216, 5, 320, 46], 'A whole stand of birches. They look like bones, in this light.'], ['pool', 'A PUDDLE', [235, 80, 298, 98], 'Rainwater. I drink some out of my hand. It tastes of leaves.']],
+    cairnclose: [['trees', 'THE BIRCHES', [0, 5, 98, 58], 'A whole stand of birches. They look like bones, in this light.'], ['trees2', 'THE BIRCHES', [216, 5, 320, 46], 'A whole stand of birches. They look like bones, in this light.']],
     yard: [['hut', 'A SMALL STONE HOUSE', [246, 2, 290, 27], () => say(f('ladder') ? 'A small stone house, off by itself. There\'s a path that goes there.' : 'A small stone house, off by itself, with a ladder leaning on it.')], ['wheel', 'A CARTWHEEL', [49, 134, 91, 157], null, { to: 'cart', if: () => !f('wheelon') }]],
     cart: [['body', 'THE CART', [104, 20, 280, 82], 'A good stout handcart, if she only had both her wheels.', { if: () => !f('cartfixed') }], ['tow', LIGHT, [0, 0, 80, 18], 'It\'s only up the path. I could wheel something all the way to the door.']],
     tower: [['tow', LIGHT, [102, 0, 182, 76], 'Good granite, and not a crack in it. It\'ll be standing here when we\'re all dust.'], ['win', 'A WINDOW', [135, 88, 148, 106], () => say(f('boardup') ? 'My boards are still up.' : f('n2') ? 'The storm shutters are in splinters. It went in right here, while I was upstairs...' : 'Storm shutters, shut tight, and bolted on the inside.')], ['trees', TREES, [186, 42, 320, 82], 'They\'ve all been cut back from the tower. He liked to see what was coming, I suppose.']],
