@@ -1,5 +1,5 @@
 // Everything written down on the island. The journal and the tide table are worked out as the game goes along.
-import { S, f } from './state.js?v=3de6af6d6e';
+import { S, f } from './state.js?v=3f729cff38';
 const DAY = ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday'], date = (d) => { const n = 16 + d; return n > 30 ? `December ${n - 30}` : `November ${n}`; };
 export const today = (min) => date(Math.floor(min / 1440));
 // the carving in the low gallery (CARVING in shaders.js), taken off on paper with the side of a pencil: the stone prints dark, and the cuts stay white
@@ -25,6 +25,22 @@ export const DOCS = {
   station: { title: 'Station description', print: true, page: () => `<p><b>HARROW ISLAND LIGHT</b></p><p>Granite tower, gray, 65 feet.<br>White light, flashing.<br><b>One flash every 10 seconds.</b></p><p>One lens, one beam.<br>One full turn every 10 seconds.</p><p class="note">Mariners know a light by its timing. Keepers will check it nightly against a watch.</p>` },
   log: { title: 'Log of the Mariah', page: () => `<p><b>Nov. 15.</b></p><p>6 pm. Wind NE and rising. Hold half full.</p><p>9 pm. Taking water forward. Crew at the pumps.</p><p>11:20 pm. No sign of Harrow Light. It should be on the port bow.</p><p>11:48 pm. <b>Light sighted. Turning toward it.</b></p>` },
   nov15: { title: 'Greaves, November 15', page: () => `<p><b>Nov. 15.</b></p><p>One last can of oil. I wound the weight and let her turn, as a light should. I saw their lamps come round toward me, and I wept for joy.</p><p>Then the great wheel stripped. The lens stood still with the flame roaring in it, and cracked like a shot, and the light was gone. I heard the hull go.</p><p>Whoever you were, forgive me. I knew what was in the water, and I called you anyway.</p><p>It is on the stairs now. No door has slowed it.</p>` },
+};
+// What's said the first time each page is put down. The first of the keeper's own pages also says where it's kept.
+export const READ = {
+  sept6: ['A week on the island, and he hadn\'t unpacked his good clothes. He meant to be home before the month was out...'],
+  nov12: ['A hundred and twelve steps, with a full can in each hand, every night. No wonder he let it go dark...', 'And something on the stairs that "does not give up". He doesn\'t say what.'],
+  nov1: ['The supply boat came, and looked, and turned for home. They left him here...'],
+  stores: ['The station\'s stores, and where each is kept. That could save me a deal of searching.'],
+  oct16: ['So the pipe is broken down in the cellar. And he\'d sooner carry every drop by hand than open that hatch again...'],
+  oct12: ['He put out the light to draw her in, and then he killed her. She put up her hands...', 'And something far out answered. It went on all night.'],
+  oct14: ['It came for her. Only for her... and it took every blade that had touched her.'],
+  bench: ['Twelve teeth on the small wheel, and four turns of it to one of the large. That\'s a sum I can do.'],
+  altar: ['People came out here in boats, by night, and brought it something. And it was always taken...'],
+  vault: ['Four marks, at the spacing of fingers a yard long. I wish he\'d left that thought alone...'],
+  station: ['One flash every ten seconds. That\'s how a ship knows it for Harrow Light, and no other.'],
+  log: ['"Light sighted. Turning toward it." I remember the cheer that went up...', 'That\'s the last thing he ever wrote.'],
+  nov15: ['He lit it for us. He knew what was in the water, and he called us in anyway...', 'I can\'t find it in me to hate him. He was a dead man, asking for help.'],
 };
 export const ITEMS = {
   shovel: ['Shovel', 'A coal shovel with a long ash handle, worn bright along one edge. It\'ll dig, if the ground will let it...'],

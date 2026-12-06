@@ -1,7 +1,7 @@
 // The whole story: every scene's things to examine, every step, and every night. See STORYLINE.md and ACT1.md.
-import E from './main.js?v=3de6af6d6e';
-import { S, f, set, has } from './state.js?v=3de6af6d6e';
-import { refresh } from './rooms.js?v=3de6af6d6e';
+import E from './main.js?v=3f729cff38';
+import { S, f, set, has } from './state.js?v=3f729cff38';
+import { refresh } from './rooms.js?v=3f729cff38';
 const { VIEWS, V2, P, J, TX, TY, CART, DOWN, PROP, height } = E, act = () => STEPS[S.step]?.act ?? 6;
 // ---------- the steps, in order. Each has three hints, from vague to nearly the answer. ----------
 const st = (id, act, done, ...hints) => ({ id, act, done, hints });
@@ -286,12 +286,14 @@ export default function story(G) {
   near('beach', 'grave', 'THE SKIPPER\'S GRAVE', 'THE SKIPPER\'S GRAVE', [776, 103, 2.2], [4, 3], { d: 11.5, h: 6.2, aim: 1.9, fov: 52, if: () => f('b_skipper'), first: ['The cap\'s still on the cross. The wind hasn\'t had the heart to take it.', 'You\'ve a good view of the water, skipper. I\'m not sure that\'s a kindness...'] });
   // ======== walking over ========
   // Small things in a room can only be named from across it. To touch one, or use anything on it, you walk over first. Things close together share one closer look.
+  // From across the room, things lying on a bench are only the bench. Each has its own name once you've walked over (Dallin).
+  const FAR = { 'watch~level': 'A BENCH', 'cellar~bench': 'THE WORKBENCH' };
   const ALREADY = new Set(['burner', 'altartop', 'captain']), STAY = new Set(['burner', 'lan', 'bed', 'chair', 'door', 'win', 'hatch', 'tank', 'beam']);
   for (const [v, V] of Object.entries(VIEWS)) { if (!V.room || V.art || ALREADY.has(v) || v.includes('~')) continue; const L = (h) => Math.hypot(...h.at.map((c, i) => c - V.from[i])), small = V.hot.filter((h) => h.at && !h.to && !h.scr && !STAY.has(h.id) && Math.max(...h.size) <= (h.use ? 3.4 : 2.5) && L(h) > 5.6), sets = [];
     for (const h of small) { const s = sets.find((q) => Math.hypot(...q[0].at.map((c, i) => c - h.at[i])) < 2.9); s ? s.push(h) : sets.push([h]); }
     for (const s of sets) { const k = `${v}~${s[0].id}`, mid = [0, 1, 2].map((i) => s.reduce((a, h) => a + h.at[i], 0) / s.length), far = Math.max(...s.map((h) => Math.hypot(...h.at.map((c, i) => c - mid[i])) + Math.max(...h.size) * .6)), D = Math.hypot(...mid.map((c, i) => c - V.from[i])), d = Math.min(D * .72, 2.5 + far * 1.35) / D;
       view(k, { name: V.name, from: mid.map((c, i) => c + (V.from[i] - c) * d + (i === 1 ? (k === 'study~list' ? 3.4 : mid[1] < 4.4 ? 1.3 : .25) : 0)), to: mid, fov: 50, room: V.room, near: V.near, of: v, exits: out(v) }); VIEWS[k].hot = s;
-      V.hot = V.hot.map((h) => s.includes(h) ? { id: h.id, at: h.at, size: h.size, if: h.if, to: k, over: h, get name() { return h.name; } } : h); } }
+      V.hot = V.hot.map((h) => s.includes(h) ? { id: h.id, at: h.at, size: h.size, if: h.if, to: k, over: h, get name() { return FAR[k] ?? h.name; } } : h); } }
 
   view('keeper~inside', { name: 'The open trunk', room: 'keeper', of: 'keeper', from: [5.75, 5.2, -4.74], to: [7.5, 1.75, -6.18], fov: 50, lamp: [.7, .6, -.4], exits: out('keeper') });
   { const inn = { if: () => !!f('trunkopen') }, at = (x, z, y = 1.95) => [7.4 + .637 * x - .771 * z, y, -6.1 + .771 * x + .637 * z], T0 = 'THE OPEN TRUNK'; for (const v of ['keeper', 'keeper~trunk']) put(v, { id: 'trunkin', name: T0, at: [7.4, 1.9, -6.1], size: [2, 2], to: 'keeper~inside', ...inn });
