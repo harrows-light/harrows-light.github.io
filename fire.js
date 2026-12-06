@@ -27,6 +27,6 @@ function build(scene) { group = new T.Group(); scene.add(group);
 export function tick(scene, t, on, at, scale = 1, wind = new T.Vector3(1, 0, .3)) {
   if (!on) { if (group) group.visible = false; return; } if (!group) build(scene); group.visible = true; group.position.copy(at); group.scale.setScalar(scale);
   for (const s of group.children) if (s.userData.glow) { const k = 70 + 16 * Math.sin(t * 7) + 9 * Math.sin(t * 13.1); s.scale.set(k * on, k * on, 1); s.position.set(0, 4, 0); }
-  if (t > stepT) { stepT = t + 1 / 18; burn(on, t); } for (const s of flames) { s.position.set(0, -1, 0); s.scale.set(30, 48, 1); }          // the fire stands in the broken lantern and climbs over its roof
+  if (t > stepT) { stepT = t + 1 / 18; burn(on, t); } for (const s of flames) { s.position.set(0, -1, 0); s.scale.set(28, 44, 1); }          // the fire stands in the broken lantern and climbs over its roof
   for (const s of smoke) { const u = s.userData, q = (t * .07 + u.off) % 1, big = 6 + q * 46; s.position.set(u.x + wind.x * q * 150, 10 + q * 110, wind.z * q * 150); s.scale.set(big, big, 1); s.material.opacity = on * .75 * Math.min(1, Math.max(0, q - .06) * 5) * (1 - q); }
 }
