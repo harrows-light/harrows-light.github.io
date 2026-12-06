@@ -99,6 +99,10 @@ GROUND: /* glsl */`
   // the paths: pale crushed shell, as on real Maine islands, with a dark edge, two worn ruts, and few puddles
   float edge=(1.-smoothstep(7.3,10.,vInfo.y+(n2(vW.xz*.4)-.5)*2.2))*(1.-path), grit=n2(vW.xz*3.)*.6+n2(vW.xz*9.)*.4, pour=smoothstep(.45,1.,uRain), pool=pools(vW.xz,13.,.75+.75*pour)-.35*smoothstep(3.5,6.6,vInfo.y), pud=step(.3,pool)*step(.5,path), damp0=step(.19,pool)*path;
   alb*=1.-.55*edge; alb=mix(alb,mix(vec3(.265,.275,.262),vec3(.555,.56,.525),mix(.5,grit,1.-smoothstep(.3,1.2,far)))*mix(1.,.72,smoothstep(.45,.65,fbm2(vW.xz*.16+60.)))*(.82+.36*fbm2(vW.xz*.45))*(1.-.30*smoothstep(1.,.45,abs(abs(vRun.y)-2.9))*vRun.z-.14*smoothstep(2.2,.6,abs(vRun.y))*(1.-vRun.z)),path*.97); nn=normalize(mix(nn,vec3(0,1,0),path*.85));
+  { // close to, the path is not smooth: gravel and broken shell trodden in, each bit casting its own small shadow, and fine grit between
+    float v=path*(1.-smoothstep(.25,.9,far)); vec4 pg=pebbles(vW.xz*2.3+70.,.34); float on=step(.001,pg.z)*v; alb*=1.+.55*min(pg.z,0.)*v; alb=mix(alb,alb*mix(.62,1.12,pg.w)*(.72+.4*pg.z),on*.85); nn=normalize(nn+vec3(pg.x,0.,pg.y)*on);
+    vec4 pf=pebbles(vW.xz*5.5+20.,.50); float on2=step(.001,pf.z)*v*(1.-on); alb*=1.+.30*min(pf.z,0.)*v; alb=mix(alb,alb*mix(.8,1.06,pf.w),on2*.5); nn=normalize(nn+vec3(pf.x,0.,pf.y)*on2*.5);
+    float g1=n2(vW.xz*8.); vec2 gd=vec2(n2(vW.xz*8.+vec2(.06,0.))-g1,n2(vW.xz*8.+vec2(0.,.06))-g1); nn=normalize(nn-vec3(gd.x,0.,gd.y)*4.*v); alb*=mix(1.,.90+.20*n2(vW.xz*12.),v); }
   // puddles: plain flat pools that grow with the rain, on the path first and then on level ground beside it
   float pool2=pools(vW.xz+50.,30.,.55+.65*pour)-.5*smoothstep(.992,.975,n.y)-.5*smoothstep(13.,8.,vInfo.y)-.4*(1.-smoothstep(.2,.6,pour))-step(vW.y,uTide+1.); pud=max(pud,step(.3,pool2)*(1.-step(.1,path))); damp0=max(damp0,step(.19,pool2)*(1.-path));
   // on a slope, heavy rain trickles down the ruts (or the middle of a footpath): a thin dark thread with a few glints sliding downhill
