@@ -1,7 +1,7 @@
 // Everything outdoors that the story needs: the dock and boathouse, the old lighthouse, Greaves's hide, and so on.
-import E from './main.js?v=2a41f842f2';
-import { S, f } from './state.js?v=2a41f842f2';
-import { when, SIGN } from './rooms.js?v=2a41f842f2';
+import E from './main.js?v=0a3e47a3c1';
+import { S, f } from './state.js?v=0a3e47a3c1';
+import { when, SIGN } from './rooms.js?v=0a3e47a3c1';
 E.reseed(729183503);          // the same dice every time, so a change indoors never moves a rock out here
 const { T, M, mat, add, box, rod, at, height, scene, tower, oil, PROP, LOOM, boulder, shard, tree, barked, W, J, CART, DROP, noise, hash, fbm, mix, ss, rr, rnd, TX, TY, U } = E, PI = Math.PI;
 let qs = 4711; const qr = (a, b) => a + (b - a) * (qs = qs * 16807 % 2147483647) / 2147483647;          // separate dice, for anything added later
@@ -236,7 +236,7 @@ function lens(p, x, y, z, s) { const g = new T.Group(); g.position.set(x, y, z);
   const burst = part(() => !!f('n2')); bx(.5, 3.5, .12, oak, -1.2, -.1, .68, burst, .07); bx(.5, 1.3, .12, oak, 1.1, 1.2, .68, burst, -.12); for (const [x, y, r] of [[-.8, .9, .5], [-.75, -.7, -.4], [.8, .7, -.6], [.9, .4, .3]]) bx(.1, .7, .08, raw, x, y, .66, burst, r);
   const nailed = part(() => !!f('boardup')); for (const [y, r] of [[-1.55, .04], [-.8, -.06], [0, .05], [.75, -.03], [1.5, .07]]) bx(2.4, .55, .06, oak, 0, y, .60, nailed, r); }
 // the linchpin, where the cart shook it out: lying in the rut of the supply road, half trodden in
-{ const g = when(spot(229, -896, .02, .7), () => !f('linchpin')), rust = mat('IRON', [.42, .26, .17]); rod([-.62, .10, 0], [.5, .05, .04], .085, rust, g); const hd = add(new T.CylinderGeometry(.21, .18, .15, 9), rust, g); hd.position.set(.55, .1, .04); hd.rotation.z = -1.5; }
+{ const g = when(spot(-264, -16, .02, .7), () => !f('linchpin')), rust = mat('IRON', [.42, .26, .17]); rod([-.62, .10, 0], [.5, .05, .04], .085, rust, g); const hd = add(new T.CylinderGeometry(.21, .18, .15, 9), rust, g); hd.position.set(.55, .1, .04); hd.rotation.z = -1.5; }
 // ======== the two graves, once they've been dug ========
 { let q = 90217; const r = (a, b) => a + (b - a) * (q = q * 16807 % 2147483647) / 2147483647, stone = (g, x, y, z, s, m, flat = .62) => { const o = add(new T.IcosahedronGeometry(1, 1), m, g); const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const k = .86 + .26 * noise(p.getX(i) * 1.7 + x * 9, p.getY(i) * 1.7 + p.getZ(i) * 2.3 + z * 7); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } o.geometry.computeVertexNormals(); o.position.set(x, y, z); o.scale.set(s * r(.9, 1.35), s * flat, s * r(.8, 1.1)); o.rotation.set(r(-.2, .2), r(0, 6), r(-.2, .2)); return o; };
   const rocks = [mat('SHALE', [.50, .52, .50]), mat('SHALE', [.40, .42, .42]), mat('SHALE', [.58, .57, .52])];

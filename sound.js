@@ -1,5 +1,5 @@
 // Real recordings, all public domain (see art/sounds.py), run through an old arcade machine's poor hearing. The sounds made in code below them are for the moment before they've loaded, and for the music. Atmosphere and music each have their own volume.
-import { CUTS, LOOPS } from './cuts.js?v=2a41f842f2';
+import { CUTS, LOOPS } from './cuts.js?v=0a3e47a3c1';
 let A, air, score, fxBus, noiseBuf, verb; const L = {}, vol = { air: .8, music: .55, off: false }, rnd = (a, b) => a + Math.random() * (b - a);
 const gain = (v, to) => { const g = A.createGain(); g.gain.value = v; g.connect(to); return g; };
 const filt = (type, f, q, to) => { const b = A.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
@@ -20,7 +20,8 @@ export const setVolume = (k, v) => { vol[k] = v; if (A) (k === 'air' ? air : sco
 let kindleAt = -99; const now = { out: 1, rain: 0, wind: .3, sea: .5, hush: 1, fire: 0, cave: 0, drip: 0, ship: 0, works: 0, gale: 0, roar: 0, timbers: 0, surge: 0, under: 0, mood: 'calm' }; export const ambience = (o) => Object.assign(now, o);
 function weather() { if (!A) return; const real = R.loops; const t = A.currentTime, s = (p, v, c = 1) => p.setTargetAtTime(v, t, c), gust = .6 + .4 * Math.sin(t * .23) * Math.sin(t * .11 + 2), swell = .35 + .65 * Math.pow(.5 + .5 * Math.sin(t * .62 + Math.sin(t * .13) * 2), 1.7);
   s(L.muffle.frequency, 180 + 17000 * Math.pow(now.hush, 2.2), .25); s(L.rain.gain, now.out * now.rain * .20 * now.hush); s(L.patter.gain, now.out * now.rain * (now.hush < .9 ? .34 : .12)); s(L.wind.gain, now.out * now.wind * gust * .55, .8); s(L.windF.frequency, 220 + 260 * gust, .8); s(L.howl.gain, now.out * now.wind * Math.max(0, gust - .55) * 1.7 * (now.hush < .9 ? 1.5 : .7), .9); s(L.howlF.frequency, 380 + 330 * gust, 1.1); s(L.sea.gain, now.out * now.sea * (real ? .75 + .25 * swell : swell) * .8, .5); s(L.seaF.frequency, 260 + 700 * swell, .5); s(L.fire.gain, now.fire * .16 * Math.min(1, .08 + (t - kindleAt) / 11), .4); s(L.cave.gain, now.cave * .8); if (real) { s(L.ship.gain, now.ship); s(L.works.gain, now.works); s(L.gale.gain, now.gale * (.62 + .5 * Math.max(0, gust - .4)), .8); s(L.roar.gain, now.roar * gust, .7); s(L.timbers.gain, now.timbers * (.7 + .3 * swell), .5); s(L.surge.gain, now.surge * (.5 + .5 * swell), .4); s(L.under.gain, now.under, .25); }
-  if (now.fire && !real && Math.random() < .5) blip({ f: rnd(900, 3200), d: .02, v: rnd(.01, .05), noise: 1 }); if (now.drip && Math.random() < .12 * now.drip) { const f = rnd(700, 1500), keep = until; rec('drip', rnd(.08, .3), { wet: 1, pan: rnd(-.7, .7) }) || tone({ f, f2: f * 1.7, d: .09, v: .05, wet: 1 }); until = keep; } }
+  if (now.fire && !real && Math.random() < .5) blip({ f: rnd(900, 3200), d: .02, v: rnd(.01, .05), noise: 1 }); if (now.drip && Math.random() < .16 * now.drip) { const swell2 = .5 + .5 * Math.sin(t * .62 + Math.sin(t * .13) * 2), keep2 = until; rec(Math.random() < .7 ? 'slosh' : 'splash', rnd(.05, .14) * (.4 + swell2), { wet: 1, r: rnd(.75, 1.05), lp: 1300, pan: rnd(-.8, .8) }); until = keep2; }          // the water in the passage, slapping the rock as the swell comes in and goes out
+  if (now.drip && Math.random() < .12 * now.drip) { const f = rnd(700, 1500), keep = until; rec('drip', rnd(.08, .3), { wet: 1, pan: rnd(-.7, .7) }) || tone({ f, f2: f * 1.7, d: .09, v: .05, wet: 1 }); until = keep; } }
 // ---- the recordings ----
 const R = {}, here = new URL(import.meta.url), Q = new URLSearchParams(globalThis.location?.search), CRUNCH = +(Q.get('crunch') ?? 1), fetched = Object.fromEntries(['hands', ...Object.keys(LOOPS)].map((k) => [k, fetch(new URL(`sounds/${k}.m4a${here.search}`, here)).then((r) => r.ok ? r.arrayBuffer() : null).catch(() => null)]));
 // the arcade finish: fewer samples, each held until the next, and fewer steps of loudness. hz: samples a second. steps: levels from silence to full. The quiet levels are closer together, as they were on the old chips.
@@ -161,7 +162,7 @@ export function voice(k, { v = .4, r = 1, pan = 0, pan2, lp = 0, hp = 0, dry = 1
     s.start(t); if (d) { g.gain.setValueAtTime(v, t + Math.max(0, d - .8)); g.gain.linearRampToValueAtTime(0, t + d); s.stop(t + d + .05); } until = Math.max(until, t + len); }); return true; }
 // what's he doing, and where: each one is a way to use him in a scene
 export const VOICE = {
-  'call': ['His call, as it is', () => voice('call')], 'call low': ['Lower and slower, bigger', () => voice('call', { r: .8, v: .45 })], 'call strained': ['Higher, strained', () => voice('call', { r: 1.16, v: .36 })],
+  'call': ['Its call, as it is', () => voice('call')], 'call low': ['Lower and slower, bigger', () => voice('call', { r: .8, v: .45 })], 'call strained': ['Higher, strained', () => voice('call', { r: 1.16, v: .36 })],
   'far off': ['Far out across the water', () => voice('far', { v: .5, lp: 1400, dry: .5, deep: 1.6 })], 'far, answering': ['From very deep water, a long way off', () => voice('far', { r: .72, v: .55, lp: 600, dry: .3, deep: 2 })],
   'under the floor': ['Right under the floorboards', () => voice('call', { r: .86, v: .9, lp: 260, deep: .2 })], 'through the wall': ['Through a stone wall, on the left', () => voice('rage', { v: .7, lp: 480, pan: -.8, deep: .3 })],
   'circling': ['Going round the tower, left to right', () => voice('call', { v: .5, pan: -1, pan2: 1, lp: 2400 })], 'circling back': ['Coming back round, right to left, farther', () => voice('far', { v: .5, pan: 1, pan2: -1, lp: 1600 })],
@@ -170,18 +171,18 @@ export const VOICE = {
   'grief far': ['Grieving, a long way off', () => voice('grief', { r: .95, lp: 2500, v: .45, dry: .5, deep: 1.6 })], 'grief close': ['Grieving, close', () => voice('grief')], 'grief broken': ['Grief, slowed and cracking', () => voice('grief', { r: .78, v: .5 })],
   'hum': ['Humming, as to a child', () => voice('hum')], 'hum door': ['Humming, through a door', () => voice('hum', { lp: 700, v: .5, pan: .4 })], 'hum low': ['Humming, slowed, very low', () => voice('hum', { r: .76, v: .5 })],
   'rage': ['Rage, close', () => voice('rage')], 'rage deep': ['Rage, pitched down', () => voice('rage', { r: .74, v: .5 })], 'rage passing': ['Rage, passing left to right', () => voice('rage', { pan: -1, pan2: 1, v: .5 })],
-  'backward call': ['His call, backward, far', () => voice('call', { rev: true, v: .35, lp: 1500, dry: .4, deep: 2 })],
+  'backward call': ['Its call, backward, far', () => voice('call', { rev: true, v: .35, lp: 1500, dry: .4, deep: 2 })],
 };
 // frights: sudden, loud, and always after a quiet. Each one is a sound you could use where he catches you.
 export const SCARE = {
   'sting': ['A sudden roar right on top of you', () => { duck(3); voice('rage', { v: .9, r: 1.05, deep: .5, d: 3 }); rec('slam', 1.3, { r: .55 }); tone({ f: 46, f2: 20, d: 2, v: 1 }); for (const f of [466, 494, 523]) tone({ f, f2: f * 1.03, d: 1.4, v: .07, type: 'sawtooth', wet: 1 }); }],
   'riser': ['A roar sucked backward, then it hits', () => { voice('rage', { rev: true, v: .6, deep: .6, d: 2.6 }); later(2550, () => { duck(3); voice('rage', { v: .9, deep: .5, d: 3 }); rec('slam', 1.4, { r: .6 }); tone({ f: 44, f2: 18, d: 2, v: 1 }); }); }],
-  'window': ['Glass bursts in, and he roars', () => { duck(3); rec('break', 1.2, { r: .9 }); rec('glass', 1.2, { r: .8 }); later(80, () => rec('bang', 1.1, { r: .7 })); later(300, () => voice('rage', { v: .8, pan: .5, d: 3 })); }],
+  'window': ['Glass bursts in, and it roars', () => { duck(3); rec('break', 1.2, { r: .9 }); rec('glass', 1.2, { r: .8 }); later(80, () => rec('bang', 1.1, { r: .7 })); later(300, () => voice('rage', { v: .8, pan: .5, d: 3 })); }],
   'door': ['Something hits the door, hard', () => { duck(2); rec('slam', 1.5, { r: .5 }); rec('oak', 1, { r: .7 }); tone({ f: 52, f2: 22, d: 1.6, v: .9 }); later(900, () => voice('breath', { v: .5, lp: 900, d: 3 })); }],
   'ear': ['Silence, a breath in your ear, then the roar', () => { voice('breath', { v: .7, pan: -1, hp: 200, deep: 0, d: 1.6 }); later(1500, () => { duck(3); voice('rage', { v: 1, pan: -.6, deep: .4, d: 3 }); tone({ f: 48, f2: 20, d: 1.8, v: 1 }); }); }],
   'claws': ['Claws dragged down the wall behind you', () => { for (const [t, r] of [[0, .9], [260, .75], [520, .7]]) later(t, () => rec('claw', 1, { r, pan: .6, wet: 1 })); later(900, () => voice('breath', { v: .5, pan: .7, d: 3 })); }],
-  'drop': ['The floor shakes, and he lands behind you', () => { duck(3); rec('thud', 1.4, { r: .45 }); rec('fall', 1, { r: .6, wet: .3 }); tone({ f: 38, f2: 22, d: 1.4, v: 1 }); later(600, () => voice('rage', { v: .8, pan: .8, d: 3 })); }],
-  'heart then': ['Your heart, faster and faster, then him', () => { for (let i = 0; i < 9; i++) later(i * (900 - i * 70), () => fx.heart()); later(5600, () => { duck(3); voice('rage', { v: 1, deep: .5, d: 3 }); rec('slam', 1.2, { r: .6 }); }); }],
+  'drop': ['The floor shakes, and it lands behind you', () => { duck(3); rec('thud', 1.4, { r: .45 }); rec('fall', 1, { r: .6, wet: .3 }); tone({ f: 38, f2: 22, d: 1.4, v: 1 }); later(600, () => voice('rage', { v: .8, pan: .8, d: 3 })); }],
+  'heart then': ['Your heart, faster and faster, then it', () => { for (let i = 0; i < 9; i++) later(i * (900 - i * 70), () => fx.heart()); later(5600, () => { duck(3); voice('rage', { v: 1, deep: .5, d: 3 }); rec('slam', 1.2, { r: .6 }); }); }],
 };
 // the old bell on the altar: bronze, a little cracked, so its partials don't quite agree. It swings back and strikes again, softer.
 Object.assign(fx, {

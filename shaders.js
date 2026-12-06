@@ -231,18 +231,17 @@ MARK: /* glsl */`
   SEG(vec2(0.,.62),vec2(1.,0.)); SEG(vec2(1.,0.),vec2(0.,-.62)); SEG(vec2(0.,.62),vec2(0.,1.5)); SEG(vec2(.5,1.1),vec2(0.,1.5)); SEG(vec2(.45,-.9),vec2(.45,-1.6)); SEG(vec2(0.,-.62),vec2(0.,-1.8)); d=min(d,max(0.,length(w)-.12));
   float g=fbm2(p*2.4+vSeed*7.), ww=.062+.035*(g-.5), cut=smoothstep(ww+.012,ww-.012,d), lip=step(d,ww+.05+.05*n2(p*9.))*(1.-cut); if(cut<.5&&(lip<.5||n2(p*7.+3.)<.42)) discard; alb=cut>.5?tint*(.16+.22*smoothstep(0.,ww,d)+.12*g):tint*(1.05+.5*g); if(!gl_FrontFacing) nn=-n; wet=.2;`,
 CARVING: /* glsl */`
-  // a map cut into the rock, the cave seen from the side: the tower and its cellar on top, the steps down, the low gallery with a wave cut across it and a flat hand above (no higher), the altar's hollow marked with the eye, and the passage out to the sea. The rubbing in docs.js is the same picture: change both.
+  // a map cut into the rock, the island seen from the side: the lighthouse standing on the ground, the cellar under it, the steps going down, this gallery with the water's line cut across it, the hollow at the end with the altar in it and the eye over the altar, and the passage out under the cliff to the sea. The rubbing in docs.js is the same picture: change both.
 #define SG(q,a,b) length((q-(a))-((b)-(a))*clamp(dot(q-(a),(b)-(a))/dot((b)-(a),(b)-(a)),0.,1.))
 #define BX(q,c,h) (length(max(abs(q-(c))-(h),0.))+min(max(abs(q-(c)).x-(h).x,abs(q-(c)).y-(h).y),0.))
-  vec2 p=vec2(vUv.x*7.,vUv.y*3.4), w=p+(vec2(n2(p*2.1),n2(p*2.1+7.))-.5)*.08; float ed=min(min(p.x,7.-p.x),min(p.y,3.4-p.y))+(fbm2(p*1.6)-.5)*1.3; if(ed<.12) discard; float d=9.;
-  d=min(d,abs(w.y-2.9-.04*sin(w.x*3.))); d=min(d,abs(BX(w,vec2(1.12,3.08),vec2(.11,.2)))); d=min(d,max(0.,length(w-vec2(1.12,3.16))-.05)); d=min(d,abs(BX(w,vec2(1.12,2.56),vec2(.3,.17))));
-  for(float k=0.;k<6.;k++){ vec2 a=vec2(1.42+k*.2,2.42-k*.17); d=min(d,SG(w,a,a+vec2(.2,0.))); d=min(d,SG(w,a+vec2(.2,0.),a+vec2(.2,-.17))); }
-  d=min(d,SG(w,vec2(2.62,1.62),vec2(4.3,1.62))); d=min(d,SG(w,vec2(2.62,1.4),vec2(3.05,1.18))); d=min(d,SG(w,vec2(3.05,1.18),vec2(3.95,1.18))); d=min(d,SG(w,vec2(3.95,1.18),vec2(4.3,1.3)));
-  if(w.x>3.0&&w.x<4.0) d=min(d,abs(w.y-1.32-.035*sin(w.x*18.))); d=min(d,SG(w,vec2(3.38,1.49),vec2(3.66,1.49))); for(float k=0.;k<4.;k++) d=min(d,SG(w,vec2(3.40+k*.08,1.49),vec2(3.40+k*.08,1.57)));
-  { float ch=abs(length((w-vec2(5.,1.5))/vec2(.74,.6))-1.)*.6; if(!(w.x<4.5&&w.y>1.2&&w.y<1.65)&&!(w.x>5.5&&w.y>.92&&w.y<1.45)) d=min(d,ch); }
-  d=min(d,abs(BX(w,vec2(5.,1.06),vec2(.24,.14)))); d=min(d,abs(length((w-vec2(5.,1.66))/vec2(.3,.11))-1.)*.1); d=min(d,max(0.,length(w-vec2(5.,1.66))-.05));
-  d=min(d,SG(w,vec2(5.66,1.42),vec2(6.75,1.32))); d=min(d,SG(w,vec2(5.62,.95),vec2(6.75,.9))); for(float k=0.;k<3.;k++) if(w.x>5.95) d=min(d,abs(w.y-1.08+k*.24-.035*sin(w.x*14.+k*2.)));
-  float g=fbm2(p*1.3), f=n2(p*8.), worn=.45+.55*smoothstep(.62,.40,fbm2(p*.9+4.)), cut=smoothstep(.062,.030,d)*mix(.25,1.,worn), lip=smoothstep(.11,.065,d)*(1.-cut)*worn; alb=mix(vec3(.29,.30,.285),vec3(.44,.435,.395),g)*(.72+.45*f); alb*=1.-.80*cut; alb+=.11*lip; alb=mix(alb,vec3(.10,.125,.07),smoothstep(1.10,.40,p.y+g*.6)*.65); alb*=mix(1.,.6,smoothstep(.12,.30,.42-ed)); nn=normalize(n+vec3(dFdx(d),dFdy(d),0.)*-2.*cut); wet=.5;`,
+  vec2 p=vec2(vUv.x*7.,vUv.y*3.4), w=p+(vec2(n2(p*2.1),n2(p*2.1+7.))-.5)*.05; float ed=min(min(p.x,7.-p.x),min(p.y,3.4-p.y))+(fbm2(p*1.6)-.5)*1.3; if(ed<.12) discard; float d=9.;
+  d=min(d,SG(w,vec2(.3,2.7),vec2(5.9,2.7))); d=min(d,SG(w,vec2(5.9,2.7),vec2(6.15,1.05))); d=min(d,abs(BX(w,vec2(1.12,2.95),vec2(.11,.25)))); d=min(d,max(0.,length(w-vec2(1.12,3.24))-.06)); d=min(d,abs(BX(w,vec2(1.12,2.32),vec2(.3,.18))));
+  for(float k=0.;k<7.;k++){ vec2 a=vec2(1.42+k*.2,2.2-k*.15); d=min(d,SG(w,a,a+vec2(.2,0.))); d=min(d,SG(w,a+vec2(.2,0.),a+vec2(.2,-.15))); } d=min(d,SG(w,vec2(1.42,2.5),vec2(2.4,1.62)));
+  d=min(d,SG(w,vec2(2.82,1.15),vec2(4.36,1.15))); d=min(d,SG(w,vec2(2.4,1.62),vec2(4.36,1.62))); if(w.x>2.9&&w.x<4.3) d=min(d,abs(w.y-1.33-.03*sin(w.x*20.)));
+  { float ch=abs(length((w-vec2(5.,1.38))/vec2(.66,.55))-1.)*.55; if(!(w.x<4.7&&w.y>1.1&&w.y<1.67)&&!(w.x>5.3&&w.y>1.0&&w.y<1.55)) d=min(d,ch); }
+  d=min(d,abs(BX(w,vec2(5.,1.0),vec2(.2,.13)))); d=min(d,abs(length((w-vec2(5.,1.5))/vec2(.24,.09))-1.)*.09); d=min(d,max(0.,length(w-vec2(5.,1.5))-.04));
+  d=min(d,SG(w,vec2(5.62,1.52),vec2(6.2,1.38))); d=min(d,SG(w,vec2(5.62,1.03),vec2(6.2,.98))); for(float k=0.;k<3.;k++) if(w.x>6.2&&w.x<6.85) d=min(d,abs(w.y-1.05+k*.2-.03*sin(w.x*16.+k*2.)));
+  float g=fbm2(p*1.3), f=n2(p*8.), worn=.6+.4*smoothstep(.62,.40,fbm2(p*.9+4.)), cut=smoothstep(.07,.035,d)*mix(.35,1.,worn), lip=smoothstep(.12,.075,d)*(1.-cut)*worn; alb=mix(vec3(.29,.30,.285),vec3(.44,.435,.395),g)*(.72+.45*f); alb*=1.-.80*cut; alb+=.11*lip; alb=mix(alb,vec3(.10,.125,.07),smoothstep(1.10,.40,p.y+g*.6)*.65); alb*=mix(1.,.6,smoothstep(.12,.30,.42-ed)); nn=normalize(n+vec3(dFdx(d),dFdy(d),0.)*-2.*cut); wet=.5;`,
 STAIN: /* glsl */`
   // something spilled, and what ran from it. tint: its color. boards: 1 if it ran down a wall
   vec2 q=vUv-.5; float g=fbm2(vUv*4.+vSeed*40.), b=boards>.5?smoothstep(.0,.75,vUv.y)*(.35+n2(vec2(vUv.x*15.+vSeed*30.,vUv.y*.8)))-.45*abs(q.x)*2.:1.-length(q)*2.1; float a=b+(g-.5)*1.1; if(a<.34) discard; alb=tint*(.55+.7*g)*mix(1.,.6,smoothstep(.34,.40,a)*step(a,.46)); if(!gl_FrontFacing) nn=-n; wet=.6;`,
