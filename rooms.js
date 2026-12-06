@@ -1,7 +1,7 @@
 // Every indoor scene, built from simple shapes and drawn through the same pixel shader as the island.
 // Feet, measured from the middle of each floor. East is +x, up is +y, south is +z.
-import E from './main.js?v=521d7e30bd';
-import { S, f } from './state.js?v=521d7e30bd';
+import E from './main.js?v=924018f77f';
+import { S, f } from './state.js?v=924018f77f';
 const { T, M, mat, add, rod, inside, rnd, rr, noise, fbm, boulder, shard, rooms, PROP } = E, PI = Math.PI;
 const conds = []; export const when = (o, fn) => { conds.push([o, fn]); return o; }, refresh = () => { for (const [o, fn] of conds) o.visible = !!fn(); };
 const stone = {}, block = (tint) => stone[tint] ??= mat('BLOCK', tint), G = (tint) => stone['g' + tint] ??= mat('FLAT', tint, { double: true }), glow = (hex) => mat('GLOW', [0, 2, 4].map((i) => parseInt(hex.substr(i, 2), 16) / 255), { double: true });
@@ -120,7 +120,7 @@ new Room('first', { win: [], open: .55, up: 1.2 }, (R) => { R.round(13, 13, [.42
     const fl = when(R.group(.2, 0, 9.2, 0), hole); for (const [x, z, a, l] of [[-1.5, .9, .5, 3.6], [1.3, 1.1, -.35, 4], [.3, -.4, .15, 2.8], [2.6, -.6, 1.1, 2.4], [-2.4, -.8, 2.1, 1.9], [.9, .5, 1.8, 3]]) { const b = R.group(x, .12 + Math.abs(x * 7 % 1) * .14, z, a, fl); R.box(l, .13, .5, oak, 0, 0, 0, null, b); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) R.rod([s * l / 2, 0, -.16 + i * .16], [s * (l / 2 + .2 + i % 2 * .22), .02, -.18 + i * .17], .05, raw, b, .012); } R.box(2.6, .08, .32, M.iron, -.6, .34, .5, [.05, .6, .06], fl); for (let i = 0; i < 26; i++) R.box(.07 + (i * 7 % 5) * .05, .012, .06 + (i * 3 % 4) * .05, M.glass, -3 + (i * 37 % 60) / 10, .05, -1.8 + (i * 23 % 40) / 10, [0, i, 0], fl);
     const wt = when(R.group(0, 0, 0, 0), () => f('n2') && !f('n3')); for (const [x, z, w, h, a] of [[.6, 8.4, 3.6, 2.6, .3], [2.6, 6.4, 2.4, 1.6, -.5], [3.6, 3.4, 1.7, 1.1, .4], [3.4, .4, 1.5, 1, 1], [2, -2.6, 1.6, 1, .2], [.4, -5.4, 1.5, 1.1, -.4]]) { const o = add(new T.PlaneGeometry(w, h), mat('PUDDLE'), wt); o.position.set(x, .045, z); o.rotation.set(-PI / 2, 0, a); } }          // water, all the way to the stairs
   R.win.push({ dir: 'E', at: [9, 6, 0], bare: true });
-  { const l = when(R.group(.3, .62, -5.0, 0), () => !f('oldlamp')); l.rotation.y = 2.04; E.lantern(l, mat('FLAT', [.20, .22, .19])); l.scale.setScalar(1.15); }          // an older lantern, left standing at the foot of the stairs: rusted, but it would do
+  { const l = when(R.group(2.2, .62, -2.6, 0), () => !f('oldlamp')); l.rotation.y = 2.04; E.lantern(l, mat('FLAT', [.20, .22, .19])); l.scale.setScalar(1.15); }          // an older lantern, left standing at the foot of the stairs: rusted, but it would do
   stairway(R, -2.5, -12.5, 4.6, 8.4);
   const sh = R.group(-11, 0, -2.6, PI / 2); for (const y of [2.2, 4.4, 6.6]) R.box(6, .22, 1.5, M.wood, 0, y, 0, null, sh); for (const x of [-3, 3]) R.box(.3, 7.6, 1.5, M.wood, x, 3.8, 0, null, sh); for (let i = 0; i < 6; i++) R.cyl(.4, .4, rr(.7, 1.2), [M.iron, M.slate, M.white][i % 3], -2.4 + i * .95, 2.75, rr(-.2, .2), null, sh, 9); 
   const wick = R.group(.6, 4.98, .2, 0, sh); R.wickAt = wick; { const cot = G([.56, .54, .46]), red = G([.34, .18, .14]), line = (pts, p) => add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((q) => new T.Vector3(...q))), 22, .05, 6), cot, p), full = when(R.group(0, 0, 0, 0, wick), () => !f('wick')), cut = when(R.group(0, -.17, .06, 0, wick), () => !!f('wick'));
