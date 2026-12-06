@@ -1,15 +1,15 @@
 // The game around the pictures: thoughts, items, time, weather, nights, saving, and the title screen.
-import { flame } from './flame.js?v=f5d8678a24';
-import E from './main.js?v=f5d8678a24';
-import { S, f, set, has, fresh, load } from './state.js?v=f5d8678a24';
-import { refresh } from './rooms.js?v=f5d8678a24';
-import './outdoors.js?v=f5d8678a24';
-import * as panels from './panels.js?v=f5d8678a24';
-import * as snd from './sound.js?v=f5d8678a24';
-import * as water from './wash.js?v=f5d8678a24';
-import * as crow from './crow.js?v=f5d8678a24';
-import { DOCS, ITEMS, READ, today } from './docs.js?v=f5d8678a24';
-import story, { STEPS, SPENT, weather } from './story.js?v=f5d8678a24';
+import { flame } from './flame.js?v=3b441b6202';
+import E from './main.js?v=3b441b6202';
+import { S, f, set, has, fresh, load } from './state.js?v=3b441b6202';
+import { refresh } from './rooms.js?v=3b441b6202';
+import './outdoors.js?v=3b441b6202';
+import * as panels from './panels.js?v=3b441b6202';
+import * as snd from './sound.js?v=3b441b6202';
+import * as water from './wash.js?v=3b441b6202';
+import * as crow from './crow.js?v=3b441b6202';
+import { DOCS, ITEMS, READ, today } from './docs.js?v=3b441b6202';
+import story, { STEPS, SPENT, weather } from './story.js?v=3b441b6202';
 const { $, q, U, VIEWS, PROP, rooms, T, cam, clamp, ss, mix } = E, fx = snd.fx, ui = $('ui'), sleep = (ms) => new Promise((r) => setTimeout(r, G.fast ? Math.min(ms, 4) : ms));
 let busy = 0, held = null, queue = [], onEmpty = [], playing = false, tempLight = 0, lineDone = null, cp = null, lastPoke = 0, clockT = 0, crossT = 0, save = null;
 
@@ -281,7 +281,7 @@ async function opening() { busy++; ui.classList.add('film'); $('fade').classList
 const el = (tag, o = {}, ...kids) => { const e = Object.assign(document.createElement(tag), o); e.append(...kids); return e; }, big = (t, fn) => el('button', { className: 'big', textContent: t, onclick: (e) => { e.stopPropagation(); snd.start(); fx.ui(); fn(); } });
 function sheet(title, ...kids) { const b = $('menu').firstChild; b.textContent = ''; b.append(el('h2', { textContent: title }), ...kids); $('menu').classList.add('on'); }
 const slider = (name, k) => el('label', {}, name, el('input', { type: 'range', min: 0, max: 1, step: .05, value: snd.volumes[k], oninput() { snd.start(); snd.setVolume(k, +this.value); const o = store(); o.vol = { air: snd.volumes.air, music: snd.volumes.music }; keep(o); } })), full = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-const VERSION = '0.9', BUILD = 'f5d867', REPO = 'https://github.com/harrows-light/harrows-light.github.io';          // build.py puts each build's own number in place of 'local'
+const VERSION = '0.9', BUILD = '3b441b', REPO = 'https://github.com/harrows-light/harrows-light.github.io';          // build.py puts each build's own number in place of 'local'
 function settings(back) { const me = () => settings(back); sheet('Settings', slider('Atmosphere', 'air'), slider('Music', 'music'), big('Full screen on or off', full), big('Credits', () => credits(me)), big('Back', back), el('p', { className: 'small', textContent: `Version ${VERSION} (${BUILD})` })); }
 function credits(back) { const a = el('a', { href: REPO, target: '_blank', rel: 'noopener', title: 'GitHub', ariaLabel: 'The game on GitHub', onclick: (e) => e.stopPropagation(), innerHTML: '<svg viewBox="0 0 16 16" style="width:calc(18 * var(--u));height:calc(18 * var(--u));fill:#c9d3cf;display:block;margin:calc(4 * var(--u)) auto"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>' }); sheet('Credits', el('p', { textContent: 'A game by DRWILL99' }), a, big('Back', back)); }
 function pause() { if (busy || E.moving) return; const m = () => sheet('Paused', el('p', { className: 'small', textContent: save ? `Saved as "${save}". The game saves itself each time you move.` : 'Saved on this computer, without a name.' }), big('Go on', () => $('menu').classList.remove('on')), big('Save now', () => { autosave(); $('menu').classList.remove('on'); G.say('Saved.'); }), big('Start this part again', () => { $('menu').classList.remove('on'); load(cp); panels.reset(); restore(); E.go(S.view, {}); }), big('Settings', () => settings(m)), big('Leave to the title', () => { autosave(); playing = false; $('menu').classList.remove('on'); titleScreen(); })); m(); };
@@ -303,6 +303,6 @@ if (q.has('crowd')) setTimeout(() => {          // lists what's hard to tell apa
   for (const k of Object.keys(VIEWS)) { const V = VIEWS[k]; if (!V.hot && !V.trail) continue; E.look(k); cam.updateMatrixWorld(); E.arrows(); const L = (V.hot ?? []).filter((h) => !h.if || h.if()), R = L.map((h) => { if (h.scr) return [h.name, ...h.scr]; const p = E.place(V, h.at), s = E.screen(p), z = 180 / (p.distanceTo(cam.position) * 2 * Math.tan(cam.fov * Math.PI / 360)); return s.ahead ? [h.name, s.x * 320, s.y * 180, Math.max(9.9, h.size[0] * z + 4), Math.max(9.9, h.size[1] * z + 4)] : null; }).filter(Boolean), b = $('c').getBoundingClientRect(), A = [...document.querySelectorAll('.arrow')].map((e) => { const r = e.getBoundingClientRect(); return [e.textContent, (r.left + r.width / 2 - b.left) / b.width * 320, (r.top + r.height / 2 - b.top) / b.height * 180]; }), bad = [];
     R.forEach((m, i) => { const area = m[3] * m[4] * 4; if (m[1] < 0 || m[1] > 320 || m[2] < 0 || m[2] > 158) bad.push('OFF ' + m[0]); for (const n of R.slice(i + 1)) { const w = Math.min(m[1] + m[3], n[1] + n[3]) - Math.max(m[1] - m[3], n[1] - n[3]), t = Math.min(m[2] + m[4], n[2] + n[4]) - Math.max(m[2] - m[4], n[2] - n[4]), o = n[3] * n[4] * 4; if (w > 0 && t > 0 && w * t > .18 * Math.min(area, o) && Math.max(area, o) < 3 * Math.min(area, o)) bad.push(`${m[0]} x ${n[0]} ${Math.round(100 * w * t / Math.min(area, o))}%`); } for (const a of A) if (area < 3000 && Math.abs(a[1] - m[1]) < m[3] + 5 && Math.abs(a[2] - m[2]) < m[4] + 5) bad.push(`${m[0]} x arrow ${a[0]}`); });
     if (bad.length) console.log('CROWD ' + k + ': ' + bad.join(' | ')); } console.log('CROWD done'); }, 1500);
-if (q.has('views')) console.log('VIEWS ' + Object.keys(E.VIEWS).join(' ')); if (q.has('menu')) { E.moving = false; q.get('menu') === 'credits' ? credits(pause) : q.get('menu') === 'set' ? settings(pause) : pause(); } if (q.has('dev')) { window.G = G; } if (q.has('auto')) { window.G = G; import('./auto.js?v=f5d8678a24'); } if (q.has('test')) { window.G = G; Object.assign(G, { nights: NIGHTS, caught, snap, advance }); import('./test.js?v=f5d8678a24'); }
+if (q.has('views')) console.log('VIEWS ' + Object.keys(E.VIEWS).join(' ')); if (q.has('menu')) { E.moving = false; q.get('menu') === 'credits' ? credits(pause) : q.get('menu') === 'set' ? settings(pause) : pause(); } if (q.has('dev')) { window.G = G; } if (q.has('auto')) { window.G = G; import('./auto.js?v=3b441b6202'); } if (q.has('test')) { window.G = G; Object.assign(G, { nights: NIGHTS, caught, snap, advance }); import('./test.js?v=3b441b6202'); }
 E.setSteps = null;
 if (q.has('pick')) setTimeout(() => { for (const p of q.get('pick').split(';')) { const [x, y] = p.split(',').map(Number), r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x / 160 - 1, 1 - y / 90), cam); console.log('PICK', p, r.intersectObjects(E.scene.children, true).slice(0, 4).map((h) => { const m = h.object.material; return `${h.object.geometry.type} ${m.uniforms?.uMat?.value ?? ''} ${m.defines ? JSON.stringify(m.defines) : ''} at ${[h.point.x, -h.point.z, h.point.y].map((v) => v.toFixed(0))} d${h.distance.toFixed(0)}`; }).join(' | ')); } }, 0);
