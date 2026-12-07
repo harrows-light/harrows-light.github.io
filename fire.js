@@ -9,7 +9,7 @@ const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width
 // the ramp of a fire: soot red at the ragged tips, red, orange, yellow, and pale yellow in the hottest roots
 const RAMP = ['#5e1a0c', '#922d12', '#c4481a', '#e8731f', '#f6a12f', '#fccf55', '#fff0a6'];
 // the room seen through the glazing: each pane a sheet of firelight, flaring and dimming on its own, between the dark iron astragals
-const ROOM = (() => { const W = 48, H = 12, c = canvas(W, H), g = c.getContext('2d'), t = tex(c); return { t, step(on, time) { g.clearRect(0, 0, W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (x % 4 === 0 || y === 0 || y === 6 || y === H - 1) continue; const pane = Math.floor(x / 4) * 3 + (y < 6 ? 0 : 1), k = on * (.55 + .5 * vn(pane * 1.7, time * 2.2) + .2 * vn(x * .6, y * .6 - time * 6)) - (y < 6 ? .08 : 0); if (k < .35) { g.fillStyle = '#3a1309'; g.fillRect(x, y, 1, 1); continue; } g.fillStyle = RAMP[Math.max(2, Math.min(6, Math.floor((k - .35) / .75 * 6) + 2))]; g.fillRect(x, y, 1, 1); } t.needsUpdate = true; } }; })();
+const ROOM = (() => { const W = 192, H = 48, c = canvas(W, H), g = c.getContext('2d'), t = tex(c); return { t, step(on, time) { g.clearRect(0, 0, W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const yy = y % 24; if (x % 16 === 0 || yy === 0 || y === H - 1) continue; const pane = Math.floor(x / 16) * 3 + (y < 24 ? 0 : 1), v = y / H, yp = yy / 24, k = on * (.25 + .3 * vn(pane * 1.7, time * 2.2)) + (vn(x * .45, y * .35 + time * 7) + .5 * vn(x * .9 + 9, y * .7 + time * 11) - .75) * 1.1 + yp * .75 - .35;          /* close to, every pane is full of flame: tongues rising (the canvas runs top to bottom) and smoke-dark at the tops */ if (k < .3) { g.fillStyle = k < .1 ? '#1e0b06' : '#3a1309'; g.fillRect(x, y, 1, 1); continue; } g.fillStyle = RAMP[Math.max(0, Math.min(6, Math.floor((k - .3) / .8 * 7)))]; g.fillRect(x, y, 1, 1); } t.needsUpdate = true; } }; })();
 // the fire over the lantern, the way a house fire looks at night: big rounded licks of flame rolling up out of the roof and the broken panes, hottest at the root.
 // Painted each frame from rising noise (no streaks): heat is a shape that narrows as it climbs, broken up by noise that slides upward, cut into the ramp's bands
 export function blaze(W, H, seed) { const c = canvas(W, H), g = c.getContext('2d'), t = tex(c), fb = (x, y) => vn(x, y) * .6 + vn(x * 2.1 + 7, y * 2.1) * .28 + vn(x * 4.3, y * 4.3 + 3) * .12;
@@ -25,8 +25,8 @@ function billow(n, seed) { const S = 32, c = canvas(S, S), g = c.getContext('2d'
 const SMOKE = [billow(0, 3), billow(0, 17), billow(1, 31), billow(1, 47)];
 let group = null, room = null, sparks = null; const tongues = [], puffs = [];
 function build(scene) { group = new T.Group(); scene.add(group);
-  // the fire in the room, on a drum just inside the glazing: the panes and their bars stand over it
-  room = new T.Mesh(new T.CylinderGeometry(7.75, 7.75, 9.2, 32, 1, true), new T.MeshBasicMaterial({ map: ROOM.t, transparent: true, alphaTest: .5, side: T.DoubleSide, fog: false })); room.position.set(0, 5.4, 0); group.add(room); room.userData.drum = 1;
+  // the fire in the room, on a drum over the glazing, its own bars matching the twelve astragals
+  room = new T.Mesh(new T.CylinderGeometry(7.75, 7.75, 9.2, 48, 1, true), new T.MeshBasicMaterial({ map: ROOM.t, transparent: true, alphaTest: .5, side: T.DoubleSide, fog: false })); room.position.set(0, 5.4, 0); group.add(room); room.userData.drum = 1;
   
   // the crown of fire rolling up out of the roof, and licks pouring out of the tops of the broken panes all round and curling up the outside
   CROWNS.forEach((c, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: c.t, transparent: true, alphaTest: .5, depthWrite: false, fog: false })); s.center.set(.5, 0); s.userData = { crown: 1, i }; group.add(s); tongues.push(s); });
