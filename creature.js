@@ -5,7 +5,7 @@
 // Sculpted as a signed distance field (bones and muscles blended into one skin), meshed finely near the surface. Meters; it stands 3 m (10 ft) at full height.
 // makeCreature({ pose, mouth, look }) gives a Group. look: 'skin' (lit by the scene's lights), 'shadow' (black, with a wet rim of light, for backlit scenes), or a material.
 import * as T from 'three';
-import { common } from './shaders.js?v=6a6be11cc6';
+import { common } from './shaders.js?v=e9062bc715';
 
 const HEAD_JAW = [0, -.045, -.1], FINGERS = ['a', 'b', 'c', 'd'];
 // ---- the skeleton: each joint hangs off its parent; turning a joint turns everything below it ----
