@@ -1,8 +1,8 @@
 // Every indoor scene, built from simple shapes and drawn through the same pixel shader as the island.
 // Feet, measured from the middle of each floor. East is +x, up is +y, south is +z.
-import E from './main.js?v=06ad05d992';
-import { S, f } from './state.js?v=06ad05d992';
-import { mapCanvas } from './carving.js?v=06ad05d992';
+import E from './main.js?v=25e0706bc4';
+import { S, f } from './state.js?v=25e0706bc4';
+import { mapCanvas } from './carving.js?v=25e0706bc4';
 const { T, M, mat, add, rod, inside, rnd, rr, noise, fbm, boulder, shard, rooms, PROP } = E, PI = Math.PI;
 const conds = []; export const when = (o, fn) => { conds.push([o, fn]); return o; }, refresh = () => { for (const [o, fn] of conds) o.visible = !!fn(); for (const s of swings) { s.goal = s.fn() ? 1 : 0; if (s.v == null || !E.here) { s.v = s.goal; s.set(s.o, s.v); } } };
 // things that move between two states swing there, on their hinges, instead of jumping: set(o, k) puts o at k, from 0 to 1
@@ -228,7 +228,7 @@ new Room('kitchen', { open: .5, up: 17 }, (R) => { R.round(12.2, 9.4, paint([.54
     const u = R.group(-1.75, 3.2, -.1, 1.2, s); R.cyl(.42, .34, .16, M.iron, 0, .08, 0, null, u, 12); R.cyl(.2, .22, .8, M.iron, 0, .5, 0, null, u, 12); R.cyl(.28, .38, .6, M.iron, 0, 1.15, 0, null, u, 14); R.rod([.2, 1.2, 0], [.75, 1.15, 0], .13, M.iron, u); R.rod([.75, 1.2, 0], [.82, .85, 0], .12, M.iron, u); R.rod([-.3, 1.4, 0], [-.35, 1.8, 0], .07, M.iron, u); R.rod([.15, 1.85, 0], [-.4, 1.8, 0], .07, M.iron, u); R.rod([-.4, 1.8, 0], [-1, .7, 0], .07, M.iron, u); R.rod([0, 1.4, 0], [.1, 1.85, 0], .04, M.iron, u);
     R.cyl(.62, .46, .36, TIN, 2.5, 3.42, .1, null, s, 18); for (let i = 0; i < 3; i++) R.cyl(.5, .3, .07, M.white, 2.5, 3.6 + i * .08, .1, [.05 * i, 0, .04], s, 18); R.cyl(.55, .42, .95, TIN, .3, .5, 1.8, null, s, 16); R.ring(.55, .03, M.iron, .3, .98, 1.8, [PI / 2, 0, 0], s); R.cyl(.5, .5, .02, M.pool, .3, .85, 1.8, null, s, 16);
     const k = R.group(-5, 0, -9.65, .48); R.box(3.6, .34, .14, oak, 0, 7, 0, null, k); for (const [x, q, l, m] of [[-1.3, .58, 1.2, M.iron], [0, .46, 1, M.iron], [1.1, .38, .9, TIN]]) { R.rod([x, 6.95, .1], [x, 6.95, .28], .04, M.iron, k); R.rod([x, 6.95, .2], [x, 6.95 - l, .2], .06, M.iron, k); R.cyl(q, q * .86, .16, m, x, 6.95 - l - q, .2, [PI / 2, 0, 0], k, 18); } R.cyl(.95, .8, 2.3, M.wood, .2, 1.15, 1.3, null, k, 16); for (const y of [.5, 1.8]) R.ring(.9, .05, M.iron, .2, y, 1.3, [PI / 2, 0, 0], k); R.cyl(1, 1, .12, oak, .2, 2.36, 1.3, null, k, 16); }
-  when(R.box(1.7, 2.3, .06, M.paper, -10.2, 5.9, -6, [0, 1.04, 0]), () => !f('table')); stairway(R, 0, -11.9, 4.4, 7.6); });
+  when(R.box(1.7, 2.3, .06, M.paper, -10.2, 5.9, -6, [0, 1.04, 0]), () => !f('table')); stairway(R, 0, -11.9, 4.4, 7.6, { both: true }); });
 
 // ---------- Keeper's Room ----------
 new Room('keeper', { open: .4, up: 28 }, (R) => { R.round(11.8, 9.4, paint([.40, .455, .455], [.30, .245, .19], 3.2, true), true, [[3.5, 11.2, 4, 7.4]]); R.window('E');
