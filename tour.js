@@ -1,6 +1,6 @@
 // The tour, in the test panel: ?test=1&tour=1. Play runs the whole story by itself at the real pace, holding every new place, machine and page five seconds, then every place the story never stood in, then every way of being caught.
 // Pause stops everything: picture, timers, sound. With it stopped, one frame on moves the game a twelfth of a second (one drawing); one frame back looks through the last 240 drawings it kept.
-import { ctx } from './sound.js?v=7e3c26ea25';
+import { ctx } from './sound.js?v=66b885bfea';
 const G = window.G, { E } = G, C = window.CLOCK, $ = (id) => document.getElementById(id), W = 320, H = 180, STOP = 1000 / 12, KEEP = 240;
 const el = (t, o = {}, ...k) => { const e = Object.assign(document.createElement(t), o); e.append(...k); return e; };
 if (!C) { console.warn('tour: the clock did not load (needs tour in the address)'); }
@@ -22,7 +22,7 @@ const showBack = () => { if (!back) { view.style.display = 'none'; return; } con
 if (C) { C.onpause = () => ctx()?.suspend(); C.onplay = () => ctx()?.resume(); }
 
 let started = false; const q = new URLSearchParams(location.search);
-const start = () => { if (started) return; started = true; G.safe = true; import('./auto.js?v=7e3c26ea25'); };
+const start = () => { if (started) return; started = true; G.safe = true; import('./auto.js?v=66b885bfea'); };
 let over = false; const again = () => { location.search = '?test=1&tour=1&panel=test&play=1'; };          // the tour from the beginning, any time: a fresh page, so nothing of the last run is left in it
 const play = () => { back = 0; showBack(); if (over) return again(); if (!started) start(); else C.play(); };
 const pause = () => C.pause();
@@ -31,7 +31,7 @@ const bwd = () => { if (!C.paused) C.pause(); back = Math.min(back + 1, ring.len
 G.tourScene = (k) => { scene = k; if (k === 'the end of the tour') over = true; console.log('TOUR scene', k); };
 
 // how long each new scene is held: 0.25 to 5 seconds, kept for the next tour too
-G.tourHold = Math.min(5000, Math.max(250, +(localStorage.tourHold ?? 5000))); const holdOut = el('span', { textContent: (G.tourHold / 1000).toFixed(2) + ' s' });
+G.tourHold = Math.min(5000, Math.max(250, +(new URLSearchParams(location.search).get('hold') ?? localStorage.tourHold ?? 5000)));          /* hold=250 in the address sets it too */ const holdOut = el('span', { textContent: (G.tourHold / 1000).toFixed(2) + ' s' });
 const slider = el('input', { type: 'range', min: .25, max: 5, step: .25, value: G.tourHold / 1000, style: 'width:150px;vertical-align:middle', oninput() { G.tourHold = Math.round(+slider.value * 1000); localStorage.tourHold = G.tourHold; holdOut.textContent = (+slider.value).toFixed(2) + ' s'; } });
 const B = (t, title, fn) => el('button', { textContent: t, title, onclick: fn });
 const tell = el('p', { style: 'margin:4px 0;font-size:12px;color:#98a9a8' });
