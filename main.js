@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=2269fd1550';
+import * as S from './shaders.js?v=8cae3d1c9d';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=2269fd1550')).json();
+const W = await (await fetch('world.json?v=8cae3d1c9d')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
