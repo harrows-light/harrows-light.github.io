@@ -1,8 +1,8 @@
 // Every indoor scene, built from simple shapes and drawn through the same pixel shader as the island.
 // Feet, measured from the middle of each floor. East is +x, up is +y, south is +z.
-import E from './main.js?v=e9062bc715';
-import { S, f } from './state.js?v=e9062bc715';
-import { mapCanvas } from './carving.js?v=e9062bc715';
+import E from './main.js?v=3ae9c73549';
+import { S, f } from './state.js?v=3ae9c73549';
+import { mapCanvas } from './carving.js?v=3ae9c73549';
 const { T, M, mat, add, rod, inside, rnd, rr, noise, fbm, boulder, shard, rooms, PROP } = E, PI = Math.PI;
 const conds = []; export const when = (o, fn) => { conds.push([o, fn]); return o; }, refresh = () => { for (const [o, fn] of conds) o.visible = !!fn(); for (const s of swings) { s.goal = s.fn() ? 1 : 0; if (s.v == null || !E.here) { s.v = s.goal; s.set(s.o, s.v); } } };
 // things that move between two states swing there, on their hinges, instead of jumping: set(o, k) puts o at k, from 0 to 1
@@ -348,7 +348,7 @@ new Room('lamp', { open: 1, sky: true, glass: true, aloft: true, hush: .85 }, (R
   when(R.ball(.42, M.paper, 0, 3.2, 0, [.8, 1.45, .8], R.burner), () => f('burner') && !f('lampLit')); when(R.ball(1.5, FLAME.in, 0, 3.2, 0, [1, 1.3, 1], R.burner), () => f('lampLit') && E.here !== 'burner');
   { const close = () => f('lampLit') && E.here === 'burner', halo = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: T.AdditiveBlending, vertexShader: 'varying vec2 vP; void main(){ vP=position.xy*2.; gl_Position=projectionMatrix*(modelViewMatrix*vec4(0.,0.,0.,1.)+vec4(position.xy*vec2(4.6,4.6),0.,0.)); }', fragmentShader: 'varying vec2 vP; void main(){ float d=length(vP), a=pow(max(0.,1.-d),2.2); gl_FragColor=vec4(vec3(1.,.82,.52)*a*1.15,1.); }' })); halo.position.set(0, 3.2, 0); halo.frustumCulled = false; halo.renderOrder = 9; R.burner.add(halo); when(halo, close); when(R.ball(.46, FLAME.in, 0, 3.15, 0, [.82, 1.5, .82], R.burner), close); }          // up close it's the mantle itself that glows
   R.fire = { at: [0, 5.6, 0], key: 'lampLit', c: [3.3, 2.75, 1.75], r: 16 };
-  when(R.group(0, 0, 0), () => !f('levelled')); for (const a of [.6, 2.7, 4.8]) { const w = when(R.box(1.7, .46, .5, M.wood, Math.cos(a) * 2.75, 3.12, Math.sin(a) * 2.75, [0, -a, 0]), () => !f('levelled')), q = w.geometry.attributes.position; for (let k = 0; k < q.count; k++) if (q.getX(k) < 0 && q.getY(k) > 0) q.setY(k, -.16); w.geometry.computeVertexNormals(); }
+  
   // the oil feed: the pipe up from the Oil House, a plug cock with its handle across the pipe when shut and along it when open, and after the cock a gauge on a tee, which reads nothing until the cock is opened.
   { const t = R.group(4.2, 0, -3.6, .16), cu = G([.40, .25, .17]), ink = G([.07, .06, .05]), red = G(C.red), nut = (x, y, z = 0, rot) => R.cyl(.17, .17, .16, M.brass, x, y, z, rot, t, 6);
     R.rod([-1.35, 0, 0], [-1.35, 2.75, 0], .11, M.iron, t); R.ball(.15, M.iron, -1.35, 2.75, 0, [1, 1, 1], t); R.rod([-1.35, 2.75, 0], [-.62, 2.75, 0], .11, M.iron, t); nut(-1.35, 1.2); R.cyl(.3, .3, .08, M.iron, -1.35, .05, 0, null, t, 8); nut(-.7, 2.75, 0, [0, 0, PI / 2]);
