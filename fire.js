@@ -31,6 +31,8 @@ vec3 ramp(float h){ return h>.84?vec3(1.,.95,.76):h>.70?vec3(1.,.87,.52):h>.56?v
 float reach(float k){ return 10.+2.+44.*k*k; }
 // how much rain and murk lies between us and it. Smoke is lost in it, dot by dot, to whatever sky is behind; fire shows through far more of it, dimmer and redder
 uniform float uFog;
+// the fire's glow on the rain and murk, by how far off its heart a thing is seen (0 at the heart, 1 at the rim)
+vec3 halo(float r, float k, float t){ return vec3(1.,.36,.10)*((pow(max(1.-r,0.),2.4)*(.06+.22*k)+pow(max(1.-r*2.,0.),2.)*.5*sqrt(k))*(.9+.1*sin(t*17.)+.08*sin(t*7.3))); }
 float murk(float l){ return 1.-exp(-pow(l*uFog,1.25)); }
 `;
 // Everything is measured in feet from the middle of the lantern floor: the iron base to 2.6, glazing from 2.6 to 10.6 at 7 feet out, twelve astragals, bars at 5.3 and 8, the cornice, the dome to 18.4
@@ -47,12 +49,13 @@ float solid(float y){ return y<2.7?7.6:y<10.5?7.:y<11.2?8.3:y<13.2?mix(8.2,7.1,(
 // a rank of flames standing on the floor: each tongue its own height, swaying, torn loose at the top
 float tongues(vec3 p, float sd, float hgt){ float t=uT+sd; vec2 tan_=normalize(vec2(-p.z,p.x)+1e-4); p.xz+=tan_*(n2(vec2(p.y*.34-t*2.3,sd))-.5)*1.7*smoothstep(0.,6.,p.y);
   float tall=hgt*(.22+1.05*n3(vec3(p.xz*.42+sd,t*.75))*(.45+.9*n3(vec3(p.xz*1.25-sd,t*1.7))));
-  vec3 q=vec3(p.x*.55,p.y*.40-t*3.1,p.z*.55)+sd; float f=n3(q)*.62+n3(q*2.2+3.)*.38;
+  vec3 q=vec3(p.x*.6,p.y*.26-t*2.6,p.z*.6)+sd; q.xz+=(n3(q*.6+5.)-.5)*.9; float f=n3(q)*.5+n3(q*2.2+3.)*.3+n3(q*4.7+vec3(0.,-t*1.5,1.))*.2;
   return 1.-p.y/max(tall,.01)+(f-.5)*1.8*smoothstep(0.,2.2,p.y); }
 vec3 room(vec3 o, vec3 d, float tin, float tout){ float k=uOn, CE=10.9, te=tout; int end=0;
   if(d.y>1e-5){ float tc=(CE-o.y)/d.y; if(tc<te){ te=tc; end=1; } } else if(d.y<-1e-5){ float tf=-o.y/d.y; if(tf<te){ te=tf; end=2; } }
   vec3 e=o+d*te, c; float pa=atan(e.z,e.x)*1.9099, rr=length(e.xz), fl=.86+.28*n2(vec2(uT*2.7,3.));
-  vec2 er=e.xz/max(rr,.01); float roll=end==1?n3(vec3(e.xz*.42-er*.4,uT*1.3))*.6+n3(vec3(e.xz*1.05+5.,uT*2.2))*.4:n3(vec3(e.x*.5,e.y*.17-uT*1.2,e.z*.5))*.6+n3(vec3(e.x*1.2,e.y*.4-uT*2.,e.z*1.2)+5.)*.4;          /* the room's fire rolls up the far glass, and out across the roof toward the panes */
+  vec2 er=e.xz/max(rr,.01); float f1=fract(uT*.5), f2=fract(uT*.5+.5), roll; if(end==1){ vec2 a1=e.xz-er*f1*5., a2=e.xz-er*f2*5.+9.; roll=mix(n3(vec3(a1*.5,1.))*.55+n3(vec3(a1*1.3,4.))*.28+n3(vec3(a1*2.9,7.))*.17,n3(vec3(a2*.5,1.))*.55+n3(vec3(a2*1.3,4.))*.28+n3(vec3(a2*2.9,7.))*.17,abs(2.*f1-1.)); }
+  else { vec3 a=vec3(e.x*.55,e.y*.13-uT*1.3,e.z*.55); a.xz+=(n3(a*.6+2.)-.5)*1.1; roll=n3(a)*.5+n3(a*2.2+5.)*.3+n3(a*4.8+vec3(0.,-uT*1.1,3.))*.2; }          /* the room's fire rolls up the far glass, and out across the roof toward the panes */
   if(end==0){            // the far side of the lantern: the hot air of the room, brightest low down, and the far bars black against it, or lit dull red while the fire is still small
     float g=(k*1.3+.16)*fl-e.y/(4.5+11.*k)*.5+(roll-.5)*.45, fw=max(fwidth(pa),1e-4);
     bool bar=fw<.2&&(abs(fract(pa+.5)-.5)<max(.05,fw*.55)||abs(e.y-5.3)<.16||abs(e.y-8.)<.16);
@@ -85,12 +88,13 @@ vec3 room(vec3 o, vec3 d, float tin, float tout){ float k=uOn, CE=10.9, te=tout;
 float flame(vec3 p){ float k=uOn, y=p.y, ly=max(y-9.,0.); vec2 c=p.xz-uWind*((.3*ly+.008*ly*ly)*uGust); c+=(vec2(n2(vec2(y*.3-uT*2.1,1.)),n2(vec2(y*.3-uT*2.1,7.)))-.5)*min(ly*.3,3.); float r=length(c), d=r-solid(y);
   float pa=atan(p.z,p.x)*1.9099, pf=fract(pa), id=floor(pa), gone=clamp((k-.3)*1.55,0.,1.), open=step(h11(id*7.3+1.7),gone);
   float w=open*smoothstep(0.,.22,pf)*smoothstep(1.,.78,pf)*(.65+.35*h11(id+3.1)), up=smoothstep(10.2,14.5,y), over=smoothstep(13.,17.5,y), nn=n3(vec3(c*.5,y*.16-uT*.9));
-  w=mix(w*smoothstep(6.,9.6,y),mix(mix(w,gone,.5),gone,over),up)*(.5+.95*nn); float top=reach(k), th=w*mix(1.+2.4*k,mix(2.2+5.*k,3.+6.5*k,over),up)*(1.-.5*smoothstep(18.,top,y));
+  w=mix(w*smoothstep(6.,9.6,y),mix(mix(w,gone,.5),gone,over),up)*(.5+.95*nn); float top=reach(k), burst=n3(vec3(c*.11,uT*.4)), th=w*mix(1.+2.4*k,mix(2.2+5.*k,3.+6.5*k,over),up)*(1.-.5*smoothstep(18.,top,y))*(1.+1.5*burst*burst*burst*k);          /* now and again a roll of flame bursts out far past the cornice, against the wind, and is snatched back */
   float tall=.2+.8*n3(vec3(c*.3,uT*.5+y*.02))*(.4+1.05*n3(vec3(c*.78+9.,uT*1.2-y*.05)));
   float hb=max(1.-d/max(th,.001),-1.5)-1.35*pow(clamp((y-9.)/(9.+(top-18.)*tall),0.,1.6),1.5); if(hb<-.9) return -1.;
-  vec3 q=vec3(c.x*.44,y*.15,c.y*.44); q.y-=uT*1.9; float n=n3(q)*.5+n3(q*2.1+vec3(0.,-uT*1.3,7.))*.3+n3(q*4.4+vec3(3.,-uT*2.2,0.))*.2;
-  float seam=1.-abs(2.*n3(vec3(c.x*.8,y*.2-uT*2.4,c.y*.8)+4.)-1.); seam*=seam; seam*=seam;          /* dark seams between the licks */
-  return hb*.8+(n-.5)*(.8+.6*smoothstep(11.,34.,y))-.4*seam*seam+.03; }
+  // the flame's grain runs upward: noise stretched four to one along the draught and carried up it, pushed sideways by slower eddies; filaments where it folds; the thick of the fire holds its shape and its edges are torn
+  vec3 q=vec3(c.x*.46,y*.115,c.y*.46); q.y-=uT*1.75; q.xz+=(vec2(n3(q*.55+vec3(0.,0.,3.)),n3(q*.55+vec3(7.,0.,0.)))-.5)*1.5;
+  float n=n3(q)*.42+n3(q*2.1+vec3(0.,-uT*1.2,7.))*.26+n3(q*4.6+vec3(3.,-uT*2.3,0.))*.18+n3(q*9.5+vec3(1.,-uT*3.6,5.))*.14, lick=1.-abs(2.*n3(q*1.35+vec3(4.,-uT*.8,2.))-1.);
+  float edge=1.-clamp(hb,0.,1.); return hb*.78+(n-.5)*(.75+.9*edge+.5*smoothstep(11.,34.,y))+(lick*lick-.35)*.42*(.4+edge)+.02; }
 #define STEPS 30
 void main(){ vec3 o=(cameraPosition-uAt)/uS, d=normalize(vW-cameraPosition); float k=uOn, bj=bayer(gl_FragCoord.xy);
   vec2 cB=uWind*7.*k, tb=drum(vec3(o.x-cB.x,o.y,o.z-cB.y),d,11.5+9.*k); float YT=reach(k)+8.*k+2., ta=max(tb.x,0.), te=tb.y;
@@ -100,10 +104,15 @@ void main(){ vec3 o=(cameraPosition-uAt)/uS, d=normalize(vW-cameraPosition); flo
   float hm=-1., tf=-1.; if(k>.3&&te>ta){ float dt=(te-ta)/float(STEPS), t=ta+(.25+.5*bj)*dt; for(int i=0;i<STEPS;i++){ vec3 p=o+d*t; if(p.y<18.4&&p.y>-1.&&length(p.xz)<solid(p.y)) break; if(flame(p)>.13){ tf=t; break; } t+=dt; }
     if(tf>=0.){ float lo=max(tf-dt,ta); for(int i=0;i<4;i++){ float m=.5*(lo+tf); if(flame(o+d*m)>.13) tf=m; else lo=m; } for(int i=0;i<4;i++){ vec3 p=o+d*(tf+float(i)*.8); if(p.y<18.4&&length(p.xz)<solid(p.y)) break; hm=max(hm,flame(p)); } } }
   vec3 c; float th;
-  if(tf>=0.){ c=ramp(hm*.82); th=tf; }
+  if(tf>=0.){ c=ramp(pow(max(hm,0.),1.3)*.86); th=tf; }
   else if(into){ th=tg.x; vec3 e=o+d*th; float pa=atan(e.z,e.x)*1.9099, fw=max(fwidth(pa),1e-4);
     if(fw<.2&&(abs(fract(pa+.5)-.5)<max(.05,fw*.5)||((abs(e.y-5.3)<.16||abs(e.y-8.)<.16)&&fw<.09))) c=vec3(.035,.02,.018);          // the glazing bars on our side, black against it
-    else c=room(o,d,tg.x,tg.y); }
+    else { float pf=fract(pa), id=floor(pa), open=step(h11(id*7.3+1.7),clamp((k-.3)*1.55,0.,1.)), row=e.y<5.3?0.:e.y<8.?1.:2., y0=row<.5?2.6:row<1.5?5.3:8., y1=row<.5?5.3:row<1.5?8.:10.6;
+      float de=min(min(pf,1.-pf)*3.67,min(e.y-y0,y1-e.y)), along=(min(pf,1.-pf)*3.67<min(e.y-y0,y1-e.y)?e.y:pf*3.67)*2.3+id*5.+row*3.;
+      float tooth=max(n2(vec2(along,id+row*7.))-.45,0.)*2.4*(1.3-.6*k)*step(.35,h21(vec2(id,row))), sm=n3(e*1.3+id)+(e.y-y1)*.22;
+      if(open>.5&&de<tooth*.55) c=de>tooth*.55-.07&&fw<.03?vec3(.46,.16,.06):vec3(.04,.042,.046);          // teeth of glass still standing in the frame, their broken edges catching the fire
+      else if(open<.5&&sm>.72-.3*k) c=sm>.84-.3*k?vec3(.03,.02,.02):vec3(.085,.035,.028);          // a pane not yet gone, sooting over from the top
+      else c=room(o,d,tg.x,tg.y); } }
   else discard;
   float zv=(viewMatrix*vec4(cameraPosition+d*th*uS,1.)).z; gl_FragDepth=clamp((vPz.x*zv+vPz.y)/(-zv)*.5+.5,0.,1.);
   float f=murk(th*uS); gl_FragColor=vec4(c*mix(vec3(1.),vec3(.7,.42,.28),f*f),0.); }`;          // zero alpha: already painted, so the last pass leaves these colors alone
@@ -111,32 +120,35 @@ void main(){ vec3 o=(cameraPosition-uAt)/uS, d=normalize(vW-cameraPosition); flo
 // ---- the smoke ----
 // each billow is a ball seen from wherever we stand: lumpy, ragged at the rim, lit on the side toward the fire and soot black on the other, and it has its own depth, so they bury into one another
 const SMOKE_VS = /* glsl */`
-attribute vec2 corner; attribute vec4 rnd; uniform vec3 uAt; uniform float uS,uOn,uT,uGust; uniform vec2 uWind; varying vec2 vC; varying vec4 vI; varying vec3 vL; varying vec3 vPz; varying float vUp;
+attribute vec2 corner; attribute vec4 rnd; uniform vec3 uAt; uniform float uS,uOn,uT,uGust; uniform vec2 uWind; varying vec2 vC; varying vec4 vI; varying vec3 vL; varying vec3 vPz; varying float vUp; varying vec3 vV, vG;
 float reach(float k){ return 10.+2.+44.*k*k; }
 void main(){ float k=uOn, q=fract(uT*(.060+.035*rnd.y)+rnd.x), top=reach(k), y0=mix(10.,11.+(top-11.)*.45,rnd.z*rnd.z), a=rnd.w*6.2832, live=step(rnd.y,.3+.7*k);
   vec2 dir=vec2(cos(a),sin(a)); float ly=max(y0-9.,0.); vec3 c=vec3(dir.x,0.,dir.y)*(8.5-6.*rnd.z)*(.5+.5*k); c.y=y0; c.xz+=uWind*((.3*ly+.008*ly*ly)*uGust);
-  c.y+=(16.+78.*k)*pow(q,.7); c.xz+=uWind*((22.+120.*k)*q*q*uGust)+dir*q*(5.+13.*k)+vec2(sin(uT*.7+rnd.x*40.),cos(uT*.6+rnd.w*40.))*q*5.;
+  c.y+=(16.+78.*k)*pow(q,.7); c.xz+=uWind*((22.+120.*k)*q*q*uGust)+dir*q*(8.+24.*k)*(.4+rnd.z)+vec2(sin(uT*.7+rnd.x*40.),cos(uT*.6+rnd.w*40.))*q*7.;
   float R=(1.3+(5.+21.*k)*pow(q,.8))*(.7+.6*rnd.w)*smoothstep(0.,.05,q)*(1.-smoothstep(.86,1.,q))*live;
-  vec3 F=vec3(uWind.x,0.,uWind.y)*3.*k+vec3(0.,11.+(top-11.)*.28,0.), to=F-c; float D=11.+20.*k; vI=vec4(R*uS,q,rnd.x*61.,(.25+.9*k)/(1.+dot(to,to)/(D*D)));
-  vL=mat3(viewMatrix)*normalize(to); vC=corner; vUp=normalize(c*uS+uAt-cameraPosition).y; vec4 mv=viewMatrix*vec4(c*uS+uAt,1.); vPz=vec3(projectionMatrix[2][2],projectionMatrix[3][2],mv.z); mv.xy+=corner*R*uS; gl_Position=projectionMatrix*mv; }`;
+  vec3 F=vec3(uWind.x,0.,uWind.y)*3.*k+vec3(0.,11.+(top-11.)*.28,0.), to=F-c; float D=13.+22.*k; vI=vec4(R*uS,q,rnd.x*61.,(.25+.9*k)/(1.+dot(to,to)/(D*D)));
+  vL=mat3(viewMatrix)*normalize(to); vC=corner; vUp=normalize(c*uS+uAt-cameraPosition).y; vec4 mv=viewMatrix*vec4(c*uS+uAt,1.); vPz=vec3(projectionMatrix[2][2],projectionMatrix[3][2],mv.z); vV=mv.xyz; vG=(viewMatrix*vec4(uAt+vec3(0.,(9.+14.*k*k)*uS,0.),1.)).xyz; mv.xy+=corner*R*uS; gl_Position=projectionMatrix*mv; }`;
 const SMOKE_FS = /* glsl */`
-precision highp float; uniform float uT; uniform vec3 uHor,uZen; varying vec2 vC; varying vec4 vI; varying vec3 vL; varying vec3 vPz; varying float vUp;
+precision highp float; uniform float uT,uOn,uS; uniform vec3 uHor,uZen; varying vec2 vC; varying vec4 vI; varying vec3 vL; varying vec3 vPz; varying float vUp; varying vec3 vV, vG;
 ${NOISE}
-void main(){ float sd=vI.z, t=uT*.55; vec2 u=vC*2.3+sd+vec2(0.,t); float rag=n2(u)*.6+n2(u*2.4+7.)*.4, dd=length(vC)+(rag-.5)*.55; if(dd>.98) discard;
+void main(){ float sd=vI.z, t=uT*.55; vec2 u=vC*2.3+sd+vec2(0.,t); float rag=n2(u)*.45+n2(u*2.4+7.)*.32+n2(u*5.5+3.)*.23, dd=length(vC)+(rag-.5)*.8; if(dd>.98) discard;
   float z=sqrt(max(1.-dd*dd,0.)), e=.22; vec2 g=vec2(n2(u*1.3+vec2(e,0.))-n2(u*1.3-vec2(e,0.)),n2(u*1.3+vec2(0.,e))-n2(u*1.3-vec2(0.,e)));
   vec3 n=normalize(vec3(vC-g*1.9,z+.18)); float l=max(dot(n,normalize(vL)),0.)*vI.w*1.7+vI.w*.07+(rag-.5)*.05+(bayer(gl_FragCoord.xy)-.5)*.02;
   float zv=vPz.z+z*vI.x*.8, f=murk(length(vec3(vC*vI.x,zv))); gl_FragDepth=clamp((vPz.x*zv+vPz.y)/(-zv)*.5+.5,0.,1.);
   // where the fire lights it, it is the fire's own color, kept as flame is; the rest is soot and goes through the last pass like the island, sinking into the murk as the tower does
   if(l>.2){ vec3 c=l<.32?vec3(.20,.07,.045):l<.48?vec3(.31,.105,.05):l<.68?vec3(.46,.16,.06):l<.92?vec3(.62,.24,.075):vec3(.80,.36,.10); gl_FragColor=vec4(c*mix(vec3(1.),vec3(.7,.42,.28),f*f),0.); return; }
-  vec3 c=l<.04?vec3(.030,.028,.030):l<.1?vec3(.062,.052,.050):vec3(.12,.075,.058);
-  gl_FragColor=vec4(mix(c,mix(uHor,uZen,1.-exp(-clamp(vUp,0.,1.)*4.5)),f*.5),1.); }`;
+  float s2=l*4.+(n.y*.5+.5)*.35+(rag-.5)*.5; vec3 c=s2<.3?vec3(.026,.020,.019):s2<.5?vec3(.050,.038,.034):s2<.8?vec3(.082,.058,.048):vec3(.125,.075,.055);          // oily black, a shade paler on its upper lumps
+  vec2 at=(vV.xy+vC*vI.x)*(vG.z/zv)-vG.xy; float hr=length(at/((26.+64.*uOn)*uS)*vec2(1.,.8));          // it hangs in the same lit haze as the sky behind it, so far up it is lost in it and not a dark disc against it
+  gl_FragColor=vec4(mix(c,mix(uHor,uZen,1.-exp(-clamp(vUp,0.,1.)*4.5)),f*.5)+halo(hr,uOn,uT)*(1.-.55*f)*(zv<vG.z?1.:.5),1.); }`;
 // sparks: single hot dots; and the glow of it all on the rain and murk round the lantern, laid on what is already drawn and left to the last pass to cut into the game's colors
 const SPARK_VS = /* glsl */`attribute vec3 color; uniform float uFog; varying vec3 vCol; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); vCol=color*(1.-.5*(1.-exp(-pow(length(mv.xyz)*uFog,1.25)))); gl_PointSize=-mv.z<60.?2.:1.; gl_Position=projectionMatrix*mv; }`;
 const SPARK_FS = /* glsl */`varying vec3 vCol; void main(){ gl_FragColor=vec4(vCol,0.); }`;
-const GLOW_VS = /* glsl */`uniform vec3 uAt; uniform float uS,uOn,uFog; varying vec3 vC; void main(){ vec4 mv=viewMatrix*vec4(uAt+vec3(0.,(9.+14.*uOn*uOn)*uS,0.),1.); vC=vec3(position.xy,1.-.55*(1.-exp(-pow(length(mv.xyz)*uFog,1.25)))); mv.xy+=position.xy*(26.+64.*uOn)*uS; gl_Position=projectionMatrix*mv; }`;
-const GLOW_FS = /* glsl */`uniform float uOn,uT; varying vec3 vC; void main(){ float r=length(vC.xy*vec2(1.,.8)); if(r>1.) discard; float fl=.9+.1*sin(uT*17.)+.08*sin(uT*7.3), g=pow(1.-r,2.4)*(.05+.2*uOn)*fl*vC.z; gl_FragColor=vec4(vec3(1.,.36,.10)*g,1.); }`;
+const GLOW_VS = /* glsl */`uniform vec3 uAt; uniform float uS,uOn; varying vec3 vC; uniform float uFog; void main(){ vec4 mv=viewMatrix*vec4(uAt+vec3(0.,(9.+14.*uOn*uOn)*uS,0.),1.); vC=vec3(position.xy,1.-.55*(1.-exp(-pow(length(mv.xyz)*uFog,1.25)))); mv.xy+=position.xy*(26.+64.*uOn)*uS; gl_Position=projectionMatrix*mv; }`;
+const GLOW_FS = /* glsl */`uniform float uOn,uT; varying vec3 vC;
+${NOISE}
+void main(){ float r=length(vC.xy*vec2(1.,.8)); if(r>1.) discard; gl_FragColor=vec4(halo(r,uOn,uT)*vC.z,1.); }`;
 
-let group = null, sparks = null, SH = null, stepT = 0; const SPARKS = 150, FORCE = new URLSearchParams(location.search).get('kindle');          // ?kindle=.3 holds the fire that far along, for looking at it
+let group = null, sparks = null, SH = null, stepT = 0; const SPARKS = 150, FALL = 70, FORCE = new URLSearchParams(location.search).get('kindle');          // ?kindle=.3 holds the fire that far along, for looking at it
 const U = { uAt: { value: new T.Vector3() }, uS: { value: 1 }, uOn: { value: 0 }, uT: { value: 0 }, uGust: { value: 1 }, uWind: { value: new T.Vector2(1, .3) }, uFog: { value: 0 }, uHor: { value: new T.Vector3() }, uZen: { value: new T.Vector3() } };
 function build(scene) { group = new T.Group(); scene.add(group); scene.traverse((o) => { if (!SH && o.material?.uniforms?.uFog) SH = o.material.uniforms; }); if (SH) { U.uFog = SH.uFog; U.uHor = SH.uHor ?? U.uHor; U.uZen = SH.uZen ?? U.uZen; }          // the same murk the island is drawn through
   const free = (o, order) => { o.frustumCulled = false; o.renderOrder = order; group.add(o); return o; };
@@ -146,7 +158,7 @@ function build(scene) { group = new T.Group(); scene.add(group); scene.traverse(
     free(new T.Mesh(g, new T.ShaderMaterial({ vertexShader: SMOKE_VS, fragmentShader: SMOKE_FS, uniforms: U })), 0); }
   // the fire: a block of air round the lantern and over it, and whatever burns inside is found along each line of sight
   free(new T.Mesh(new T.BoxGeometry(110, 84, 110).translate(0, 39, 0), new T.ShaderMaterial({ vertexShader: FIRE_VS, fragmentShader: FIRE_FS, uniforms: U, side: T.BackSide })), 4);
-  { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(SPARKS * 3), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(SPARKS * 3), 3)); sparks = free(new T.Points(g, new T.ShaderMaterial({ vertexShader: SPARK_VS, fragmentShader: SPARK_FS, uniforms: U })), 5); }
+  { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array((SPARKS + FALL) * 3), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array((SPARKS + FALL) * 3), 3)); sparks = free(new T.Points(g, new T.ShaderMaterial({ vertexShader: SPARK_VS, fragmentShader: SPARK_FS, uniforms: U })), 5); }
   free(new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ vertexShader: GLOW_VS, fragmentShader: GLOW_FS, uniforms: U, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.DstAlphaFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor })), 6); }
 const EMBER = [[1, .87, .52], [.99, .74, .32], [.95, .57, .18], [.86, .41, .11], [.46, .16, .06]];
 // on: how far it has taken, 0 to 1. at: the lantern's floor, in the world. wind: which way the smoke goes
@@ -160,5 +172,12 @@ export function tick(scene, t, on, at, scale = 1, wind = new T.Vector3(1, 0, .3)
     if (on < .3 || h1 > (on - .25) * 1.3 * burst || hash(i * 2.3 + tt * 5) < .12) { p.setXYZ(i, 0, -1e5, 0); continue; }
     const y0 = 11 + (top - 11) * (.15 + .5 * h3), up = (16 + 60 * h2 * on) * (1 - Math.exp(-2.6 * q)), dn = (12 + 95 * h1) * q * q * gust, sw = (1 + 5 * q) * (.5 + h2);
     p.setXYZ(i, Math.cos(a) * 4.5 * h2 + wind.x * dn + Math.sin(tt * 2.2 + i) * sw, y0 + up - 26 * q * q * h3, Math.sin(a) * 4.5 * h2 + wind.z * dn + Math.cos(tt * 1.7 + i * 2) * sw); const e = EMBER[Math.min(4, Math.floor(q * 5.2 + h3 * .8))]; c.setXYZ(i, e[0], e[1], e[2]); }
+  // and the heavier embers: thrown out of the broken panes, falling. Some land on the wet gallery and die there, orange to red to nothing; the rest go over the rail and down past the wall
+  for (let j = 0; j < FALL; j++) { const i = SPARKS + j, h0 = hash(j * 4.3 + 1), h1 = hash(j * 6.1 + 2), h2 = hash(j * 2.9 + 3), ph = tt * (.2 + .12 * h2) + h0, run = Math.floor(ph), tau = (ph % 1) * 5, hr = hash(j * 3.3 + run * 7.1), a = hr * 6.2832;
+    if (on < .4 || h1 > (on - .3) * 1.6) { p.setXYZ(i, 0, -1e5, 0); continue; }
+    const y0 = 9 + 6 * hash(run + j * 1.7), vr = 1.5 + 8 * hash(run * 3.1 + j), r0 = 7.6, at = (s) => [Math.cos(a) * (r0 + vr * s) + wind.x * 1.6 * s * s, y0 + 4 * s - 5 * s * s, Math.sin(a) * (r0 + vr * s) + wind.z * 1.6 * s * s];
+    const sL = (4 + Math.sqrt(16 + 20 * (y0 - .3))) / 10, L = at(sL), onDeck = Math.hypot(L[0], L[2]) < 14.4; let P = at(tau), e;
+    if (onDeck && tau > sL) { const d = tau - sL; if (d > .9) { p.setXYZ(i, 0, -1e5, 0); continue; } P = [L[0], .3, L[2]]; e = EMBER[d < .2 ? 2 : d < .5 ? 3 : 4]; } else e = EMBER[Math.min(4, 1 + Math.floor(tau * .9 + (hash(j + tt * 9) < .25 ? 1 : 0)))];
+    p.setXYZ(i, P[0], P[1], P[2]); c.setXYZ(i, e[0], e[1], e[2]); }
   p.needsUpdate = c.needsUpdate = true;
 }

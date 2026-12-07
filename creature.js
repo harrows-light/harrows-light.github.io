@@ -5,7 +5,7 @@
 // Sculpted as a signed distance field (bones and muscles blended into one skin), meshed finely near the surface. Meters; it stands 3 m (10 ft) at full height.
 // makeCreature({ pose, mouth, look }) gives a Group. look: 'skin' (lit by the scene's lights), 'shadow' (black, with a wet rim of light, for backlit scenes), or a material.
 import * as T from 'three';
-import { common } from './shaders.js?v=614e9a0868';
+import { common } from './shaders.js?v=7ef96266bc';
 
 // ---- the skeleton: each joint hangs off its parent; turning a joint turns everything below it ----
 const BONES = [
@@ -325,14 +325,14 @@ void main(){ vec3 transformed=position; vec3 objectNormal=normal;
 varying vec3 vW, vN, vC; varying float vKind; uniform vec4 uLitP[3]; uniform vec3 uLitC[3]; uniform float uShade, uWetK; uniform vec3 uRim;
 float band(float v, float n){ return floor(clamp(v,0.,1.)*n+.5)/n; }
 void main(){ vec3 n=normalize(vN), V=normalize(cameraPosition-vW); if(dot(n,V)<-.2) n=-n; vec3 alb=vC; float gloss=vKind>2.5?3.:vKind>1.5?1.5:vKind>.5?.7:1.; gloss*=uWetK;
-  float fr=1.-max(dot(n,V),0.); vec3 c=light(alb,n,vW,0.), r=reflect(-V,n);
+  float fr=1.-max(dot(n,V),0.); vec3 c=light(alb,n,vW,0.), r=reflect(-V,n); c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*vec3(.94,1.,1.05),.45);          // cold flesh: it takes little color from a flame
   c+=skyBase(vec3(r.x,abs(r.y),r.z))*band(pow(fr,3.),3.)*.5*gloss;          // wet skin gives back the sky where it turns away
   c+=uKey*step(.99,dot(n,normalize(uKeyDir+V)))*.6*gloss;
-  for(int i=0;i<3;i++){ vec3 d=uLampP[i].xyz-vW; float l=length(d); d/=l; c+=uLampC[i]/(1.+pow(l/uLampP[i].w,2.))*step(.988,dot(n,normalize(d+V)))*.5*gloss; }
+  for(int i=0;i<3;i++){ vec3 d=uLampP[i].xyz-vW; float l=length(d); d/=l; c+=uLampC[i]/(1.+pow(l/uLampP[i].w,2.))*step(.996,dot(n,normalize(d+V)))*.5*gloss; }
   for(int i=0;i<3;i++){ vec3 d=uLitP[i].xyz-vW; float l=length(d); d/=l; float at=1./(1.+pow(l/uLitP[i].w,2.)), nl=dot(n,d), back=max(-dot(d,V),0.), rim=step(.58,fr)*smoothstep(-.35,.15,nl)*back;          // a light behind it runs along its edges
-    c+=uLitC[i]*at*(alb*band(max(nl,0.),3.)*1.5+(alb+.06)*rim*2.2+step(.985,dot(n,normalize(d+V)))*.6*gloss); }
+    c+=uLitC[i]*at*(alb*band(max(nl,0.),3.)*1.2+(alb+.06)*rim*2.2+step(.992,dot(n,normalize(d+V)))*.4*gloss); }
   c=mix(c,vec3(.012,.014,.018),uShade)+uRim*smoothstep(.5,.86,fr)*(.5+.5*step(.82,fr));
-  gl_FragColor=vec4(fogged(c,vW),1.); }` });
+  gl_FragColor=vec4(fogged(min(c,vec3(1.15)),vW),1.); }` });
 // a plain gray day, for looking at it outside the game
 const studio = () => ({ uTime: { value: 0 }, uCloudT: { value: 0 }, uRain: { value: 0 }, uPour: { value: 0 }, uTide: { value: 0 }, uFog: { value: 0 }, uZoom: { value: 1 }, uKindle: { value: 1 }, uDry: { value: new T.Vector4() }, uSwell: { value: new T.Vector4() }, uRun: { value: new T.Vector2() }, uSweep: { value: new T.Vector4() }, uLampP: { value: [0, 1, 2].map(() => new T.Vector4(0, 0, 0, 1)) }, uLampC: { value: [0, 1, 2].map(() => new T.Vector3()) },
   uKeyDir: { value: new T.Vector3(-.4, .7, .6).normalize() }, uKey: { value: new T.Vector3(.5, .5, .48) }, uAmb: { value: new T.Vector3(.5, .55, .58) }, uZen: { value: new T.Vector3(.2, .25, .28) }, uHor: { value: new T.Vector3(.35, .4, .42) }, uGlow: { value: new T.Vector3() }, uGlowDir: { value: new T.Vector3(0, 1, 0) } });

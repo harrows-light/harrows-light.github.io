@@ -5,7 +5,7 @@
 // Places are in the units of whatever root is added to (the island: feet, y up). Inside, the body is in meters; it stands 3 m.
 // Clips: idle stalk charge climb turn rise roar smash reach rail wheel drop (CLIPS and GAITS, below). See them at ?stage=CLIP (stage.js).
 import * as T from 'three';
-import { makeRig, rigFile } from './creature.js?v=614e9a0868';
+import { makeRig, rigFile } from './creature.js?v=7ef96266bc';
 export const STOP = 12, beastReady = () => rigFile();          // await beastReady() first, to use Blender's version of the skin (beast.bin)
 
 const D = Math.PI / 180, TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -18,9 +18,9 @@ const BALL = .21, SIDES = ['L', 'R'], SG = { L: 1, R: -1 };
 // ---- poses: degrees about x (forward is +), y (to its left is +), z, for each joint, as in creature.js; and h: how high the hips ride, px pz: how far they sit off the middle of its stance,
 // mouth (0 shut, 1 wide, 1.5 the roar), curlL curlR (fingers), look (how fixed the head is on what it watches), crane (the neck thrust forward), breath, shake, stiff (how stiff the bad leg is held),
 // footL footR (1: the foot is on the ground and the leg follows it; 0: the leg hangs free, by hip kn an), handL handR (1: the hand goes where it is sent), rx ry rz ryaw: the whole body moved from where the clip began ----
-const REST = { pelvis: [10, 0, 0], waist: [12, 0, 0], chest: [16, 0, 0], neck: [14, 0, 0], head: [-26, 0, 0], shL: [-34, 0, 9], elL: [-14, 0, 0], wrL: [0, 0, -6], shR: [-32, 0, -12], elR: [-36, 0, 0], wrR: [0, 0, 6],
+const REST = { pelvis: [14, 0, 0], waist: [14, 0, 0], chest: [18, 0, 0], neck: [14, 0, 0], head: [-26, 0, 0], shL: [-42, 0, 9], elL: [-12, 0, 0], wrL: [0, 0, -6], shR: [-40, 0, -12], elR: [-30, 0, 0], wrR: [0, 0, 6],
   hipL: [-22, 0, 3], knL: [32, 0, 0], anL: [-12, 0, 0], hipR: [-10, 0, -6], knR: [8, 0, 0], anR: [0, 0, 0],
-  h: 1.53, px: .03, pz: 0, mouth: .28, curlL: .5, curlR: .62, look: 1, crane: 10, breath: 1, shake: 0, stiff: 1, footL: 1, footR: 1, handL: 0, handR: 0, rx: 0, ry: 0, rz: 0, ryaw: 0, nod: 0, sway: 1, eyeAim: 0 };
+  h: 1.45, px: .03, pz: .02, mouth: .28, curlL: .5, curlR: .62, look: 1, crane: 10, breath: 1, shake: 0, stiff: 1, footL: 1, footR: 1, handL: 0, handR: 0, rx: 0, ry: 0, rz: 0, ryaw: 0, nod: 0, sway: 1, eyeAim: 0 };
 const KEYS = Object.keys(REST), pose = (o = {}, base = REST) => { const p = {}; for (const k of KEYS) p[k] = Array.isArray(REST[k]) ? [...(o[k] ?? base[k])] : o[k] ?? base[k]; return p; };
 const blend = (a, b, t, out = {}) => { for (const k of KEYS) { if (Array.isArray(a[k])) { const o = out[k] ??= [0, 0, 0]; for (let i = 0; i < 3; i++) o[i] = mix(a[k][i], b[k][i], t); } else out[k] = mix(a[k], b[k], t); } return out; };
 // what trails: the further a joint is from the hips, the later it does what it's told
@@ -48,13 +48,13 @@ export const CLIPS = {
   roar: clip(4.2, [[0, {}], [.55, { pelvis: [16, 0, 0], waist: [8, 0, 0], chest: [2, 0, 0], neck: [-4, 0, 0], head: [-4, 0, 0], h: 1.4, pz: -.14, shL: [-30, 0, 6], shR: [-26, 0, -8], elL: [-84, 0, 0], elR: [-90, 0, 0], curlL: .95, curlR: .95, mouth: .02, look: .7, crane: -8, breath: 0, }],
     [.68, { h: 1.38, pz: -.16, mouth: .08 }], [.9, { pelvis: [22, 0, 0], waist: [14, 0, -2], chest: [10, 4, -3], h: 1.46, pz: .2, shL: [42, 0, 52], shR: [34, 0, -40], elL: [-46, 0, 0], elR: [-60, 0, 0], wrL: [-30, 0, 0], wrR: [-26, 0, 0], curlL: .0, curlR: .08, mouth: 1.6, look: 1, crane: 34, shake: 1, head: [-26, 0, 7] }],
     [1.1, { h: 1.42, pz: .26, shL: [36, 0, 60], shR: [28, 0, -48], crane: 40 }], [2.6, { pelvis: [26, 0, 0], waist: [18, 0, -2], chest: [16, 4, -3], h: 1.36, pz: .3, shL: [26, 0, 50], shR: [22, 0, -42], crane: 44, mouth: 1.5, shake: .8 }], [3.0, { mouth: .7, shake: 0, shL: [-14, 0, 22], shR: [-12, 0, -24], elL: [-34, 0, 0], curlL: .4, curlR: .5, crane: 22, breath: 2.2, pz: .14 }, 1], [4.2, { ...REST, breath: 2 }]], { steps: [[.74, 'L', .2, .46, 8, .2, .1]], next: 'idle' }),
-  // it rears, both arms over its head, and brings its whole weight down on the thing in front of it
-  smash: clip(2.9, [[0, {}], [.22, { h: 1.44, chest: [22, 0, 0], shL: [-40, 0, 12], shR: [-36, 0, -14], mouth: .2, eyeAim: 1 }, 1], [.66, { pelvis: [-2, 0, 0], waist: [-10, 0, 0], chest: [-14, 0, 0], h: 1.71, pz: -.1, shL: [-14, 0, 164], shR: [-12, 0, -158], elL: [-58, 0, 0], elR: [-66, 0, 0], wrL: [-25, 0, 0], wrR: [-25, 0, 0], curlL: .1, curlR: .15, mouth: 1.15, crane: 0, look: .7, breath: 0, eyeAim: 1 }],
+  // it rears, both arms over its head, and brings its whole weight down on the thing in front of it (aimAt: about a meter and a half ahead, knee high)
+  smash: clip(2.7, [[0, {}], [.22, { h: 1.44, chest: [22, 0, 0], shL: [-40, 0, 12], shR: [-36, 0, -14], mouth: .2, eyeAim: 1 }, 1], [.66, { pelvis: [-2, 0, 0], waist: [-10, 0, 0], chest: [-14, 0, 0], h: 1.71, pz: -.1, shL: [-14, 0, 164], shR: [-12, 0, -158], elL: [-58, 0, 0], elR: [-66, 0, 0], wrL: [-25, 0, 0], wrR: [-25, 0, 0], curlL: .1, curlR: .15, mouth: 1.15, crane: 0, look: .7, breath: 0, eyeAim: 1 }],
     [.8, { h: 1.73, pz: -.13, shL: [-8, 0, 168], shR: [-6, 0, -162], mouth: 1.25 }], [.93, { pelvis: [30, 0, 0], waist: [22, 0, 0], chest: [20, 0, 0], h: 1.2, pz: .3, shL: [-80, 0, 12], shR: [-76, 0, -14], elL: [-12, 0, 0], elR: [-18, 0, 0], wrL: [20, 0, 0], wrR: [20, 0, 0], curlL: .7, curlR: .75, mouth: .9, handL: 1, handR: 1, look: .8, stiff: .5, crane: 14 }],
-    [1.04, { h: 1.27, pelvis: [26, 0, 0], chest: [14, 0, 0], mouth: 1.25 }, 1], [1.2, { h: 1.2, chest: [20, 0, 0], mouth: .8 }], [1.7, { h: 1.22, chest: [18, 0, 0], handL: 1, handR: 1, mouth: .45, eyeAim: 1 }], [1.95, { eyeAim: 0, handL: .9, handR: 1 }], [2.9, { ...REST, breath: 1.8 }]], { steps: [[.78, 'L', .2, .6, 6, .15, .12]], next: 'idle', tight: false }),
+    [1.04, { h: 1.27, pelvis: [26, 0, 0], chest: [14, 0, 0], mouth: 1.25 }, 1], [1.2, { h: 1.2, chest: [20, 0, 0], mouth: .8 }], [1.5, { h: 1.22, chest: [18, 0, 0], handL: 1, handR: 1, mouth: .45, eyeAim: 1 }], [1.7, { eyeAim: 0, handL: .9, handR: 1, h: 1.26 }], [2.7, { ...REST, breath: 1.8 }]], { steps: [[.78, 'L', .2, .6, 6, .15, .12]], next: 'idle', tight: false }),
   // one long hand comes for you: the shoulder first, then the elbow opens, then the wrist, and last the fingers spread, while the body leans in behind it
   reach: clip(3.4, [[0, {}], [.5, { chest: [14, 6, 0], shL: [-6, 0, 14], elL: [-50, 0, 0], curlL: .7, h: 1.54 }, 1], [1.5, { pelvis: [14, -6, 0], waist: [14, -8, 0], chest: [18, -14, -4], h: 1.46, pz: .12, px: .08, shL: [-78, 0, 16], elL: [-18, 0, 0], wrL: [-22, 0, 0], curlL: .04, handL: 1, shR: [10, 0, -16], elR: [-56, 0, 0], crane: 18, mouth: .36 }],
-    [2.4, { pelvis: [18, -8, 0], chest: [20, -16, -5], h: 1.42, pz: .18, curlL: .12, mouth: .5 }], [2.9, { curlL: .62, wrL: [10, 0, 0] }], [3.4, {}]], { hold: true }),
+    [2.4, { pelvis: [18, -8, 0], chest: [20, -16, -5], h: 1.42, pz: .18, curlL: .12, mouth: .5 }], [2.9, { curlL: .62, wrL: [10, 0, 0] }], [3.4, {}]], { hold: true, point: true }),
   // at the gallery rail, its long hands on it, bowed over to look down at you
   rail: clip(5, [[0, { pelvis: [6, 0, 0], waist: [14, 0, 0], chest: [20, 0, 0], neck: [18, 0, 0], h: 1.58, pz: -.1, shL: [-40, 0, 16], shR: [-40, 0, -16], elL: [-50, 0, 0], elR: [-50, 0, 0], wrL: [24, 0, 0], wrR: [24, 0, 0], curlL: .85, curlR: .85, handL: 1, handR: 1, crane: 22 }], [5, {}]], { loop: true, settle: false, rail: true }),
   // struck or burned, it flinches away, throws an arm across its face, and wheels round (the turn itself is made by wheel(), below)
@@ -94,7 +94,7 @@ export const GAITS = {
       o.shL = [-30 + 26 * wave(p, .06), 0, 12]; o.elL = [-30 - 16 * bump(p, .56, .3), 0, 0]; o.shR = [-22 + 8 * wave(p, .58), 0, -15]; o.elR = [-54, 0, 0];
       o.curlL = .45; o.curlR = .66; o.mouth = .34; o.nod = 5 * bump(p, .64, .07); o.crane = 20; o.look = 1; o.breath = 1.3; o.sway = 0; } },
 };
-const HOME = { L: [.19, .06, 10], R: [-.22, -.1, -20] };          // where its feet like to be when it stands: the bad leg a little behind and turned out
+const HOME = { L: [.21, .2, 12], R: [-.27, -.2, -24] };          // where its feet like to be when it stands: the bad leg a little behind and turned out
 
 const V = () => new T.Vector3(), Q = () => new T.Quaternion(), X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1);
 const eul = new T.Euler(), qe = (q, e) => q.setFromEuler(eul.set(e[0] * D, e[1] * D, e[2] * D, 'XYZ')), m4 = new T.Matrix4(), t1 = V(), t2 = V(), t3 = V(), t4 = V(), t5 = V(), q1 = Q(), q2 = Q();
@@ -200,7 +200,9 @@ export function makeBeast({ U, scale = 3.281, ground = () => 0 } = {}) {
         const c = P['curl' + s]; for (const k of [1, 2, 3]) qe(out.q['f' + k + s], [-c * 31.5 * (k === 1 ? .8 : 1.1), 0, 0]);
         // a hand sent somewhere: the arm reaches for it from the shoulder
         const to = S.grip[s] ?? S.aim, hw = P['hand' + s]; if (hw > 0 && to) { shW.copy(off['sh' + s]).applyQuaternion(qc).add(chestW); tgt.copy(to); if (!S.grip[s]) { tgt.x += SG[s] * .13 * Math.cos(out.yaw); tgt.z -= SG[s] * .13 * Math.sin(out.yaw); } tmp2.subVectors(tgt, shW); const far = tmp2.length(); if (far > UPPER + FORE + .1) tgt.copy(shW).addScaledVector(tmp2, (UPPER + FORE + .1) / far); tgt.addScaledVector(tmp2.normalize(), -.14);
-          pole.set(SG[s] * .7, .25, -.75).applyQuaternion(qc); const bend = limb(shW, tgt, pole, UPPER, FORE, qs, true); q2.copy(qc).invert().multiply(qs); out.q['sh' + s].slerp(q2, hw); out.q['el' + s].slerp(q1.setFromAxisAngle(X, bend), hw); } } }
+          pole.set(SG[s] * .7, .25, -.75).applyQuaternion(qc); const bend = limb(shW, tgt, pole, UPPER, FORE, qs, true); q2.copy(qc).invert().multiply(qs); out.q['sh' + s].slerp(q2, hw); out.q['el' + s].slerp(q1.setFromAxisAngle(X, bend), hw);
+          /* and the hand lies along its errand: fingers to the thing (or straight ahead, onto a rail or a thing under it), palm down */ const yv = S.clip.point && !S.grip[s] ? t1.subVectors(to, shW).normalize() : fwd(out.yaw, t1).setY(-.25).normalize(); yv.negate(); const zv = t2.set(0, -1, 0).addScaledVector(yv, yv.y).normalize(), xv = t3.crossVectors(yv, zv);
+          q2.setFromRotationMatrix(m4.makeBasis(xv, yv, zv)); q1.copy(qc).multiply(out.q['sh' + s]).multiply(out.q['el' + s]).invert().multiply(q2); out.q['wr' + s].slerp(q1, hw); } } }
     // -- legs --
     for (const s of SIDES) { const k = P['foot' + s], f = feet[s]; qe(out.q['hip' + s], P['hip' + s]); qe(out.q['kn' + s], P['kn' + s]); qe(out.q['an' + s], P['an' + s]); out.q['to' + s].identity(); if (k <= 0) continue;
       ankle(s, ank); hipW.copy(HIP[s]).applyQuaternion(qp).add(pw);
