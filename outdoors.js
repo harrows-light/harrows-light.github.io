@@ -1,7 +1,7 @@
 // Everything outdoors that the story needs: the dock and boathouse, the old lighthouse, Greaves's hide, and so on.
-import E from './main.js?v=db6f13412e';
-import { S, f } from './state.js?v=db6f13412e';
-import { when, SIGN } from './rooms.js?v=db6f13412e';
+import E from './main.js?v=06ad05d992';
+import { S, f } from './state.js?v=06ad05d992';
+import { when, SIGN } from './rooms.js?v=06ad05d992';
 E.reseed(729183503);          // the same dice every time, so a change indoors never moves a rock out here
 const { T, M, mat, add, box, rod, at, height, scene, tower, oil, PROP, LOOM, boulder, shard, tree, barked, W, J, CART, DROP, noise, hash, fbm, mix, ss, clamp, rr, rnd, TX, TY, U } = E, PI = Math.PI;
 let qs = 4711; const qr = (a, b) => a + (b - a) * (qs = qs * 16807 % 2147483647) / 2147483647;          // separate dice, for anything added later
