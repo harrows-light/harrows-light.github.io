@@ -5,7 +5,7 @@
 // Sculpted as a signed distance field (bones and muscles blended into one skin), meshed finely near the surface. Meters; it stands 3 m (10 ft) at full height.
 // makeCreature({ pose, mouth, look }) gives a Group. look: 'skin' (lit by the scene's lights), 'shadow' (black, with a wet rim of light, for backlit scenes), or a material.
 import * as T from 'three';
-import { common } from './shaders.js?v=0e7ee0ac8e';
+import { common } from './shaders.js?v=614e9a0868';
 
 // ---- the skeleton: each joint hangs off its parent; turning a joint turns everything below it ----
 const BONES = [
@@ -327,7 +327,7 @@ float band(float v, float n){ return floor(clamp(v,0.,1.)*n+.5)/n; }
 void main(){ vec3 n=normalize(vN), V=normalize(cameraPosition-vW); if(dot(n,V)<-.2) n=-n; vec3 alb=vC; float gloss=vKind>2.5?3.:vKind>1.5?1.5:vKind>.5?.7:1.; gloss*=uWetK;
   float fr=1.-max(dot(n,V),0.); vec3 c=light(alb,n,vW,0.), r=reflect(-V,n);
   c+=skyBase(vec3(r.x,abs(r.y),r.z))*band(pow(fr,3.),3.)*.5*gloss;          // wet skin gives back the sky where it turns away
-  c+=uKey*step(.972,dot(n,normalize(uKeyDir+V)))*.8*gloss;
+  c+=uKey*step(.99,dot(n,normalize(uKeyDir+V)))*.6*gloss;
   for(int i=0;i<3;i++){ vec3 d=uLampP[i].xyz-vW; float l=length(d); d/=l; c+=uLampC[i]/(1.+pow(l/uLampP[i].w,2.))*step(.988,dot(n,normalize(d+V)))*.5*gloss; }
   for(int i=0;i<3;i++){ vec3 d=uLitP[i].xyz-vW; float l=length(d); d/=l; float at=1./(1.+pow(l/uLitP[i].w,2.)), nl=dot(n,d), back=max(-dot(d,V),0.), rim=step(.58,fr)*smoothstep(-.35,.15,nl)*back;          // a light behind it runs along its edges
     c+=uLitC[i]*at*(alb*band(max(nl,0.),3.)*1.5+(alb+.06)*rim*2.2+step(.985,dot(n,normalize(d+V)))*.6*gloss); }

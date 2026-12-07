@@ -52,7 +52,7 @@ float tongues(vec3 p, float sd, float hgt){ float t=uT+sd; vec2 tan_=normalize(v
 vec3 room(vec3 o, vec3 d, float tin, float tout){ float k=uOn, CE=10.9, te=tout; int end=0;
   if(d.y>1e-5){ float tc=(CE-o.y)/d.y; if(tc<te){ te=tc; end=1; } } else if(d.y<-1e-5){ float tf=-o.y/d.y; if(tf<te){ te=tf; end=2; } }
   vec3 e=o+d*te, c; float pa=atan(e.z,e.x)*1.9099, rr=length(e.xz), fl=.86+.28*n2(vec2(uT*2.7,3.));
-  vec2 er=e.xz/max(rr,.01); float roll=end==1?n3(vec3(er*2.6,rr*.24-uT*1.4))*.6+n3(vec3(er*6.,rr*.5-uT*2.3)+5.)*.4:n3(vec3(e.x*.5,e.y*.17-uT*1.2,e.z*.5))*.6+n3(vec3(e.x*1.2,e.y*.4-uT*2.,e.z*1.2)+5.)*.4;          /* the room's fire rolls up the far glass, and out across the roof toward the panes */
+  vec2 er=e.xz/max(rr,.01); float roll=end==1?n3(vec3(e.xz*.42-er*.4,uT*1.3))*.6+n3(vec3(e.xz*1.05+5.,uT*2.2))*.4:n3(vec3(e.x*.5,e.y*.17-uT*1.2,e.z*.5))*.6+n3(vec3(e.x*1.2,e.y*.4-uT*2.,e.z*1.2)+5.)*.4;          /* the room's fire rolls up the far glass, and out across the roof toward the panes */
   if(end==0){            // the far side of the lantern: the hot air of the room, brightest low down, and the far bars black against it, or lit dull red while the fire is still small
     float g=(k*1.3+.16)*fl-e.y/(4.5+11.*k)*.5+(roll-.5)*.45, fw=max(fwidth(pa),1e-4);
     bool bar=fw<.2&&(abs(fract(pa+.5)-.5)<max(.05,fw*.55)||abs(e.y-5.3)<.16||abs(e.y-8.)<.16);
@@ -90,7 +90,7 @@ float flame(vec3 p){ float k=uOn, y=p.y, ly=max(y-9.,0.); vec2 c=p.xz-uWind*((.3
   float hb=max(1.-d/max(th,.001),-1.5)-1.35*pow(clamp((y-9.)/(9.+(top-18.)*tall),0.,1.6),1.5); if(hb<-.9) return -1.;
   vec3 q=vec3(c.x*.44,y*.15,c.y*.44); q.y-=uT*1.9; float n=n3(q)*.5+n3(q*2.1+vec3(0.,-uT*1.3,7.))*.3+n3(q*4.4+vec3(3.,-uT*2.2,0.))*.2;
   float seam=1.-abs(2.*n3(vec3(c.x*.8,y*.2-uT*2.4,c.y*.8)+4.)-1.); seam*=seam; seam*=seam;          /* dark seams between the licks */
-  return hb*.8+(n-.5)*(.6+.75*smoothstep(11.,34.,y))-.3*seam*seam+.02; }
+  return hb*.8+(n-.5)*(.8+.6*smoothstep(11.,34.,y))-.4*seam*seam+.03; }
 #define STEPS 30
 void main(){ vec3 o=(cameraPosition-uAt)/uS, d=normalize(vW-cameraPosition); float k=uOn, bj=bayer(gl_FragCoord.xy);
   vec2 cB=uWind*7.*k, tb=drum(vec3(o.x-cB.x,o.y,o.z-cB.y),d,11.5+9.*k); float YT=reach(k)+8.*k+2., ta=max(tb.x,0.), te=tb.y;
@@ -111,22 +111,25 @@ void main(){ vec3 o=(cameraPosition-uAt)/uS, d=normalize(vW-cameraPosition); flo
 // ---- the smoke ----
 // each billow is a ball seen from wherever we stand: lumpy, ragged at the rim, lit on the side toward the fire and soot black on the other, and it has its own depth, so they bury into one another
 const SMOKE_VS = /* glsl */`
-attribute vec2 corner; attribute vec4 rnd; uniform vec3 uAt; uniform float uS,uOn,uT,uGust; uniform vec2 uWind; varying vec2 vC; varying vec4 vI; varying vec3 vL; varying vec3 vPz;
+attribute vec2 corner; attribute vec4 rnd; uniform vec3 uAt; uniform float uS,uOn,uT,uGust; uniform vec2 uWind; varying vec2 vC; varying vec4 vI; varying vec3 vL; varying vec3 vPz; varying float vUp;
 float reach(float k){ return 10.+2.+44.*k*k; }
 void main(){ float k=uOn, q=fract(uT*(.060+.035*rnd.y)+rnd.x), top=reach(k), y0=mix(10.,11.+(top-11.)*.45,rnd.z*rnd.z), a=rnd.w*6.2832, live=step(rnd.y,.3+.7*k);
   vec2 dir=vec2(cos(a),sin(a)); float ly=max(y0-9.,0.); vec3 c=vec3(dir.x,0.,dir.y)*(8.5-6.*rnd.z)*(.5+.5*k); c.y=y0; c.xz+=uWind*((.3*ly+.008*ly*ly)*uGust);
   c.y+=(16.+78.*k)*pow(q,.7); c.xz+=uWind*((22.+120.*k)*q*q*uGust)+dir*q*(5.+13.*k)+vec2(sin(uT*.7+rnd.x*40.),cos(uT*.6+rnd.w*40.))*q*5.;
   float R=(1.3+(5.+21.*k)*pow(q,.8))*(.7+.6*rnd.w)*smoothstep(0.,.05,q)*(1.-smoothstep(.86,1.,q))*live;
-  vec3 F=vec3(uWind.x,0.,uWind.y)*3.*k+vec3(0.,11.+(top-11.)*.28,0.), to=F-c; float D=22.+34.*k; vI=vec4(R*uS,q,rnd.x*61.,(.25+.9*k)/(1.+dot(to,to)/(D*D)));
-  vL=mat3(viewMatrix)*normalize(to); vC=corner; vec4 mv=viewMatrix*vec4(c*uS+uAt,1.); vPz=vec3(projectionMatrix[2][2],projectionMatrix[3][2],mv.z); mv.xy+=corner*R*uS; gl_Position=projectionMatrix*mv; }`;
+  vec3 F=vec3(uWind.x,0.,uWind.y)*3.*k+vec3(0.,11.+(top-11.)*.28,0.), to=F-c; float D=11.+20.*k; vI=vec4(R*uS,q,rnd.x*61.,(.25+.9*k)/(1.+dot(to,to)/(D*D)));
+  vL=mat3(viewMatrix)*normalize(to); vC=corner; vUp=normalize(c*uS+uAt-cameraPosition).y; vec4 mv=viewMatrix*vec4(c*uS+uAt,1.); vPz=vec3(projectionMatrix[2][2],projectionMatrix[3][2],mv.z); mv.xy+=corner*R*uS; gl_Position=projectionMatrix*mv; }`;
 const SMOKE_FS = /* glsl */`
-precision highp float; uniform float uT; varying vec2 vC; varying vec4 vI; varying vec3 vL; varying vec3 vPz;
+precision highp float; uniform float uT; uniform vec3 uHor,uZen; varying vec2 vC; varying vec4 vI; varying vec3 vL; varying vec3 vPz; varying float vUp;
 ${NOISE}
 void main(){ float sd=vI.z, t=uT*.55; vec2 u=vC*2.3+sd+vec2(0.,t); float rag=n2(u)*.6+n2(u*2.4+7.)*.4, dd=length(vC)+(rag-.5)*.55; if(dd>.98) discard;
   float z=sqrt(max(1.-dd*dd,0.)), e=.22; vec2 g=vec2(n2(u*1.3+vec2(e,0.))-n2(u*1.3-vec2(e,0.)),n2(u*1.3+vec2(0.,e))-n2(u*1.3-vec2(0.,e)));
-  vec3 n=normalize(vec3(vC-g*1.9,z+.18)); float l=max(dot(n,normalize(vL)),0.)*vI.w*1.5+vI.w*.12+(rag-.5)*.05+(bayer(gl_FragCoord.xy)-.5)*.02;
-  vec3 c=l<.035?vec3(.032,.030,.032):l<.085?vec3(.066,.056,.054):l<.16?vec3(.125,.085,.068):l<.27?vec3(.215,.115,.07):l<.42?vec3(.35,.15,.065):l<.62?vec3(.52,.22,.075):l<.86?vec3(.70,.32,.10):vec3(.86,.44,.14);
-  float zv=vPz.z+z*vI.x*.8; gl_FragDepth=clamp((vPz.x*zv+vPz.y)/(-zv)*.5+.5,0.,1.); if((murk(-zv)-.35)*1.5>bayer(gl_FragCoord.xy+2.)) discard; gl_FragColor=vec4(c,0.); }`;
+  vec3 n=normalize(vec3(vC-g*1.9,z+.18)); float l=max(dot(n,normalize(vL)),0.)*vI.w*1.7+vI.w*.07+(rag-.5)*.05+(bayer(gl_FragCoord.xy)-.5)*.02;
+  float zv=vPz.z+z*vI.x*.8, f=murk(length(vec3(vC*vI.x,zv))); gl_FragDepth=clamp((vPz.x*zv+vPz.y)/(-zv)*.5+.5,0.,1.);
+  // where the fire lights it, it is the fire's own color, kept as flame is; the rest is soot and goes through the last pass like the island, sinking into the murk as the tower does
+  if(l>.2){ vec3 c=l<.32?vec3(.20,.07,.045):l<.48?vec3(.31,.105,.05):l<.68?vec3(.46,.16,.06):l<.92?vec3(.62,.24,.075):vec3(.80,.36,.10); gl_FragColor=vec4(c*mix(vec3(1.),vec3(.7,.42,.28),f*f),0.); return; }
+  vec3 c=l<.04?vec3(.030,.028,.030):l<.1?vec3(.062,.052,.050):vec3(.12,.075,.058);
+  gl_FragColor=vec4(mix(c,mix(uHor,uZen,1.-exp(-clamp(vUp,0.,1.)*4.5)),f*.5),1.); }`;
 // sparks: single hot dots; and the glow of it all on the rain and murk round the lantern, laid on what is already drawn and left to the last pass to cut into the game's colors
 const SPARK_VS = /* glsl */`attribute vec3 color; uniform float uFog; varying vec3 vCol; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); vCol=color*(1.-.5*(1.-exp(-pow(length(mv.xyz)*uFog,1.25)))); gl_PointSize=-mv.z<60.?2.:1.; gl_Position=projectionMatrix*mv; }`;
 const SPARK_FS = /* glsl */`varying vec3 vCol; void main(){ gl_FragColor=vec4(vCol,0.); }`;
@@ -134,8 +137,8 @@ const GLOW_VS = /* glsl */`uniform vec3 uAt; uniform float uS,uOn,uFog; varying 
 const GLOW_FS = /* glsl */`uniform float uOn,uT; varying vec3 vC; void main(){ float r=length(vC.xy*vec2(1.,.8)); if(r>1.) discard; float fl=.9+.1*sin(uT*17.)+.08*sin(uT*7.3), g=pow(1.-r,2.4)*(.05+.2*uOn)*fl*vC.z; gl_FragColor=vec4(vec3(1.,.36,.10)*g,1.); }`;
 
 let group = null, sparks = null, SH = null, stepT = 0; const SPARKS = 150, FORCE = new URLSearchParams(location.search).get('kindle');          // ?kindle=.3 holds the fire that far along, for looking at it
-const U = { uAt: { value: new T.Vector3() }, uS: { value: 1 }, uOn: { value: 0 }, uT: { value: 0 }, uGust: { value: 1 }, uWind: { value: new T.Vector2(1, .3) }, uFog: { value: 0 } };
-function build(scene) { group = new T.Group(); scene.add(group); scene.traverse((o) => { if (!SH && o.material?.uniforms?.uFog) SH = o.material.uniforms; }); if (SH) U.uFog = SH.uFog;          // the same murk the island is drawn through
+const U = { uAt: { value: new T.Vector3() }, uS: { value: 1 }, uOn: { value: 0 }, uT: { value: 0 }, uGust: { value: 1 }, uWind: { value: new T.Vector2(1, .3) }, uFog: { value: 0 }, uHor: { value: new T.Vector3() }, uZen: { value: new T.Vector3() } };
+function build(scene) { group = new T.Group(); scene.add(group); scene.traverse((o) => { if (!SH && o.material?.uniforms?.uFog) SH = o.material.uniforms; }); if (SH) { U.uFog = SH.uFog; U.uHor = SH.uHor ?? U.uHor; U.uZen = SH.uZen ?? U.uZen; }          // the same murk the island is drawn through
   const free = (o, order) => { o.frustumCulled = false; o.renderOrder = order; group.add(o); return o; };
   // the smoke
   { const n = 110, corner = new Float32Array(n * 8), rnd = new Float32Array(n * 16), idx = []; for (let i = 0; i < n; i++) { [-1, -1, 1, -1, 1, 1, -1, 1].forEach((v, j) => { corner[i * 8 + j] = v; }); for (let j = 0; j < 4; j++) rnd.set([hash(i * 3.7 + 1), (i + .5) / n, hash(i * 9.1 + 5), hash(i * 5.3 + 2)], i * 16 + j * 4); idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); }
