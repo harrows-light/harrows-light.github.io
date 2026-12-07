@@ -1,5 +1,5 @@
 // Real recordings, all public domain (see art/sounds.py), run through an old arcade machine's poor hearing. The sounds made in code below them are for the moment before they've loaded, and for the music. Atmosphere and music each have their own volume.
-import { CUTS, LOOPS } from './cuts.js?v=ba7639660d';
+import { CUTS, LOOPS } from './cuts.js?v=1fee75d4e9';
 let A, air, score, fxBus, noiseBuf, verb; const L = {}, vol = { air: .8, music: .55, off: false }, rnd = (a, b) => a + Math.random() * (b - a);
 const gain = (v, to) => { const g = A.createGain(); g.gain.value = v; g.connect(to); return g; };
 const filt = (type, f, q, to) => { const b = A.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
@@ -15,6 +15,7 @@ export function start() {
   L.sea = gain(0, L.muffle); L.seaF = filt('lowpass', 480, .5, L.sea); bed(L.seaF, .5); L.fire = gain(0, air); bed(filt('bandpass', 240, .6, L.fire), .4); L.cave = gain(0, air); bed(filt('lowpass', 110, 3, L.cave), .3);
   setInterval(weather, 250); setInterval(music, 900); setInterval(pulse, 250); weather(); tape();
 }
+export const ctx = () => A;          // the tour's pause stops the sound too
 export const setVolume = (k, v) => { vol[k] = v; if (A) (k === 'air' ? air : score).gain.setTargetAtTime(v, A.currentTime, .1); }, volumes = vol;
 // ---- atmosphere ----
 let kindleAt = -99; const now = { out: 1, rain: 0, wind: .3, sea: .5, hush: 1, fire: 0, cave: 0, drip: 0, ship: 0, works: 0, gale: 0, roar: 0, timbers: 0, surge: 0, under: 0, mood: 'calm' }; export const ambience = (o) => Object.assign(now, o);
