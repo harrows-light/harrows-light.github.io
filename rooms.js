@@ -1,8 +1,8 @@
 // Every indoor scene, built from simple shapes and drawn through the same pixel shader as the island.
 // Feet, measured from the middle of each floor. East is +x, up is +y, south is +z.
-import E from './main.js?v=25e0706bc4';
-import { S, f } from './state.js?v=25e0706bc4';
-import { mapCanvas } from './carving.js?v=25e0706bc4';
+import E from './main.js?v=7e3c26ea25';
+import { S, f } from './state.js?v=7e3c26ea25';
+import { mapCanvas } from './carving.js?v=7e3c26ea25';
 const { T, M, mat, add, rod, inside, rnd, rr, noise, fbm, boulder, shard, rooms, PROP } = E, PI = Math.PI;
 const conds = []; export const when = (o, fn) => { conds.push([o, fn]); return o; }, refresh = () => { for (const [o, fn] of conds) o.visible = !!fn(); for (const s of swings) { s.goal = s.fn() ? 1 : 0; if (s.v == null || !E.here) { s.v = s.goal; s.set(s.o, s.v); } } };
 // things that move between two states swing there, on their hinges, instead of jumping: set(o, k) puts o at k, from 0 to 1
@@ -467,10 +467,10 @@ new Room('wheelhouse', { open: .9, hush: .7 }, (R) => { ship(R); const w = paint
   const oak = mat('WOOD', [.36, .245, .155]), wh = R.group(-4, 3.4, 0, PI / 2); panel(R, 1, 3.1, 1.5, w, -4.95, 1.6, 0); R.box(1.2, .18, 1.7, tr, -4.95, 3.2, 0); R.rod([-5, 3.4, 0], [-3.8, 3.4, 0], .14, M.iron); R.ring(1.5, .1, oak, 0, 0, 0, null, wh); R.ring(1.5, .05, M.brass, 0, 0, .08, null, wh); R.ring(.42, .12, oak, 0, 0, 0, null, wh); R.cyl(.3, .3, .34, M.brass, 0, 0, 0, [PI / 2, 0, 0], wh);
   for (let i = 0; i < 8; i++) { const a = i * PI / 4 + PI / 8, P = (r) => [Math.cos(a) * r, Math.sin(a) * r, 0]; R.rod(P(.3), P(1.5), .06, oak, wh); R.rod(P(1.55), P(1.75), .05, oak, wh); R.rod(P(1.75), P(2.05), .085, oak, wh, .06); }
   // the skipper, from behind. His chest is against the rim, his arms are over it, and his head hangs down in front.
-  const c = when(R.group(0, 0, 0), () => !f('b_skipper')), T1 = [.25, .225, .145], coat = mat('OILSKIN', T1, { double: true }), boot = G([.09, .095, .09]), skin = G([.40, .42, .40]);
-  loft(R, [[-2.62, 1.75, 0, 1.02, .66], [-2.72, 2.3, 0, .92, .60], [-2.88, 2.9, 0, .80, .52], [-3.02, 3.5, 0, .82, .50], [-3.14, 4.1, 0, .95, .50], [-3.26, 4.62, 0, 1.02, .46], [-3.42, 4.98, 0, .80, .38], [-3.62, 5.18, 0, .40, .28], [-3.76, 5.26, 0, .24, .20]], mat('TORN', T1, { double: true }), c, 36);
+  const c = when(R.group(0, 0, 0), () => !f('b_skipper')), T1 = [.40, .29, .135],          /* the same ochre oilskin he wears in the window's picture (Dallin: his back must match) */ coat = mat('OILSKIN', T1, { double: true }), boot = G([.09, .095, .09]), skin = G([.40, .42, .40]);
+  loft(R, [[-2.62, 1.75, 0, 1.02, .66], [-2.72, 2.3, 0, .92, .60], [-2.88, 2.9, 0, .80, .52], [-3.02, 3.5, 0, .82, .50], [-3.14, 4.1, 0, .95, .50], [-3.26, 4.62, 0, 1.02, .46], [-3.42, 4.98, 0, .80, .38], [-3.62, 5.18, 0, .40, .28], [-3.76, 5.26, 0, .24, .20]], coat, c, 36);
   for (const s of [-1, 1]) { tube([[-3.2, 4.45, s * .70], [-3.42, 4.76, s * .88], [-3.95, 4.86, s * 1.06], [-4.4, 4.55, s * 1.14], [-4.5, 3.9, s * 1.1], [-4.5, 3.3, s * 1.04]], .24, coat, c, 22); R.ring(.27, .06, coat, -4.5, 3.36, s * 1.04, [PI / 2, 0, 0], c); R.ball(.17, skin, -4.5, 3.12, s * 1.04, [.7, 1.2, 1], c); for (let i = 0; i < 4; i++) R.rod([-4.5, 3, s * 1.04 - .12 + i * .08], [-4.44, 2.62 + (i % 3) * .05, s * 1.04 - .14 + i * .09], .035, skin, c); }
-  R.ring(.34, .11, coat, -3.72, 5.26, 0, [PI / 2, .7, 0], c); R.ball(.42, G([.30, .29, .26]), -4.2, 5.48, .06, [1.05, .95, .92], c); R.ball(.46, G([.10, .115, .135]), -4.24, 5.6, .06, [1.02, .86, .96], c); R.ring(.43, .075, G([.085, .095, .11]), -4.16, 5.46, .06, [PI / 2, .35, 0], c);
+  R.ring(.34, .11, coat, -3.72, 5.26, 0, [PI / 2, .7, 0], c); R.ball(.42, G([.30, .29, .26]), -4.2, 5.48, .06, [1.05, .95, .92], c); R.ball(.46, coat, -4.24, 5.6, .06, [1.02, .86, .96], c); R.ring(.5, .09, coat, -4.16, 5.44, .06, [PI / 2, .35, 0], c);          // his sou'wester, oilskin like the coat
   for (const s of [-.45, .45]) { tube([[-2.75, 2.3, s], [-3.2, 1.6, s * 1.1], [-2.7, .9, s * 1.25], [-2.2, .45, s * 1.35]], .34, boot, c); R.ball(.34, boot, -1.95, .36, s * 1.4, [1.2, .7, .8], c); R.box(.5, .12, .5, M.black, -1.5, .5, s * 1.42, [0, 0, .9], c); }
   stain(R, 4.6, 3.6, -1.6, .17, .5, [-PI / 2, 0, .4]); stain(R, 1.6, 1.1, 1.2, .17, 1.8, [-PI / 2, 0, 2]); stain(R, 1, .8, 3, .17, 2.4, [-PI / 2, 0, 1]);
   // what he steered by
