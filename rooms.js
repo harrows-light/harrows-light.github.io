@@ -1,8 +1,8 @@
 // Every indoor scene, built from simple shapes and drawn through the same pixel shader as the island.
 // Feet, measured from the middle of each floor. East is +x, up is +y, south is +z.
-import E from './main.js?v=1f387e6fe5';
-import { S, f } from './state.js?v=1f387e6fe5';
-import { mapCanvas } from './carving.js?v=1f387e6fe5';
+import E from './main.js?v=59df3b6e60';
+import { S, f } from './state.js?v=59df3b6e60';
+import { mapCanvas } from './carving.js?v=59df3b6e60';
 const { T, M, mat, add, rod, inside, rnd, rr, noise, fbm, boulder, shard, rooms, PROP } = E, PI = Math.PI;
 const conds = []; export const when = (o, fn) => { conds.push([o, fn]); return o; }, refresh = () => { for (const [o, fn] of conds) o.visible = !!fn(); for (const s of swings) { s.goal = s.fn() ? 1 : 0; if (s.v == null || !E.here) { s.v = s.goal; s.set(s.o, s.v); } } };
 // things that move between two states swing there, on their hinges, instead of jumping: set(o, k) puts o at k, from 0 to 1
@@ -84,7 +84,7 @@ const souwester = (R, x, y, z, tint, p) => { const g = R.group(x, y, z, 0, p), m
 // an opening onto the tower's winding stairs
 const stairway = (R, x, z, w = 4.4, h = 7.8, o = {}) => { const g = R.group(x, 0, z, Math.atan2(-x, -z)), wall = block(o.tint ?? [.33, .345, .33]); for (const s of [-1, 1]) { R.wall(1.3, h + 4, 8, wall, s * (w / 2 + .65), h / 2 + 2, -3.9, g); R.wall(.7, h, 1.1, block([.43, .44, .41]), s * (w / 2 + .05), h / 2, .25, g); } R.wall(w + 1.5, 1, 1.1, block([.43, .44, .41]), 0, h + .45, .25, g); R.wall(w + 2, 8, .4, M.black, 0, h + 1, -7.6, g); if (o.both) {          /* a landing in the stairwell: the treads climb away on one side and go down to the floor below on the other, past a stone newel (Dallin: where are the stairs from below?) */
     const hw = w / 2 - .12; for (let i = 0; i < 11; i++) R.wall(hw, .62, 1.05, block([.42, .425, .395]), -w / 4, .31 + i * .6, -.5 - i * .72, g); for (let i = 0; i < 7; i++) R.wall(hw, .6, 1, block([.40, .405, .38]), w / 4, -.35 - i * .6, -.4 - i * .95, g);
-    R.wall(.36, h + 4.4, 7.4, block([.38, .39, .37]), 0, h / 2 - 2.2, -4.1, g); R.box(w / 2 + 1, .4, 8, M.black, -w / 4 - .5, -.2, -4, null, g); R.box(w / 2 + 1, .4, 8, M.black, w / 4 + .5, -4.4, -4, null, g); R.wall(w / 2, 13, .4, block([.31, .32, .3]), w / 4, 1.5, -6.9, g); R.stairDown = [w / 4, -3.6, -5.6]; R.stairG = g; return g; }
+    R.wall(.36, h + 4.4, 7.4, block([.38, .39, .37]), 0, h / 2 - 2.2, -4.1, g); R.box(w / 2 + 1, .4, 8, M.black, -w / 4 - .5, -.2, -4, null, g); R.box(w / 2 + 1, .4, 8, M.black, w / 4 + .5, -4.4, -4, null, g); R.wall(w / 2, 13, .4, block([.31, .32, .3]), w / 4, 1.5, -6.9, g); R.stairDown = [w / 4, -3.6, -5.6]; R.stairG = g; R.stairW = w; return g; }
   if (o.down) { for (let i = 0; i < 6; i++) R.wall(w, .6, 1, block([.40, .405, .38]), 0, -.35 - i * .6, -.4 - i * .95, g); R.box(w, 12, .3, M.black, 0, 2, -6.6, null, g); } else for (let i = 0; i < 11; i++) { const t = R.wall(w, .62, 1.05, block([.42, .425, .395]), 0, .31 + i * .6, -.5 - i * .72, g); t.rotation.y = 0; } R.box(w + 2, .4, 8, M.black, 0, o.down ? -3.8 : -.2, -4, null, g); return g; };
 const CHIM = G([.33, .375, .365]); let qn = 7; const q1 = (a = 0, b = 1) => { const v = Math.sin(++qn * 78.233) * 43758.5453; return a + (b - a) * (v - Math.floor(v)); };          // its own dice, so a change in here never moves a tree outdoors
 // a rough block: split from the rock, not sawn
@@ -232,7 +232,7 @@ new Room('kitchen', { open: .5, up: 17 }, (R) => { R.round(12.2, 9.4, paint([.54
 
 // ---------- Keeper's Room ----------
 new Room('keeper', { open: .4, up: 28 }, (R) => { R.round(11.8, 9.4, paint([.40, .455, .455], [.30, .245, .19], 3.2, true), true, [[3.5, 11.2, 4, 7.4]]); R.window('E');
-  stairway(R, 3.5, 11.2, 4, 7.4, { both: true });
+  stairway(R, 3.5, 11.2, 6.4, 7.4, { both: true })          /* wide, for a wide landing (Dallin) */;
   // an iron bedstead, the head toward the window wall, left as he got out of it
   const b = R.group(-.2, 0, -8, -PI / 2), wool = mat('FLAT', [.30, .285, .25], { double: true }), tick = G([.50, .48, .42]); R.box(4.1, .25, 7.4, M.iron, 0, 1.55, 0, null, b); for (const x of [-2.05, 2.05]) { R.rod([x, 0, -3.75], [x, 5.1, -3.75], .12, M.iron, b); R.rod([x, 0, 3.75], [x, 3.9, 3.75], .12, M.iron, b); R.ball(.2, M.brass, x, 5.25, -3.75, [1, 1, 1], b); R.ball(.2, M.brass, x, 4.05, 3.75, [1, 1, 1], b); } for (const [z, y] of [[-3.75, 4.9], [3.75, 3.6]]) { R.rod([-2.05, y, z], [2.05, y, z], .09, M.iron, b); R.rod([-2.05, 2, z], [2.05, 2, z], .08, M.iron, b); for (let i = -3; i < 4; i++) R.rod([i * .52, 2, z], [i * .52, y, z], .05, M.iron, b); }
   { const m = R.box(4, .8, 7.1, tick, 0, 2.1, 0, null, b); for (let i = -3; i <= 3; i++) R.box(.07, .81, 7.12, G([.25, .28, .30]), i * .55, 2.1, 0, null, b);
