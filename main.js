@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=6b7cf2df49';
+import * as S from './shaders.js?v=430f6456e4';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=6b7cf2df49')).json();
+const W = await (await fetch('world.json?v=430f6456e4')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
@@ -350,7 +350,8 @@ const tower = new T.Group(), oil = new T.Group(); scene.add(tower, oil);
   W.windows.forEach((w, i) => { if (w !== 'all') for (const d of w.split(' ')) { const first = i === 0, o = opening(i === 0 && d === 'E' ? [.86, .51] : DIR[d], W.floors[i] + 3.2, i === 4 ? 2 : 2.4, i === 4 ? 2 : 4, first ? M.glass : M.slate); if (first) PROP.groundWindow = o; else box(.14, 3.6, 1.2, M.glass, 0, 0, .06, o); } });
   const door = opening(DIR.E, .4, 4, 7.4, M.glass), leaf = box(2, 6.8, .25, M.wood, 1.1, -.2, .7, door); leaf.rotation.set(.1, .5, -.14); opening(DIR.N, W.floors[3] + 3.2, 2.2, 3.6, M.glass);
   const ring = (r0, r1, y, h, m = M.slate) => { const o = add(new T.CylinderGeometry(r1, r0, h, 40), m, tower); o.position.y = y; return o; };
-  ring(R1 + .3, 14.2, H - 1.6, 2.2, M.tower); ring(14.8, 14.8, H - .2, .7, mat('PLATES', undefined, { dado: 1 }));
+  ring(R1 + .3, R1 + 1.6, H - 1.2, 1.4, M.tower); ring(14.8, 14.8, H - .2, .7, mat('PLATES', undefined, { dado: 1 })); add(new T.RingGeometry(R1, 14.8, 40).rotateX(Math.PI / 2), mat('PLATES', undefined, { double: true }), tower).position.y = H - .56;          // the gallery deck, a thin iron floor on its brackets, the way they were cast for these towers (Dallin: the top looked wrong from below, a smooth mushroom)
+  for (let i = 0; i < 24; i++) { const a = (i + .5) / 24 * 6.2832, c = Math.cos(a), s = Math.sin(a), at = (r, y) => [c * r, y, s * r]; rod(at(R1 - .2, H - .7), at(14.4, H - .7), .32, M.iron, tower); rod(at(R1 - .2, H - 5.2), at(13.9, H - .8), .26, M.iron, tower); rod(at(R1 - .2, H - 3), at(11.6, H - 1.6), .14, M.iron, tower); }          // two dozen cast-iron brackets, each a beam and a strut down to the wall
   for (let i = 0; i < 28; i++) { const a = i / 28 * 6.2832, b = (i + 1) / 28 * 6.2832, s = (t, y, r = 14.3) => [Math.cos(t) * r, y, Math.sin(t) * r]; if (Math.abs(a - Math.PI) < .42) { if (i % 2) rod(s(a, H), s(a, H + 2.2, 16), .13, M.iron, tower); continue; } rod(s(a, H), s(a, H + 3.6), .15, M.iron, tower); for (const y of [1.8, 3.6]) rod(s(a, H + y), s(b, H + y), .11, M.iron, tower); }   // torn open on the west side
   ring(7.6, 7.6, H + 1.4, 2.6, M.dark); ring(7, 7, H + 6.6, 8, M.glass); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832, c = Math.cos(a) * 7.1, s = Math.sin(a) * 7.1; rod([c, H + 2.6, s], [c, H + 10.6, s], .17, M.iron, tower); } for (const y of [5.3, 8]) { const t = add(new T.TorusGeometry(7.1, .12, 4, 24), M.iron, tower); t.rotation.x = Math.PI / 2; t.position.y = H + y; }
   ring(8.3, 8.1, H + 10.9, .8); add(new T.LatheGeometry([[8.2, 0], [7.1, 2], [4.9, 3.9], [2, 5.1], [1, 5.4], [1, 6.6], [0, 7.2]].map((v) => new T.Vector2(...v)), 24), M.slate, tower).position.y = H + 11.2; rod([0, H + 18, 0], [0, H + 23, 0], .12, M.iron, tower);
@@ -481,5 +482,5 @@ function frame(now) {
   if (PERF && ++PERF.n % 60 === 0) { console.log(`PERF ${E.here}: ${(PERF.ms / 60).toFixed(2)} ms a frame, ${PERF.calls} draw calls, ${PERF.tris} triangles, ${gl.info.memory.geometries} geometries`); PERF.ms = 0; }
   if (++frames, now - since > 1000) { E.fps = Math.round(frames * 1000 / (now - since)); frames = 0; since = now; }
 }
-Object.assign(E, { posts: pathPosts, reach, depth, dots, reseed: (v) => { seed = v; }, lantern, WOODS, ROCKS, seaOf, T, U, M, S, W, P, J, TX, TY, LOOM, TALL, TRAILS, VIEWS, V2, PROP, ART, CART, DROP, PALETTE, scene, inside, cam, tower, oil, painted, mat, add, box, rod, at, height, onLand, boulder, shard, tree, barked, noise, fbm, hash, rnd, rr, mix, ss, clamp, been, walked, look, go, arrows, under, screen, place, label, drawMap, setTime, row, tideAt, rising, clockText, fit, stage, q, $, DOWN, start() { fit(); requestAnimationFrame(frame); } });
+Object.assign(E, { gl, posts: pathPosts, reach, depth, dots, reseed: (v) => { seed = v; }, lantern, WOODS, ROCKS, seaOf, T, U, M, S, W, P, J, TX, TY, LOOM, TALL, TRAILS, VIEWS, V2, PROP, ART, CART, DROP, PALETTE, scene, inside, cam, tower, oil, painted, mat, add, box, rod, at, height, onLand, boulder, shard, tree, barked, noise, fbm, hash, rnd, rr, mix, ss, clamp, been, walked, look, go, arrows, under, screen, place, label, drawMap, setTime, row, tideAt, rising, clockText, fit, stage, q, $, DOWN, start() { fit(); requestAnimationFrame(frame); } });
 export default E;
