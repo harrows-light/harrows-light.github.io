@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=95a1c19cdd';
+import * as S from './shaders.js?v=25d1bf8c54';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=95a1c19cdd')).json();
+const W = await (await fetch('world.json?v=25d1bf8c54')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
@@ -135,7 +135,7 @@ const lands = {}; function land(k) {
   for (const i in lands) lands[i].visible = i == k;
 }
 
-const SEA = { uLand: { value: null }, uLandBox: { value: new T.Vector4() } }, depths = {}, COASTS = { east: [420, -800, 600, 1000], south: [-60, 640, 700, 700], point: [560, 440, 700, 700], west: [-1200, 0, 700, 700], north: [-460, -1350, 900, 900] };   // scene x, z, width, depth
+const SEA = { uLand: { value: null }, uLandBox: { value: new T.Vector4() } }, depths = {}, COASTS = { east: [420, -800, 600, 1000], south: [-60, 440, 1320, 900], point: [560, 440, 700, 700], west: [-1200, 0, 700, 700], north: [-460, -1350, 900, 900] };   // scene x, z, width, depth
 function coast(k) { // worked out the first time each coast is seen
   if (!depths[k]) { const n = 320, b = COASTS[k], data = new Uint16Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) data[j * n + i] = T.DataUtils.toHalfFloat(height(b[0] + (i + .5) / n * b[2], -(b[1] + (j + .5) / n * b[3]))); const t = depths[k] = new T.DataTexture(data, n, n, T.RedFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; }
   SEA.uLand.value = depths[k]; SEA.uLandBox.value.set(...COASTS[k]);
