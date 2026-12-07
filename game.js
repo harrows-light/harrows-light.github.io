@@ -1,16 +1,16 @@
 // The game around the pictures: thoughts, items, time, weather, nights, saving, and the title screen.
-import { flame } from './flame.js?v=593366ab68';
-import E from './main.js?v=593366ab68';
-import { S, f, set, has, fresh, load } from './state.js?v=593366ab68';
-import { refresh, animate, placeAll } from './rooms.js?v=593366ab68';
-import './outdoors.js?v=593366ab68';
-import * as panels from './panels.js?v=593366ab68';
-import * as snd from './sound.js?v=593366ab68';
-import * as water from './wash.js?v=593366ab68';
-import * as crow from './crow.js?v=593366ab68';
-import * as fire from './fire.js?v=593366ab68'; import { shot as cine, hold as steady } from './cine.js?v=593366ab68'; import { makeCreature } from './creature.js?v=593366ab68';
-import { DOCS, ITEMS, READ, today } from './docs.js?v=593366ab68';
-import story, { STEPS, SPENT, weather } from './story.js?v=593366ab68';
+import { flame } from './flame.js?v=0bd32f102d';
+import E from './main.js?v=0bd32f102d';
+import { S, f, set, has, fresh, load } from './state.js?v=0bd32f102d';
+import { refresh, animate, placeAll } from './rooms.js?v=0bd32f102d';
+import './outdoors.js?v=0bd32f102d';
+import * as panels from './panels.js?v=0bd32f102d';
+import * as snd from './sound.js?v=0bd32f102d';
+import * as water from './wash.js?v=0bd32f102d';
+import * as crow from './crow.js?v=0bd32f102d';
+import * as fire from './fire.js?v=0bd32f102d'; import { shot as cine, hold as steady } from './cine.js?v=0bd32f102d'; import { makeCreature } from './creature.js?v=0bd32f102d';
+import { DOCS, ITEMS, READ, today } from './docs.js?v=0bd32f102d';
+import story, { STEPS, SPENT, weather } from './story.js?v=0bd32f102d';
 const { $, q, U, VIEWS, PROP, rooms, T, cam, clamp, ss, mix } = E, fx = snd.fx, ui = $('ui'), sleep = (ms) => new Promise((r) => setTimeout(r, G.fast ? Math.min(ms, 4) : ms));
 let busy = 0, held = null, queue = [], onEmpty = [], playing = false, tempLight = 0, lineDone = null, cp = null, lastPoke = 0, clockT = 0, crossT = 0, save = null;
 
@@ -432,14 +432,29 @@ const herLights = () => { const W = 320, H = 180, c = Object.assign(document.cre
     if (!rain) { dot(px, py - sep, '#fff6d8', '#8a8470', big); const red = u > .45, side = red ? px - 1 - Math.round(u * 2) : px + 2 - Math.round(u * 3); dot(side, py, red ? '#ff7a55' : '#8ff0a8', red ? '#7a2a1a' : '#2a6a3e', big); if (u > .3 && u < .6) dot(side + 3, py, '#8ff0a8', '#2a6a3e', 0); }          // for a few frames as she comes round, both: she's head on
     f++; setTimeout(draw, STOP); }; draw();
   return { stop() { on = false; c.remove(); } }; };
+/* looking down the stairs (REHAUL-AUDIT 11): I turn from the sea to the door and look in and down through the stair opening: black, the treads going round and down. Each floor lights for a held frame as it passes a window slit or the stove's glow, and there's a shape going past, bigger each time. Then the opening is full. Drawn by hand. */
+const stairWell = () => { const W = 320, H = 180, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'), BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], cx = 166, cy = 104;
+  c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:6'; $('ui').append(c);
+  const R = (k) => 150 * Math.pow(.58, k);          // the edge of the opening, then each floor further down
+  const base = (lit = -1) => { x.fillStyle = '#020203'; x.fillRect(0, 0, W, H);
+    for (let k = 0; k < 6; k++) { const r = R(k), r2 = R(k + 1), warm = k === lit; for (let a = 0; a < 6.283; a += .012) { const turns = a / 6.283, rr = r2 + (r - r2) * turns, px = Math.round(cx + Math.cos(a + k * 1.3) * rr), py = Math.round(cy + Math.sin(a + k * 1.3) * rr * .62); if ((Math.floor(a / .21) + k) % 2) continue; x.fillStyle = warm ? (BAY[(py % 4) * 4 + (px % 4)] > 6 ? '#e08a36' : '#7a3c16') : k === 0 ? '#2a2420' : '#141112'; x.fillRect(px, py, 2, 1); } }          // the treads, round and down, each floor a turn of them
+    x.fillStyle = '#3a3026'; for (let a = 0; a < 6.283; a += .01) x.fillRect(Math.round(cx + Math.cos(a) * 152), Math.round(cy + Math.sin(a) * 94), 2, 2);          // the rim of the opening, in what light there is
+    x.fillStyle = '#0a0807'; x.fillRect(0, 0, 24, H); x.fillRect(W - 24, 0, 24, H); x.fillRect(0, 0, W, 8);          // the door frame round it all
+  };
+  const shape = (k, s) => { const r = R(k) * s, sx = cx + Math.cos(k * 1.3 + 2.2) * R(k) * .7, sy = cy + Math.sin(k * 1.3 + 2.2) * R(k) * .45; x.fillStyle = '#000000'; for (let yy = -r * .6; yy < r * .6; yy++) { const w = Math.sqrt(Math.max(0, 1 - (yy / (r * .6)) ** 2)) * r * .55; x.fillRect(Math.round(sx - w), Math.round(sy + yy), Math.round(w * 2), 1); } x.fillRect(Math.round(sx + r * .3), Math.round(sy - r * .7), Math.round(r * .32), Math.round(r * .36)); x.fillStyle = '#e08a36'; x.fillRect(Math.round(sx - r * .55), Math.round(sy - r * .05), 1, Math.round(r * .5)); };          // hunched, on all fours, a rim of the light on one flank
+  base();
+  const pool = (k) => { const r = R(k), r2 = R(k + 1); for (let yy = Math.floor(cy - r * .62); yy < cy + r * .62; yy++) for (let xx = Math.floor(cx - r); xx < cx + r; xx++) { const dx = (xx - cx) / r, dy = (yy - cy) / (r * .62), d = Math.hypot(dx, dy), d2 = Math.hypot((xx - cx) / r2, (yy - cy) / (r2 * .62)); if (d > 1 || d2 < 1) continue; const v = (1 - d) * 3 + .4 + BAY[(yy & 3) * 4 + (xx & 3)] / 16; x.fillStyle = v > 1.6 ? '#e08a36' : v > 1 ? '#9a4318' : '#4a1d0d'; x.fillRect(xx, yy, 1, 1); } };          // that floor's landing, in the light from its window
+  return { pass(k) { if (k < 0) return; base(k); pool(k); shape(k, .55); setTimeout(() => base(), G.fast ? 1 : STOP * 2); },          // a floor lit for two held frames as it goes by
+    fill() { base(0); pool(0); x.fillStyle = '#000000'; for (let yy = 26; yy < H; yy++) { const u = (yy - 26) / (H - 26), w = yy < 70 ? Math.sqrt(Math.max(0, 1 - ((yy - 62) / 36) ** 2)) * 46 : 46 + (yy - 70) * 1.6; x.fillRect(Math.round(cx - w), yy, Math.round(w * 2), 1); x.fillStyle = '#e08a36'; if (yy % 2 === 0 || u < .3) { x.fillRect(Math.round(cx - w) - 1, yy, 1, 1); } x.fillStyle = '#000000'; } x.fillStyle = '#9a4318'; for (const s of [-1, 1]) x.fillRect(cx + s * 18 - 2, 50, 4, 2); },          // the opening full of it: its head and shoulders coming up out of it, the light down there on one edge of it          // the opening full of it
+    stop() { c.remove(); } }; };
 G.lastLight = async () => { G.warm([...RISE, ...CHARGE, ...ROAR, ...UNROAR, ...STRIDE]); await sleep(1400); mood = 'hope'; fx.horn(); await sleep(2700); fx.horn(); await sleep(2400); await G.line('Two blasts... She\'s answered! She\'s seen the light!');
   fx.run(['iron', 'iron', 'iron', 'iron', 'iron', 'iron']); await G.black(true); await G.cut('gallery'); set('coming'); await G.black(false);
   const lights = herLights(); await G.line('There, out past the rocks... her lights are swinging round. She\'s turning in for the Landing.'); await G.line('She\'s coming. Oh, thank God... she\'s coming for me.'); await sleep(2600);
   mood = 'none'; snd.voice('rage', { r: .78, v: 1, lp: 600, deep: 1.2, d: 6 }); shake(1400, 10); await sleep(2600); await G.line('From under the tower...'); await sleep(500);
   snd.cue('climb'); fx.smash(.85); shake(600, 5); await sleep(1500); await G.line('The cellar hatch!');
-  const up = (async () => { for (let i = 0; i < 34; i++) { const lame = i % 2; fx.tread(i < 12 ? 'beast1' : i < 24 ? 'beast2' : 'beast', lame ? .12 : -.12); if (i > 20) shake(110, 1 + (i - 20) / 2.5); await sleep(G.fast ? 30 : lame ? 175 : 265 - i * 2.5); } })();          /* up the stairs at a run, a floor at a time, on a lame leg: the hard foot and the dragged one */
+  const well = stairWell(); const up = (async () => { for (let i = 0; i < 34; i++) { const lame = i % 2; if (i % 7 === 4) well.pass(4 - Math.floor(i / 7)); fx.tread(i < 12 ? 'beast1' : i < 24 ? 'beast2' : 'beast', lame ? .12 : -.12); if (i > 20) shake(110, 1 + (i - 20) / 2.5); await sleep(G.fast ? 30 : lame ? 175 : 265 - i * 2.5); } })();          /* up the stairs at a run, a floor at a time, on a lame leg: the hard foot and the dragged one */
   await sleep(1300); await G.line('It\'s on the stairs, coming up... fast...'); await up;
-  lights.stop(); await G.inLantern(); };
+  well.fill(); await sleep(G.fast ? 2 : STOP * 3); well.stop(); lights.stop(); await G.inLantern(); };
 G.inLantern = async () => {          /* from the moment it comes up into the lamp, to the Landing road: G.scene(G.inLantern) plays it alone */
   const it = looming({ list: [...RISE, ...CHARGE, ...ROAR, ...UNROAR, ...STRIDE, 'stand'], inside: true }), a0 = Math.atan2(-13, 1.6);
   snd.cue(null); snd.voice('rage', { r: .85, v: 1, lp: 4200, dry: .7, deep: .4, d: 3 }); fx.smash(); shake(900, 20); await G.cut('sprawl'); const a = it.toward();
@@ -653,7 +668,7 @@ async function opening() { busy++; ui.classList.add('film'); $('fade').classList
 const el = (tag, o = {}, ...kids) => { const e = Object.assign(document.createElement(tag), o); e.append(...kids); return e; }, big = (t, fn) => el('button', { className: 'big', textContent: t, onclick: (e) => { e.stopPropagation(); snd.start(); fx.ui(); fn(); } });
 function sheet(title, ...kids) { const b = $('menu').firstChild; b.textContent = ''; b.append(el('h2', { textContent: title }), ...kids); $('menu').classList.add('on'); }
 const slider = (name, k) => el('label', {}, name, el('input', { type: 'range', min: 0, max: 1, step: .05, value: snd.volumes[k], oninput() { snd.start(); snd.setVolume(k, +this.value); const o = store(); o.vol = { air: snd.volumes.air, music: snd.volumes.music }; keep(o); } })), full = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-const VERSION = '0.9', BUILD = '593366', REPO = 'https://github.com/harrows-light/harrows-light.github.io';          // build.py puts each build's own number in place of 'local'
+const VERSION = '0.9', BUILD = '0bd32f', REPO = 'https://github.com/harrows-light/harrows-light.github.io';          // build.py puts each build's own number in place of 'local'
 function settings(back) { const me = () => settings(back); sheet('Settings', slider('Atmosphere', 'air'), slider('Music', 'music'), big('Full screen on or off', full), big('Credits', () => credits(me)), big('Back', back), el('p', { className: 'small', textContent: `Version ${VERSION} (${BUILD})` })); }
 function credits(back) { const a = el('a', { href: REPO, target: '_blank', rel: 'noopener', title: 'GitHub', ariaLabel: 'The game on GitHub', onclick: (e) => e.stopPropagation(), innerHTML: '<img src="art/ui_github.png" alt="" style="width:calc(17 * var(--u));height:calc(17 * var(--u));display:block;margin:calc(4 * var(--u)) auto;image-rendering:pixelated;filter:brightness(.82) drop-shadow(calc(1 * var(--u)) calc(1 * var(--u)) 0 #0b0f0e)">' }); sheet('Credits', el('p', { textContent: 'A game by DRWILL99' }), a, big('Back', back)); }
 function pause() { if (busy || E.moving) return; const m = () => sheet('Paused', el('p', { className: 'small', textContent: save ? `Saved as "${save}". The game saves itself each time you move.` : 'Saved on this computer, without a name.' }), big('Go on', () => $('menu').classList.remove('on')), big('Save now', () => { autosave(); $('menu').classList.remove('on'); G.say('Saved.'); }), big('Start this part again', () => { $('menu').classList.remove('on'); load(cp); panels.reset(); restore(); E.go(S.view, {}); }), big('Settings', () => settings(m)), big('Leave to the title', () => { autosave(); playing = false; $('menu').classList.remove('on'); titleScreen(); })); m(); };
@@ -680,6 +695,6 @@ if (q.has('crowd')) setTimeout(() => {          // lists what's hard to tell apa
   for (const k of Object.keys(VIEWS)) { const V = VIEWS[k]; if (!V.hot && !V.trail) continue; E.look(k); cam.updateMatrixWorld(); E.arrows(); const L = (V.hot ?? []).filter((h) => !h.if || h.if()), R = L.map((h) => { if (h.scr) return [h.name, ...h.scr]; const p = E.place(V, h.at), s = E.screen(p), z = 180 / (p.distanceTo(cam.position) * 2 * Math.tan(cam.fov * Math.PI / 360)); return s.ahead ? [h.name, s.x * 320, s.y * 180, Math.max(9.9, h.size[0] * z + 4), Math.max(9.9, h.size[1] * z + 4)] : null; }).filter(Boolean), b = $('c').getBoundingClientRect(), A = [...document.querySelectorAll('.arrow')].map((e) => { const r = e.getBoundingClientRect(); return [e.textContent, (r.left + r.width / 2 - b.left) / b.width * 320, (r.top + r.height / 2 - b.top) / b.height * 180]; }), bad = [];
     R.forEach((m, i) => { const area = m[3] * m[4] * 4; if (m[1] < 0 || m[1] > 320 || m[2] < 0 || m[2] > 158) bad.push('OFF ' + m[0]); for (const n of R.slice(i + 1)) { const w = Math.min(m[1] + m[3], n[1] + n[3]) - Math.max(m[1] - m[3], n[1] - n[3]), t = Math.min(m[2] + m[4], n[2] + n[4]) - Math.max(m[2] - m[4], n[2] - n[4]), o = n[3] * n[4] * 4; if (w > 0 && t > 0 && w * t > .18 * Math.min(area, o) && Math.max(area, o) < 3 * Math.min(area, o)) bad.push(`${m[0]} x ${n[0]} ${Math.round(100 * w * t / Math.min(area, o))}%`); } for (const a of A) if (area < 3000 && Math.abs(a[1] - m[1]) < m[3] + 5 && Math.abs(a[2] - m[2]) < m[4] + 5) bad.push(`${m[0]} x arrow ${a[0]}`); });
     if (bad.length) console.log('CROWD ' + k + ': ' + bad.join(' | ')); } console.log('CROWD done'); }, 1500);
-if (q.has('sfx')) import('./sfx.js?v=593366ab68'); if (q.has('views')) console.log('VIEWS ' + Object.keys(E.VIEWS).join(' ')); if (q.has('menu')) { E.moving = false; q.get('menu') === 'credits' ? credits(pause) : q.get('menu') === 'set' ? settings(pause) : pause(); } if (q.has('dev')) { window.G = G; } if (q.has('rec')) { window.G = G; import('./rec.js?v=593366ab68'); } if (q.has('stage')) { window.G = G; import('./stage.js?v=593366ab68'); } if (q.has('auto')) { window.G = G; import('./auto.js?v=593366ab68'); } if (q.has('test')) { window.G = G; Object.assign(G, { nights: NIGHTS, caught, snap, advance }); import('./test.js?v=593366ab68'); }
+if (q.has('sfx')) import('./sfx.js?v=0bd32f102d'); if (q.has('views')) console.log('VIEWS ' + Object.keys(E.VIEWS).join(' ')); if (q.has('menu')) { E.moving = false; q.get('menu') === 'credits' ? credits(pause) : q.get('menu') === 'set' ? settings(pause) : pause(); } if (q.has('dev')) { window.G = G; } if (q.has('rec')) { window.G = G; import('./rec.js?v=0bd32f102d'); } if (q.has('stage')) { window.G = G; import('./stage.js?v=0bd32f102d'); } if (q.has('auto')) { window.G = G; import('./auto.js?v=0bd32f102d'); } if (q.has('test')) { window.G = G; Object.assign(G, { nights: NIGHTS, caught, snap, advance }); import('./test.js?v=0bd32f102d'); }
 E.setSteps = null;
 if (q.has('pick')) setTimeout(() => { for (const p of q.get('pick').split(';')) { const [x, y] = p.split(',').map(Number), r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x / 160 - 1, 1 - y / 90), cam); console.log('PICK', p, r.intersectObjects(E.scene.children, true).slice(0, 4).map((h) => { const m = h.object.material; return `${h.object.geometry.type} ${m.uniforms?.uMat?.value ?? ''} ${m.defines ? JSON.stringify(m.defines) : ''} at ${[h.point.x, -h.point.z, h.point.y].map((v) => v.toFixed(0))} d${h.distance.toFixed(0)}`; }).join(' | ')); } }, 0);
