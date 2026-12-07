@@ -1,16 +1,16 @@
 // The game around the pictures: thoughts, items, time, weather, nights, saving, and the title screen.
-import { flame } from './flame.js?v=626d8a4609';
-import E from './main.js?v=626d8a4609';
-import { S, f, set, has, fresh, load } from './state.js?v=626d8a4609';
-import { refresh, animate, placeAll } from './rooms.js?v=626d8a4609';
-import './outdoors.js?v=626d8a4609';
-import * as panels from './panels.js?v=626d8a4609';
-import * as snd from './sound.js?v=626d8a4609';
-import * as water from './wash.js?v=626d8a4609';
-import * as crow from './crow.js?v=626d8a4609';
-import * as fire from './fire.js?v=626d8a4609'; import { shot as cine, hold as steady } from './cine.js?v=626d8a4609'; import { makeCreature } from './creature.js?v=626d8a4609';
-import { DOCS, ITEMS, READ, today } from './docs.js?v=626d8a4609';
-import story, { STEPS, SPENT, weather } from './story.js?v=626d8a4609';
+import { flame } from './flame.js?v=593366ab68';
+import E from './main.js?v=593366ab68';
+import { S, f, set, has, fresh, load } from './state.js?v=593366ab68';
+import { refresh, animate, placeAll } from './rooms.js?v=593366ab68';
+import './outdoors.js?v=593366ab68';
+import * as panels from './panels.js?v=593366ab68';
+import * as snd from './sound.js?v=593366ab68';
+import * as water from './wash.js?v=593366ab68';
+import * as crow from './crow.js?v=593366ab68';
+import * as fire from './fire.js?v=593366ab68'; import { shot as cine, hold as steady } from './cine.js?v=593366ab68'; import { makeCreature } from './creature.js?v=593366ab68';
+import { DOCS, ITEMS, READ, today } from './docs.js?v=593366ab68';
+import story, { STEPS, SPENT, weather } from './story.js?v=593366ab68';
 const { $, q, U, VIEWS, PROP, rooms, T, cam, clamp, ss, mix } = E, fx = snd.fx, ui = $('ui'), sleep = (ms) => new Promise((r) => setTimeout(r, G.fast ? Math.min(ms, 4) : ms));
 let busy = 0, held = null, queue = [], onEmpty = [], playing = false, tempLight = 0, lineDone = null, cp = null, lastPoke = 0, clockT = 0, crossT = 0, save = null;
 
@@ -425,14 +425,21 @@ const STOP = 1000 / 12;          /* the ending moves the way pixel art does: a d
 const fly = (ms, at) => new Promise((done) => { const t0 = performance.now(); const step = () => { const u = Math.min(1, (performance.now() - t0) / ms); at(u); cam.updateMatrixWorld(); if (u < 1) setTimeout(step, STOP); else done(); }; step(); });          // the camera, flown by hand, frame by frame: for running and falling
 const local = (x, y, z) => E.tower.localToWorld(new T.Vector3(x, y, z)), box3 = (it) => it.where();
 /* the last light (Dallin): she answers, two blasts; a moment of hope; then it bellows under the tower. The cellar hatch goes, and it comes up the stairs at a run. I'm out on the gallery watching her come in when it comes up out of the stairs and into the lamp in one motion: the shock throws me down, and for a frame or two it's black against the lamp before the lamp goes. Then the oil on the floor catches and lights it from under, and it turns, slowly, and its eyes find me */
+/* her lights, out past the rocks (REHAUL-AUDIT 11): drawn by hand, a few pixels far out by the horizon. The white masthead light over her green; as she turns in for the Landing the green goes and the red comes, and the two draw together and grow. Held frames, the rain putting them out now and then. */
+const herLights = () => { const W = 320, H = 180, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:6'; $('ui').append(c); let on = true, f = 0;
+  const dot = (px, py, core, glow, big) => { x.fillStyle = glow; x.fillRect(px - 1, py, 3 + big, 1 + big); x.fillRect(px, py - 1, 1 + big, 3 + big); x.fillStyle = core; x.fillRect(px, py, 1 + big, 1 + big); };
+  const draw = () => { if (!on) return; x.clearRect(0, 0, W, H); const u = Math.min(1, f / 150), px = Math.round(250 - u * 40), py = 77 + Math.round(u * 2), sep = Math.round(4 + u * 3), big = u > .7 ? 1 : 0, rain = ((f * 7) % 23) < 2;
+    if (!rain) { dot(px, py - sep, '#fff6d8', '#8a8470', big); const red = u > .45, side = red ? px - 1 - Math.round(u * 2) : px + 2 - Math.round(u * 3); dot(side, py, red ? '#ff7a55' : '#8ff0a8', red ? '#7a2a1a' : '#2a6a3e', big); if (u > .3 && u < .6) dot(side + 3, py, '#8ff0a8', '#2a6a3e', 0); }          // for a few frames as she comes round, both: she's head on
+    f++; setTimeout(draw, STOP); }; draw();
+  return { stop() { on = false; c.remove(); } }; };
 G.lastLight = async () => { G.warm([...RISE, ...CHARGE, ...ROAR, ...UNROAR, ...STRIDE]); await sleep(1400); mood = 'hope'; fx.horn(); await sleep(2700); fx.horn(); await sleep(2400); await G.line('Two blasts... She\'s answered! She\'s seen the light!');
   fx.run(['iron', 'iron', 'iron', 'iron', 'iron', 'iron']); await G.black(true); await G.cut('gallery'); set('coming'); await G.black(false);
-  await G.line('There, out past the rocks... her lights are swinging round. She\'s turning in for the Landing.'); await G.line('She\'s coming. Oh, thank God... she\'s coming for me.'); await sleep(2600);
+  const lights = herLights(); await G.line('There, out past the rocks... her lights are swinging round. She\'s turning in for the Landing.'); await G.line('She\'s coming. Oh, thank God... she\'s coming for me.'); await sleep(2600);
   mood = 'none'; snd.voice('rage', { r: .78, v: 1, lp: 600, deep: 1.2, d: 6 }); shake(1400, 10); await sleep(2600); await G.line('From under the tower...'); await sleep(500);
   snd.cue('climb'); fx.smash(.85); shake(600, 5); await sleep(1500); await G.line('The cellar hatch!');
   const up = (async () => { for (let i = 0; i < 34; i++) { const lame = i % 2; fx.tread(i < 12 ? 'beast1' : i < 24 ? 'beast2' : 'beast', lame ? .12 : -.12); if (i > 20) shake(110, 1 + (i - 20) / 2.5); await sleep(G.fast ? 30 : lame ? 175 : 265 - i * 2.5); } })();          /* up the stairs at a run, a floor at a time, on a lame leg: the hard foot and the dragged one */
   await sleep(1300); await G.line('It\'s on the stairs, coming up... fast...'); await up;
-  await G.inLantern(); };
+  lights.stop(); await G.inLantern(); };
 G.inLantern = async () => {          /* from the moment it comes up into the lamp, to the Landing road: G.scene(G.inLantern) plays it alone */
   const it = looming({ list: [...RISE, ...CHARGE, ...ROAR, ...UNROAR, ...STRIDE, 'stand'], inside: true }), a0 = Math.atan2(-13, 1.6);
   snd.cue(null); snd.voice('rage', { r: .85, v: 1, lp: 4200, dry: .7, deep: .4, d: 3 }); fx.smash(); shake(900, 20); await G.cut('sprawl'); const a = it.toward();
@@ -646,7 +653,7 @@ async function opening() { busy++; ui.classList.add('film'); $('fade').classList
 const el = (tag, o = {}, ...kids) => { const e = Object.assign(document.createElement(tag), o); e.append(...kids); return e; }, big = (t, fn) => el('button', { className: 'big', textContent: t, onclick: (e) => { e.stopPropagation(); snd.start(); fx.ui(); fn(); } });
 function sheet(title, ...kids) { const b = $('menu').firstChild; b.textContent = ''; b.append(el('h2', { textContent: title }), ...kids); $('menu').classList.add('on'); }
 const slider = (name, k) => el('label', {}, name, el('input', { type: 'range', min: 0, max: 1, step: .05, value: snd.volumes[k], oninput() { snd.start(); snd.setVolume(k, +this.value); const o = store(); o.vol = { air: snd.volumes.air, music: snd.volumes.music }; keep(o); } })), full = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-const VERSION = '0.9', BUILD = '626d8a', REPO = 'https://github.com/harrows-light/harrows-light.github.io';          // build.py puts each build's own number in place of 'local'
+const VERSION = '0.9', BUILD = '593366', REPO = 'https://github.com/harrows-light/harrows-light.github.io';          // build.py puts each build's own number in place of 'local'
 function settings(back) { const me = () => settings(back); sheet('Settings', slider('Atmosphere', 'air'), slider('Music', 'music'), big('Full screen on or off', full), big('Credits', () => credits(me)), big('Back', back), el('p', { className: 'small', textContent: `Version ${VERSION} (${BUILD})` })); }
 function credits(back) { const a = el('a', { href: REPO, target: '_blank', rel: 'noopener', title: 'GitHub', ariaLabel: 'The game on GitHub', onclick: (e) => e.stopPropagation(), innerHTML: '<img src="art/ui_github.png" alt="" style="width:calc(17 * var(--u));height:calc(17 * var(--u));display:block;margin:calc(4 * var(--u)) auto;image-rendering:pixelated;filter:brightness(.82) drop-shadow(calc(1 * var(--u)) calc(1 * var(--u)) 0 #0b0f0e)">' }); sheet('Credits', el('p', { textContent: 'A game by DRWILL99' }), a, big('Back', back)); }
 function pause() { if (busy || E.moving) return; const m = () => sheet('Paused', el('p', { className: 'small', textContent: save ? `Saved as "${save}". The game saves itself each time you move.` : 'Saved on this computer, without a name.' }), big('Go on', () => $('menu').classList.remove('on')), big('Save now', () => { autosave(); $('menu').classList.remove('on'); G.say('Saved.'); }), big('Start this part again', () => { $('menu').classList.remove('on'); load(cp); panels.reset(); restore(); E.go(S.view, {}); }), big('Settings', () => settings(m)), big('Leave to the title', () => { autosave(); playing = false; $('menu').classList.remove('on'); titleScreen(); })); m(); };
@@ -673,6 +680,6 @@ if (q.has('crowd')) setTimeout(() => {          // lists what's hard to tell apa
   for (const k of Object.keys(VIEWS)) { const V = VIEWS[k]; if (!V.hot && !V.trail) continue; E.look(k); cam.updateMatrixWorld(); E.arrows(); const L = (V.hot ?? []).filter((h) => !h.if || h.if()), R = L.map((h) => { if (h.scr) return [h.name, ...h.scr]; const p = E.place(V, h.at), s = E.screen(p), z = 180 / (p.distanceTo(cam.position) * 2 * Math.tan(cam.fov * Math.PI / 360)); return s.ahead ? [h.name, s.x * 320, s.y * 180, Math.max(9.9, h.size[0] * z + 4), Math.max(9.9, h.size[1] * z + 4)] : null; }).filter(Boolean), b = $('c').getBoundingClientRect(), A = [...document.querySelectorAll('.arrow')].map((e) => { const r = e.getBoundingClientRect(); return [e.textContent, (r.left + r.width / 2 - b.left) / b.width * 320, (r.top + r.height / 2 - b.top) / b.height * 180]; }), bad = [];
     R.forEach((m, i) => { const area = m[3] * m[4] * 4; if (m[1] < 0 || m[1] > 320 || m[2] < 0 || m[2] > 158) bad.push('OFF ' + m[0]); for (const n of R.slice(i + 1)) { const w = Math.min(m[1] + m[3], n[1] + n[3]) - Math.max(m[1] - m[3], n[1] - n[3]), t = Math.min(m[2] + m[4], n[2] + n[4]) - Math.max(m[2] - m[4], n[2] - n[4]), o = n[3] * n[4] * 4; if (w > 0 && t > 0 && w * t > .18 * Math.min(area, o) && Math.max(area, o) < 3 * Math.min(area, o)) bad.push(`${m[0]} x ${n[0]} ${Math.round(100 * w * t / Math.min(area, o))}%`); } for (const a of A) if (area < 3000 && Math.abs(a[1] - m[1]) < m[3] + 5 && Math.abs(a[2] - m[2]) < m[4] + 5) bad.push(`${m[0]} x arrow ${a[0]}`); });
     if (bad.length) console.log('CROWD ' + k + ': ' + bad.join(' | ')); } console.log('CROWD done'); }, 1500);
-if (q.has('sfx')) import('./sfx.js?v=626d8a4609'); if (q.has('views')) console.log('VIEWS ' + Object.keys(E.VIEWS).join(' ')); if (q.has('menu')) { E.moving = false; q.get('menu') === 'credits' ? credits(pause) : q.get('menu') === 'set' ? settings(pause) : pause(); } if (q.has('dev')) { window.G = G; } if (q.has('rec')) { window.G = G; import('./rec.js?v=626d8a4609'); } if (q.has('stage')) { window.G = G; import('./stage.js?v=626d8a4609'); } if (q.has('auto')) { window.G = G; import('./auto.js?v=626d8a4609'); } if (q.has('test')) { window.G = G; Object.assign(G, { nights: NIGHTS, caught, snap, advance }); import('./test.js?v=626d8a4609'); }
+if (q.has('sfx')) import('./sfx.js?v=593366ab68'); if (q.has('views')) console.log('VIEWS ' + Object.keys(E.VIEWS).join(' ')); if (q.has('menu')) { E.moving = false; q.get('menu') === 'credits' ? credits(pause) : q.get('menu') === 'set' ? settings(pause) : pause(); } if (q.has('dev')) { window.G = G; } if (q.has('rec')) { window.G = G; import('./rec.js?v=593366ab68'); } if (q.has('stage')) { window.G = G; import('./stage.js?v=593366ab68'); } if (q.has('auto')) { window.G = G; import('./auto.js?v=593366ab68'); } if (q.has('test')) { window.G = G; Object.assign(G, { nights: NIGHTS, caught, snap, advance }); import('./test.js?v=593366ab68'); }
 E.setSteps = null;
 if (q.has('pick')) setTimeout(() => { for (const p of q.get('pick').split(';')) { const [x, y] = p.split(',').map(Number), r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x / 160 - 1, 1 - y / 90), cam); console.log('PICK', p, r.intersectObjects(E.scene.children, true).slice(0, 4).map((h) => { const m = h.object.material; return `${h.object.geometry.type} ${m.uniforms?.uMat?.value ?? ''} ${m.defines ? JSON.stringify(m.defines) : ''} at ${[h.point.x, -h.point.z, h.point.y].map((v) => v.toFixed(0))} d${h.distance.toFixed(0)}`; }).join(' | ')); } }, 0);
