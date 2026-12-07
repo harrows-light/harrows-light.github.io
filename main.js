@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=918a32d5f6';
+import * as S from './shaders.js?v=63b2318adc';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=918a32d5f6')).json();
+const W = await (await fetch('world.json?v=63b2318adc')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
@@ -477,7 +477,7 @@ function frame(now) {
   requestAnimationFrame(frame); if (now - last < 1000 / 30 - 3) return; const dt = Math.min(.1, (now - last) / 1000); last = now;                      // 30 frames a second is plenty for pixel art
   const t = q.has('still') ? +(q.get('t') ?? 12.3) : now / 1000; U.uTime.value = Math.floor(t * 24) / 24; U.uCloudT.value = Math.floor(t * 6) / 6; E.clock = t; if (PERF) { PERF.t0 = performance.now(); gl.info.reset(); } E.tick(dt, t);
   for (const l of LODS) l.o.geometry = cam.position.distanceTo(l.c) > l.r ? l.low : l.geo;
-  gl.setRenderTarget(rt); gl.clear(); gl.render(VIEWS[E.here].room && !E.rooms[VIEWS[E.here].room]?.aloft ? inside : scene, cam); if (painted.visible) gl.render(over, cam); gl.setRenderTarget(null); gl.render(flat, flatCam); if (PERF) { PERF.calls = gl.info.render.calls; PERF.tris = gl.info.render.triangles; PERF.ms += performance.now() - PERF.t0; }
+  gl.setRenderTarget(rt); gl.clear(); gl.render(VIEWS[E.here].room && !E.rooms[VIEWS[E.here].room]?.aloft ? inside : scene, cam); if (painted.visible) gl.render(over, cam); gl.setRenderTarget(null); gl.render(flat, flatCam); E.after?.(); if (PERF) { PERF.calls = gl.info.render.calls; PERF.tris = gl.info.render.triangles; PERF.ms += performance.now() - PERF.t0; }
   E.outline?.();
   if (PERF && ++PERF.n % 60 === 0) { console.log(`PERF ${E.here}: ${(PERF.ms / 60).toFixed(2)} ms a frame, ${PERF.calls} draw calls, ${PERF.tris} triangles, ${gl.info.memory.geometries} geometries`); PERF.ms = 0; }
   if (++frames, now - since > 1000) { E.fps = Math.round(frames * 1000 / (now - since)); frames = 0; since = now; }
