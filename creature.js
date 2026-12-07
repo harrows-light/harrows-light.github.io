@@ -233,13 +233,16 @@ export const shadowMat = (rim = new T.Color(1, .6, .25), k = 1) => new T.ShaderM
   fragmentShader: 'uniform vec3 uRim; uniform float uK; varying vec3 vN; varying vec3 vV; void main(){ float f=1.-max(dot(normalize(vN),normalize(vV)),0.); float r=smoothstep(.5,.86,f)*uK; gl_FragColor=vec4(vec3(.012,.014,.018)+uRim*r*(.5+.5*step(.82,f)),1.); }' });
 
 const made = new Map();
+/* a pose part way between two others, every joint turned that far: 'g1>g2:.5'. For in-between frames, so it moves smoothly (Dallin) */
+const lerp = (a, b, t) => typeof a === 'number' && typeof b === 'number' ? a + (b - a) * t : Array.isArray(a) && Array.isArray(b) ? a.map((v, i) => lerp(v, b[i] ?? v, t)) : a && b && typeof a === 'object' ? Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, k in a && k in b ? lerp(a[k], b[k], t) : a[k] ?? b[k]])) : t < .5 ? a : b;
+const poseOf = (name) => { const m = /^(\w+)>(\w+):([\d.]+)$/.exec(name); return m ? lerp(POSES[m[1]] ?? POSES.stand, POSES[m[2]] ?? POSES.stand, +m[3]) : POSES[name] ?? POSES.stand; };
 export function makeCreature({ pose = 'stand', mouth, look = 'skin' } = {}) {
-  const P = POSES[pose] ?? POSES.stand, m = mouth ?? P.mouth, id = pose + m;
+  const P = poseOf(pose), m = mouth ?? P.mouth, coarse = look === 'shadow', id = pose + m + (coarse ? '~' : '');          /* a shadow is only ever seen as a few dozen pixels: a coarser mesh, made ten times faster */
   let built = made.get(id);
   if (!built) {
     const { parts, extra, J } = sculpt(P, m), F = field(parts);
     const all = [...parts.filter((p) => !p.sub).map((p) => p.c), ...extra.claws.map((c) => c.at)], lo = [0, 1, 2].map((i) => Math.min(...all.map((c) => c[i])) - .45), hi = [0, 1, 2].map((i) => Math.max(...all.map((c) => c[i])) + .45);
-    const r = mesh(F, lo, hi), geo = new T.BufferGeometry();
+    const r = coarse ? mesh(F, lo, hi, .03, 3) : mesh(F, lo, hi), geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.Float32BufferAttribute(r.pos, 3)); geo.setIndex(r.idx); geo.computeVertexNormals(); paint(geo, r.tags, J);
     const pin = (list, g) => { const o = new T.Object3D(); return list.map((t) => { const d = new T.Vector3(...t.dir).normalize(); o.position.set(...t.at).addScaledVector(d, t.l * .45); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d); o.scale.set(t.r / .5, t.l, t.r / .5); o.updateMatrix(); return o.matrix.clone(); }); };
     built = { geo, teeth: pin(extra.teeth), claws: pin(extra.claws), eyes: extra.eyes, J };
