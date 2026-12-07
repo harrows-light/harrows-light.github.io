@@ -1,8 +1,8 @@
 // Every indoor scene, built from simple shapes and drawn through the same pixel shader as the island.
 // Feet, measured from the middle of each floor. East is +x, up is +y, south is +z.
-import E from './main.js?v=2a5bff2f22';
-import { S, f } from './state.js?v=2a5bff2f22';
-import { mapCanvas } from './carving.js?v=2a5bff2f22';
+import E from './main.js?v=0b8964c5eb';
+import { S, f } from './state.js?v=0b8964c5eb';
+import { mapCanvas } from './carving.js?v=0b8964c5eb';
 const { T, M, mat, add, rod, inside, rnd, rr, noise, fbm, boulder, shard, rooms, PROP } = E, PI = Math.PI;
 const conds = []; export const when = (o, fn) => { conds.push([o, fn]); return o; }, refresh = () => { for (const [o, fn] of conds) o.visible = !!fn(); for (const s of swings) { s.goal = s.fn() ? 1 : 0; if (s.v == null || !E.here) { s.v = s.goal; s.set(s.o, s.v); } } };
 // things that move between two states swing there, on their hinges, instead of jumping: set(o, k) puts o at k, from 0 to 1
