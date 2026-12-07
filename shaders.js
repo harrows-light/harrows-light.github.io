@@ -3,10 +3,10 @@ export const common = /* glsl */`
 precision highp float;
 uniform float uTime, uRain, uTide, uCloudT, uPour; uniform vec4 uDry;
 uniform vec3 uKeyDir, uKey, uAmb, uZen, uHor, uGlow, uGlowDir;
-uniform float uFog; uniform vec4 uSwell;          // the title's great waves: how high, where the middle of the sea's grid is moved to, and how brightly the storm lights them
+uniform float uFog, uZoom; uniform vec4 uSwell;          // the title's great waves: how high, where the middle of the sea's grid is moved to, and how brightly the storm lights them
 float hill(float a){ return exp(sin(a)-1.)*2.-.93; }
 uniform vec2 uRun;          // how far the trawler has steamed. The sea is drawn slipping back past her by that much, so she seems to drive at the island and never gets there
-float swell(vec2 p){ p-=uRun; return uSwell.x*(1.05*hill(p.x*.0125-p.y*.0030-uTime*.80)+.85*hill(p.x*.0110+p.y*.0185-uTime*1.04+1.)+.50*hill(p.x*.0120+p.y*.0380-uTime*1.40+2.)); }          // three trains of steep hills, all driven by the same wind, coming at us from ahead and from the right. game.js has the same sum, for the boat
+float swell(vec2 p){ p-=uRun; float x=uZoom>1.?.3:1.; return uSwell.x*(1.05*hill(p.x*.0125-p.y*.0030-uTime*.80)+x*.85*hill(p.x*.0110+p.y*.0185-uTime*1.04+1.)+x*.50*hill(p.x*.0120+p.y*.0380-uTime*1.40+2.)); }          // three trains of steep hills, all driven by the same wind, coming at us from ahead and from the right. game.js has the same sum, for the boat
 uniform float uKindle;          // how far a newly lit fire has taken, 0 to 1
 uniform vec4 uSweep;          // the great lens, seen from inside its room: the way one panel faces (x, z), and whether it's lit
 uniform vec4 uLampP[3]; uniform vec3 uLampC[3];        // lantern, window, fire: place and reach, then color
@@ -439,9 +439,9 @@ vec4 crag(vec2 p){ vec4 a=crag1(p,vec2(.985,.174),92.,20.,12.,3.), b=crag1(p,vec
 export const seaVS = common + cragGL + chopGL + /* glsl */`
 uniform sampler2D uLand; uniform vec4 uLandBox; varying vec3 vW; varying float vH; float landAt(vec2 q){ vec2 u=(q-uLandBox.xy)/uLandBox.zw; float e=min(min(u.x,1.-u.x),min(u.y,1.-u.y)); return mix(-40.,texture2D(uLand,u).r,smoothstep(-.03,0.,e)); }          /* past the edge of the measured coast it is open sea, so the sea never changes at a line */
 void main(){ vec3 p=position; p.xz+=uSwell.yz; float land=landAt(p.xz), deep=smoothstep(0.,16.,uTide-land); float a=mix(.16,1.35+.6*uPour,deep);
-  float s=uSwell.x>0.?sin(p.x*.085+p.z*.021+uTime*.95)+.6*sin(p.x*.05-p.z*.052+uTime*.7+1.3)+.4*sin(p.x*.17+p.z*.11+uTime*1.5):waves(p.xz)*2.; vH=s*.5; p.y=uTide+s*.5*a; if(uSwell.x>0.) p.y+=(swell(p.xz)+crag(p.xz).x*smoothstep(26.,70.,length(p.xz-cameraPosition.xz)))*smoothstep(0.,34.,uTide-land); vW=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
+  float s=uSwell.x>0.?sin(p.x*.085+p.z*.021+uTime*.95)+.6*sin(p.x*.05-p.z*.052+uTime*.7+1.3)+.4*sin(p.x*.17+p.z*.11+uTime*1.5):waves(p.xz)*2.; vH=s*.5; p.y=uTide+s*.5*a; if(uSwell.x>0.) p.y+=(swell(p.xz)+crag(p.xz).x*(uZoom>1.?.15:1.)*smoothstep(26.,70.,length(p.xz-cameraPosition.xz)))*smoothstep(0.,34.,uTide-land); vW=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
 export const seaFS = common + cragGL + chopGL + /* glsl */`
-uniform sampler2D uLand; uniform vec4 uLandBox; uniform mat4 uBoat; uniform float uZoom; varying vec3 vW; varying float vH; float landAt(vec2 q){ vec2 u=(q-uLandBox.xy)/uLandBox.zw; float e=min(min(u.x,1.-u.x),min(u.y,1.-u.y)); return mix(-40.,texture2D(uLand,u).r,smoothstep(-.03,0.,e)); }          /* past the edge of the measured coast it is open sea, so the sea never changes at a line */
+uniform sampler2D uLand; uniform vec4 uLandBox; uniform mat4 uBoat;  varying vec3 vW; varying float vH; float landAt(vec2 q){ vec2 u=(q-uLandBox.xy)/uLandBox.zw; float e=min(min(u.x,1.-u.x),min(u.y,1.-u.y)); return mix(-40.,texture2D(uLand,u).r,smoothstep(-.03,0.,e)); }          /* past the edge of the measured coast it is open sea, so the sea never changes at a line */
 float chop(vec2 p){ p=ashore(p); return fbm2(p*vec2(.16,.075)+uTime*vec2(.22,.03))*1.5+fbm2(p*vec2(.5,.27)-uTime*vec2(-.35,.12))*.55; }
 void main(){ vec3 v=cameraPosition-vW; float dist=length(v); v/=dist; dist*=uZoom;          /* through the spyglass, far water shows its detail as if it were near */ float land=landAt(vW.xz), deep=vW.y-land;
   // the trawler: water stays outside her planking (the torn hold still floods, below the deck) and breaks white along it
@@ -449,7 +449,7 @@ void main(){ vec3 v=cameraPosition-vW; float dist=length(v); v/=dist; dist*=uZoo
     if(bp.y>dk-.9&&bu>0.&&bu<1.&&abs(bp.z)<hw*1.03) discard; float lev=clamp(bp.y/dk,0.,1.), side=abs(bp.z)-hw*pow(lev,.35); hug=smoothstep(2.6,.2,max(side,max(-bu,bu-1.)*60.)+sin(uTime*1.3+bp.x*.35)*.6); }
   float e=.35+dist*.004, c0=chop(vW.xz), f=1./(1.+dist*.004); vec3 n=normalize(vec3(-(chop(vW.xz+vec2(e,0))-c0)/e*1.5*f,1.,-(chop(vW.xz+vec2(0,e))-c0)/e*1.5*f));
   if(uSwell.x>0.){          // at the title the waves are painted in a few flat tones: great dark hills, smaller waves running over them, and thin curved streaks of foam lying along their faces
-    vec2 w=vW.xz, m=w-uRun; float h0=swell(w), hi=h0/uSwell.x, B=uSwell.w, E=1.6+dist*.006, far=smoothstep(260.,1200.,dist); vec4 K=crag(w); float H0=h0+K.x;
+    vec2 w=vW.xz, m=w-uRun; float h0=swell(w), hi=h0/uSwell.x, B=uSwell.w, E=1.6+dist*.006, far=smoothstep(260.,1200.,dist); vec4 K=crag(w)*(uZoom>1.?.15:1.);          /* through the glass, long rolling seas, not crags */ float H0=h0+K.x;
     vec2 g=vec2(swell(w+vec2(E,0))+crag(w+vec2(E,0)).x-H0,swell(w+vec2(0,E))+crag(w+vec2(0,E)).x-H0)/E; vec3 N=normalize(vec3(-g.x,1.,-g.y)); float gl=pow(1.-clamp(dot(N,v),0.,1.),3.), front=smoothstep(.10,.65,dot(normalize(v.xz),-g));
     float chip=n2(m*vec2(.07,.15))*.7+n2(m*vec2(.22,.50)+uTime*.5)*.3, cut=step(.5,fract(chip*2.2+K.x*.16));          // hard-edged facets, like water hacked with an ax
     float tone=.75+2.3*gl*(1.-front)+.65*hi+(chip-.5)*1.5+cut*.8*(1.-far); tone=mix(tone,tone*.30+K.x*.10+cut*.5,front); tone=mix(tone,1.2+.8*hi+1.1*gl,far*.7)+1.5*B;

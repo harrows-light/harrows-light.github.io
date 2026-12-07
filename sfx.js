@@ -1,5 +1,5 @@
 // ?sfx=1: a board of buttons for hearing his voice placed and pitched every way it's used, and the frights. Headphones, to hear where it is.
-import { start, VOICE, SCARE, fx, voice, haunt } from './sound.js?v=475fd9c79a';
+import { start, VOICE, SCARE, fx, voice, haunt } from './sound.js?v=413972efc0';
 const el = (t, o = {}, ...k) => { const e = Object.assign(document.createElement(t), o); e.append(...k); return e; };
 const flash = el('div', { style: 'position:fixed;inset:0;background:#e8e2d0;opacity:0;pointer-events:none;z-index:99;transition:opacity .5s' });
 const shake = () => { flash.style.transition = 'none'; flash.style.opacity = .85; document.body.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-14px,8px)' }, { transform: 'translate(12px,-10px)' }, { transform: 'translate(-6px,4px)' }, { transform: 'translate(0,0)' }], { duration: 380 }); requestAnimationFrame(() => { flash.style.transition = 'opacity .6s'; flash.style.opacity = 0; }); };
