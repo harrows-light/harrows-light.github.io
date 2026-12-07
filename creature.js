@@ -5,14 +5,18 @@
 // Sculpted as a signed distance field (bones and muscles blended into one skin), meshed finely near the surface. Meters; it stands 3 m (10 ft) at full height.
 // makeCreature({ pose, mouth, look }) gives a Group. look: 'skin' (lit by the scene's lights), 'shadow' (black, with a wet rim of light, for backlit scenes), or a material.
 import * as T from 'three';
+import { common } from './shaders.js?v=0e7ee0ac8e';
 
 // ---- the skeleton: each joint hangs off its parent; turning a joint turns everything below it ----
 const BONES = [
-  ['pelvis', null, [0, 1.64, 0]], ['chest', 'pelvis', [0, .55, 0]], ['neck', 'chest', [0, .4, 0]], ['head', 'neck', [0, .2, .05]],
+  ['pelvis', null, [0, 1.64, 0]], ['waist', 'pelvis', [0, .27, 0]], ['chest', 'waist', [0, .28, 0]], ['neck', 'chest', [0, .4, 0]], ['head', 'neck', [0, .2, .05]],
   ['shL', 'chest', [.38, .32, -.04]], ['elL', 'shL', [0, -.74, 0]], ['wrL', 'elL', [0, -.82, 0]], ['haL', 'wrL', [0, -.13, 0]],
   ['shR', 'chest', [-.38, .32, -.04]], ['elR', 'shR', [0, -.74, 0]], ['wrR', 'elR', [0, -.82, 0]], ['haR', 'wrR', [0, -.13, 0]],
   ['hipL', 'pelvis', [.15, -.06, 0]], ['knL', 'hipL', [0, -.76, 0]], ['anL', 'knL', [0, -.74, 0]], ['toL', 'anL', [0, -.07, .24]],
-  ['hipR', 'pelvis', [-.15, -.06, 0]], ['knR', 'hipR', [0, -.76, 0]], ['anR', 'knR', [0, -.74, 0]], ['toR', 'anR', [0, -.07, .24]]];
+  ['hipR', 'pelvis', [-.15, -.06, 0]], ['knR', 'hipR', [0, -.76, 0]], ['anR', 'knR', [0, -.74, 0]], ['toR', 'anR', [0, -.07, .24]],
+  // for the rig: the hinge of the jaw, the ribs (they swell as it breathes), and the three rows of knuckles
+  ['jaw', 'head', [0, -.09, -.03]], ['ribs', 'chest', [0, .08, .03]],
+  ['f1L', 'wrL', [0, -.13, 0]], ['f2L', 'f1L', [0, -.17, 0]], ['f3L', 'f2L', [0, -.14, 0]], ['f1R', 'wrR', [0, -.13, 0]], ['f2R', 'f1R', [0, -.17, 0]], ['f3R', 'f2R', [0, -.14, 0]]];
 // poses: degrees about x (forward is +), y, z (out from the body is + on the left, - on the right), per joint; curl: how far the fingers hook
 export const POSES = {
   stand: { r: { pelvis: [8, 0, 0], chest: [14, 0, 0], neck: [2, 0, 0], head: [-18, 0, 0], shL: [-18, 0, 9], shR: [-18, 0, -9], elL: [-28, 0, 0], elR: [-28, 0, 0], wrL: [0, 0, -6], wrR: [0, 0, 6], hipL: [-22, 0, 3], hipR: [-22, 0, -3], knL: [32, 0, 0], knR: [32, 0, 0], anL: [-12, 0, 0], anR: [-12, 0, 0] }, curl: .55, mouth: .3 },
@@ -86,54 +90,64 @@ function sculpt(pose, mouth) {
   const rows = (q) => { const m = new T.Matrix4().makeRotationFromQuaternion(q).transpose().elements; return [m[0], m[4], m[8], m[1], m[5], m[9], m[2], m[6], m[10]]; };
   let big = null;          // while the head is made, everything is scaled up about its middle
   const grow = (f, c, R, k) => { if (!big) return [f, c, R, k]; const { o, s } = big; return [(x, y, z) => s * f(o[0] + (x - o[0]) / s, o[1] + (y - o[1]) / s, o[2] + (z - o[2]) / s), c.map((v, i) => o[i] + (v - o[i]) * s), R * s, k * s]; };
-  const add = (tag, f0, c0, R0, k0 = .05) => { const [f, c, R, k] = grow(f0, c0, R0, k0); parts.push({ tag, f, c, R, k, sub: false }); };
+  let own = 'pelvis', reg = 'trunk', thick = .05;          // for the rig: the bone each part hangs on (or a rule giving several), the region of the body, and how thick it is there
+  const by = (b, r = reg) => { own = b; reg = r; };
+  const add = (tag, f0, c0, R0, k0 = .05) => { const [f, c, R, k] = grow(f0, c0, R0, k0); parts.push({ tag, f, c, R, k, sub: false, own, reg, thick }); };
   const sub = (tag, f0, c0, R0, k0 = .02) => { const [f, c, R, k] = grow(f0, c0, R0, k0); parts.push({ tag, f, c, R, k, sub: true }); };
   const bigPin = (t) => { if (!big) return t; const { o, s } = big; return { ...t, at: t.at.map((v, i) => o[i] + (v - o[i]) * s), l: t.l * s, r: t.r * s }; };
   const mid = (a, b, t = .5) => a.map((v, i) => v + (b[i] - v) * t), len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-  const cone = (tag, a, b, r1, r2, k) => add(tag, (x, y, z) => rcone(x, y, z, a, b, r1, r2), mid(a, b), len(a, b) / 2 + Math.max(r1, r2), k);
-  const egg = (tag, c, r, q, k) => { const m = q ? rows(q) : null; add(tag, (x, y, z) => ellip(x, y, z, c, r, m), c, Math.max(...r), k); };
-  const fin = (tag, a, b, c, th, k = .03) => { const m = [0, 1, 2].map((i) => (a[i] + b[i] + c[i]) / 3); add(tag, (x, y, z) => tri(x, y, z, a, b, c) - th, m, Math.max(len(m, a), len(m, b), len(m, c)) + th, k); };
+  const cone = (tag, a, b, r1, r2, k) => { thick = Math.max(r1, r2); add(tag, (x, y, z) => rcone(x, y, z, a, b, r1, r2), mid(a, b), len(a, b) / 2 + Math.max(r1, r2), k); };
+  const egg = (tag, c, r, q, k) => { const m = q ? rows(q) : null; thick = Math.min(...r) * 1.1; add(tag, (x, y, z) => ellip(x, y, z, c, r, m), c, Math.max(...r), k); };
+  const fin = (tag, a, b, c, th, k = .03) => { const m = [0, 1, 2].map((i) => (a[i] + b[i] + c[i]) / 3); thick = .03; add(tag, (x, y, z) => tri(x, y, z, a, b, c) - th, m, Math.max(len(m, a), len(m, b), len(m, c)) + th, k); };
   const at = (n, v) => new T.Vector3(...v).applyQuaternion(J[n].q).add(J[n].p).toArray();          // a point in a joint's own frame
   // the trunk: a heavy pelvis, belly, a deep ribcage, and the great hump of shoulders the head sinks into
+  const span = (list) => (x, y, z) => { let best = 0, bt = 0, bd = 1e9; for (let i = 0; i + 1 < list.length; i++) { const a = list[i][1], b = list[i + 1][1], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], t = Math.min(1, Math.max(0, ((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]))), e = Math.hypot(x - a[0] - d[0] * t, y - a[1] - d[1] * t, z - a[2] - d[2] * t); if (e < bd) { bd = e; best = i; bt = t; } } const s = bt * bt * (3 - 2 * bt); return [[list[best][0], 1 - s], [list[best + 1][0], s]]; };          // along a run of joints, each stretch passing from one bone to the next
+  by(span([['pelvis', at('pelvis', [0, .06, 0])], ['waist', P('waist')], ['chest', at('chest', [0, -.04, 0])]]), 'trunk');
   egg('skin', at('pelvis', [0, .02, 0]), [.23, .19, .17], J.pelvis.q, .1);
   cone('skin', P('pelvis'), P('chest'), .19, .25, .12);
-  egg('skin', at('chest', [0, .08, .03]), [.31, .3, .22], J.chest.q, .12);
+  by(() => [['chest', .55], ['ribs', .45]]); egg('skin', at('chest', [0, .08, .03]), [.31, .3, .22], J.chest.q, .12);
+  by(() => [['waist', .6], ['chest', .25], ['ribs', .15]]);
   egg('skin', at('chest', [0, -.08, .1]), [.19, .17, .12], J.chest.q, .1);          // the pale belly, swelling forward
-  cone('skin', P('shL'), P('shR'), .12, .12, .1);
-  for (const s of ['L', 'R']) { cone('skin', at('neck', [0, .02, -.06]), P('sh' + s), .15, .1, .1); egg('skin', at('sh' + s, [0, -.03, 0]), [.13, .13, .12], J['sh' + s].q, .06); egg('skin', at('chest', [s === 'L' ? .17 : -.17, -.04, -.12]), [.12, .24, .08], J.chest.q, .1); }          // trapezius, deltoids, and the lats along the back
-  cone('skin', at('neck', [0, -.06, -.02]), at('head', [0, -.12, -.06]), .15, .12, .1);          // the neck: thick, and short
+  by('chest'); cone('skin', P('shL'), P('shR'), .12, .12, .1);
+  for (const s of ['L', 'R']) { by('chest'); cone('skin', at('neck', [0, .02, -.06]), P('sh' + s), .15, .1, .1); by(() => [['sh' + s, .55], ['chest', .45]]); egg('skin', at('sh' + s, [0, -.03, 0]), [.13, .13, .12], J['sh' + s].q, .06); by('chest'); egg('skin', at('chest', [s === 'L' ? .17 : -.17, -.04, -.12]), [.12, .24, .08], J.chest.q, .1); }          // trapezius, deltoids, and the lats along the back
+  by(span([['chest', at('neck', [0, -.1, -.02])], ['neck', at('neck', [0, .04, 0])], ['head', at('head', [0, -.06, -.04])]]), 'neck'); cone('skin', at('neck', [0, -.06, -.02]), at('head', [0, -.12, -.06]), .15, .12, .1);          // the neck: thick, and short
   // arms: long, heavy, with a fold of skin from each forearm to the flank, like a ray's wing
   for (const s of ['L', 'R']) {
     const sh = P('sh' + s), el = P('el' + s), wr = P('wr' + s), ha = P('ha' + s), sg = s === 'L' ? 1 : -1;
-    cone('skin', sh, el, .095, .068, .05); egg('skin', mid(sh, el, .45), [.072, .2, .075], J['sh' + s].q, .05);
-    cone('skin', el, wr, .075, .042, .04); egg('skin', mid(el, wr, .3), [.065, .2, .062], J['el' + s].q, .04);
+    by('sh' + s, 'arm' + s); cone('skin', sh, el, .095, .068, .05); egg('skin', mid(sh, el, .45), [.072, .2, .075], J['sh' + s].q, .05);
+    by('el' + s); cone('skin', el, wr, .075, .042, .04); egg('skin', mid(el, wr, .3), [.065, .2, .062], J['el' + s].q, .04);
+    { const A = mid(el, wr, .1), B = mid(el, wr, .62), C = at('pelvis', [sg * .24, .22, -.02]), D = at('chest', [sg * .3, .1, -.04]), near = (x, y, z, a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], t = Math.min(1, Math.max(0, ((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]))); return Math.hypot(x - a[0] - d[0] * t, y - a[1] - d[1] * t, z - a[2] - d[2] * t); };
+      by((x, y, z) => { const a = 1 / (near(x, y, z, A, B) + .02) ** 2, c = 1 / (Math.hypot(x - C[0], y - C[1], z - C[2]) + .02) ** 2, d = 1 / (Math.hypot(x - D[0], y - D[1], z - D[2]) + .02) ** 2; return [['el' + s, a], ['waist', c], ['chest', d]]; }); }          // the wing of skin is stretched between the forearm and the flank, and follows both
     fin('fin', mid(el, wr, .1), mid(el, wr, .62), at('pelvis', [sg * .24, .22, -.02]), .016, .05);          // the wing of skin, spread when the arm is up
     fin('fin', mid(el, wr, .1), at('pelvis', [sg * .24, .22, -.02]), at('chest', [sg * .3, .1, -.04]), .016, .05);
     // the hand: a long palm, four long fingers in three joints, webbed to the second knuckle, and a thumb
-    cone('skin', wr, ha, .04, .044, .03); egg('skin', at('wr' + s, [0, -.07, 0]), [.05, .08, .025], J['wr' + s].q, .03);
+    by('wr' + s); cone('skin', wr, ha, .04, .044, .03); egg('skin', at('wr' + s, [0, -.07, 0]), [.05, .08, .025], J['wr' + s].q, .03);
     const hq = J['wr' + s].q, cu = pose.curl, tips = [];
     for (let i = 0; i < 4; i++) {
       const spread = (i - 1.5) * .17 * sg, base = at('wr' + s, [sg * (i - 1.5) * .032, -.13, 0]);
       let dir = new T.Vector3(Math.sin(spread), -Math.cos(spread), 0).applyQuaternion(hq), p = base, joints = [base];
       const axis = new T.Vector3(1, 0, 0).applyQuaternion(hq);
-      for (const [l, r1, r2] of [[.17, .019, .016], [.14, .016, .013], [.1, .013, .009]]) { dir = dir.clone().applyAxisAngle(axis, -cu * .55); const q = [p[0] + dir.x * l, p[1] + dir.y * l, p[2] + dir.z * l]; cone('skin', p, q, r1, r2, .012); p = q; joints.push(q); }
-      tips.push(joints); extra.claws.push({ at: p, dir: dir.clone().applyAxisAngle(axis, -.6).toArray(), l: .08, r: .011 });
+      let kn = 0; for (const [l, r1, r2] of [[.17, .019, .016], [.14, .016, .013], [.1, .013, .009]]) { by('f' + ++kn + s, 'hand' + s); dir = dir.clone().applyAxisAngle(axis, -cu * .55); const q = [p[0] + dir.x * l, p[1] + dir.y * l, p[2] + dir.z * l]; cone('skin', p, q, r1, r2, .012); p = q; joints.push(q); }
+      tips.push(joints); extra.claws.push({ at: p, dir: dir.clone().applyAxisAngle(axis, -.6).toArray(), l: .08, r: .011, own: 'f3' + s });
     }
+    { const a = tips[1][0], b = tips[1][1], c = tips[1][2]; by(span([['f1' + s, mid(a, b, .35)], ['f2' + s, mid(b, c, .5)]])); }
     for (let i = 0; i < 3; i++) { fin('web', tips[i][0], tips[i][2], tips[i + 1][2], .007, .015); fin('web', tips[i][0], tips[i + 1][0], tips[i + 1][2], .007, .015); }
-    { const b = at('wr' + s, [sg * .05, -.04, .02]), d = new T.Vector3(sg * .5, -.6, .6).normalize().applyQuaternion(hq), m1 = [b[0] + d.x * .12, b[1] + d.y * .12, b[2] + d.z * .12], m2 = [m1[0] + d.x * .1, m1[1] + d.y * .1 - .02, m1[2] + d.z * .1]; cone('skin', b, m1, .024, .019, .015); cone('skin', m1, m2, .019, .013, .01); extra.claws.push({ at: m2, dir: d.toArray(), l: .05, r: .011 }); }
+    { const b = at('wr' + s, [sg * .05, -.04, .02]), d = new T.Vector3(sg * .5, -.6, .6).normalize().applyQuaternion(hq), m1 = [b[0] + d.x * .12, b[1] + d.y * .12, b[2] + d.z * .12], m2 = [m1[0] + d.x * .1, m1[1] + d.y * .1 - .02, m1[2] + d.z * .1]; by('wr' + s); cone('skin', b, m1, .024, .019, .015); cone('skin', m1, m2, .019, .013, .01); extra.claws.push({ at: m2, dir: d.toArray(), l: .05, r: .011, own: 'wr' + s }); }
   }
   // legs: thick thighs, a heavy calf, and long webbed feet with three clawed toes
   for (const s of ['L', 'R']) {
     const hip = P('hip' + s), kn = P('kn' + s), an = P('an' + s), to = P('to' + s);
-    cone('skin', hip, kn, .15, .085, .07); egg('skin', mid(hip, kn, .38), [.115, .28, .12], J['hip' + s].q, .08);
-    cone('skin', kn, an, .085, .048, .05); egg('skin', at('kn' + s, [0, -.24, -.05]), [.075, .22, .08], J['kn' + s].q, .05);
-    cone('skin', an, to, .06, .045, .04); egg('skin', mid(an, to, .5), [.07, .035, .13], J['an' + s].q, .04);
+    by('hip' + s, 'leg' + s); cone('skin', hip, kn, .15, .085, .07); egg('skin', mid(hip, kn, .38), [.115, .28, .12], J['hip' + s].q, .08);
+    by('kn' + s); cone('skin', kn, an, .085, .048, .05); egg('skin', at('kn' + s, [0, -.24, -.05]), [.075, .22, .08], J['kn' + s].q, .05);
+    by('an' + s, 'foot' + s); cone('skin', an, to, .06, .045, .04); egg('skin', mid(an, to, .5), [.07, .035, .13], J['an' + s].q, .04); by('to' + s);
     const fq = J['an' + s].q, toes = [];
-    for (let i = 0; i < 3; i++) { const a = (i - 1) * .3, d = new T.Vector3(Math.sin(a), -.15, Math.cos(a)).normalize().applyQuaternion(fq), b = at('an' + s, [(i - 1) * .035, -.07, .22]), e = [b[0] + d.x * .12, b[1] + d.y * .12, b[2] + d.z * .12]; cone('skin', b, e, .024, .015, .015); toes.push([b, e]); extra.claws.push({ at: e, dir: [d.x, d.y - .5, d.z], l: .05, r: .012 }); }
+    for (let i = 0; i < 3; i++) { const a = (i - 1) * .3, d = new T.Vector3(Math.sin(a), -.15, Math.cos(a)).normalize().applyQuaternion(fq), b = at('an' + s, [(i - 1) * .035, -.07, .22]), e = [b[0] + d.x * .12, b[1] + d.y * .12, b[2] + d.z * .12]; cone('skin', b, e, .024, .015, .015); toes.push([b, e]); extra.claws.push({ at: e, dir: [d.x, d.y - .5, d.z], l: .05, r: .012, own: 'to' + s }); }
     for (let i = 0; i < 2; i++) fin('web', toes[i][0], toes[i][1], toes[i + 1][1], .007, .015);
   }
   // the head, in its own frame: x across, y up, z out through the face
   const hq = J.head.q, H = (v) => at('head', v), hm = rows(hq), m = mouth; big = { o: P('head'), s: 1.06 }; const n0 = { e: extra.eyes.length, t: extra.teeth.length };
+  { const o = P('head'), yc = (-.11 + -.15 - .085 * m) / 2, st = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };          // everything under the line of the mouth swings on the jaw; at the lips the split is sharp, back along the cheeks it is soft
+    by((x, y, z) => { const hx = (x - o[0]) / 1.06, hy = (y - o[1]) / 1.06, hz = (z - o[2]) / 1.06, wide = .012 + .07 * st(.1, .2, Math.abs(hx)) + .05 * st(.12, 0, hz), j = st(wide, -wide, hy - yc) * st(-.05, .07, hz) * st(-.36, -.24, hy - .5 * Math.max(0, .1 - hz)); return [['head', 1 - j], ['jaw', j]]; }, 'head'); }
   egg('skin', H([0, .07, -.03]), [.235, .27, .25], hq, .1);          // the dome, too big for the neck
   egg('skin', H([0, -.08, .08]), [.19, .14, .17], hq, .08);          // the lower face, pushed forward
   for (const sg of [1, -1]) {
@@ -152,7 +166,7 @@ function sculpt(pose, mouth) {
   const lip = (y, r, tag) => { for (let i = 0; i < 6; i++) { const t0 = -1.15 + i * .46, t1 = t0 + .46, w = 1 - Math.abs((t0 + t1) / 2) / 1.6; cone(tag, arc(t0, y), arc(t1, y), r * w + .012, r * (1 - Math.abs(t1) / 1.6) + .012, .02); } };
   lip(lipU + .005, .026, 'lip'); lip(lipD - .004, .03, 'lip');
   for (const [y, dirY, rowZ, n, l] of [[lipU - .006, -1, 0, 30, .045], [lipD + .006, 1, 0, 26, .04], [lipU - .01, -1, -.035, 24, .032], [lipD + .01, 1, -.035, 20, .028]]) {
-    for (let i = 0; i < n; i++) { const t = -1.05 + 2.1 * (i + .5) / n, p = arc(t, y, rowZ), d = new T.Vector3(-Math.sin(t) * .25, dirY * (m > .3 || dirY < 0 ? 1 : .4), -.55).normalize().applyQuaternion(hq); extra.teeth.push({ at: p, dir: d.toArray(), l: l * (.7 + .3 * Math.cos(t * 1.3)) * (.85 + .3 * ((i * 7919) % 13) / 13), r: .0045 }); }
+    for (let i = 0; i < n; i++) { const t = -1.05 + 2.1 * (i + .5) / n, p = arc(t, y, rowZ), d = new T.Vector3(-Math.sin(t) * .25, dirY * (m > .3 || dirY < 0 ? 1 : .4), -.55).normalize().applyQuaternion(hq); extra.teeth.push({ own: dirY > 0 ? 'jaw' : 'head', at: p, dir: d.toArray(), l: l * (.7 + .3 * Math.cos(t * 1.3)) * (.85 + .3 * ((i * 7919) % 13) / 13), r: .0045 }); }
   }
   extra.eyes = extra.eyes.map((e) => { const t = bigPin({ at: e.at, l: 0, r: e.r }); return { at: t.at, r: t.r }; }); extra.teeth = extra.teeth.map(bigPin); big = null;
   return { parts, extra, J };
@@ -257,4 +271,78 @@ export function makeCreature({ pose = 'stand', mouth, look = 'skin' } = {}) {
     const gl = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(at, 3)), new T.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, fog: false })); gl.visible = false; g.add(gl); g.userData.glint = gl; }
   g.userData.joints = built.J; g.userData.material = skin;
   return g;
+}
+
+// ---- the rig: the same sculpture, made once with its arms held out, and hung on its skeleton so it can move ----
+// The pose it is sculpted in: arms out from the flanks, legs a little apart, fingers nearly straight, jaws half open. Every joint's turning is then counted from hanging straight down, as in POSES.
+export const BIND = { r: { shL: [0, 0, 40], shR: [0, 0, -40], hipL: [0, 0, 7], hipR: [0, 0, -7], f1L: [-5, 0, 0], f2L: [-5, 0, 0], f3L: [-5, 0, 0], f1R: [-5, 0, 0], f2R: [-5, 0, 0], f3R: [-5, 0, 0] }, curl: .16, mouth: .5 };
+const KIN = ['trunk neck', 'neck head', 'trunk armL', 'trunk armR', 'armL handL', 'armR handR', 'trunk legL', 'trunk legR', 'legL footL', 'legR footR'], kin = (a, b) => a === b || KIN.includes(a + ' ' + b) || KIN.includes(b + ' ' + a);
+/* everything the rig is made of, as plain lists: points, normals, colors, what each point is (0 skin, 1 tooth, 2 claw, 3 eye), up to four bones for each point and how much each pulls, triangles, and the bones (name, parent, place from the parent, turning when it was sculpted).
+   art/beast.py takes this, has Blender better it, and writes beast.bin; without that file, the game uses this as it is. */
+export function rigData(cell = .013) {
+  const { parts, extra, J } = sculpt(BIND, BIND.mouth), F = field(parts), names = BONES.map((b) => b[0]), ix = Object.fromEntries(names.map((n, i) => [n, i])), nb = names.length;
+  const all = [...parts.filter((p) => !p.sub).map((p) => p.c), ...extra.claws.map((c) => c.at)], lo = [0, 1, 2].map((i) => Math.min(...all.map((c) => c[i])) - .45), hi = [0, 1, 2].map((i) => Math.max(...all.map((c) => c[i])) + .45);
+  const r = mesh(F, lo, hi, cell), n = r.pos.length / 3, geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(r.pos, 3)); geo.setIndex(r.idx); geo.computeVertexNormals(); paint(geo, r.tags, J);
+  // how hard each bone pulls each point: by how near the point is to the flesh sculpted on that bone, and only flesh of its own part of the body or the next
+  const solid = parts.filter((p) => !p.sub), W = new Float32Array(n * nb), near = [];
+  for (let v = 0; v < n; v++) {
+    const x = r.pos[v * 3], y = r.pos[v * 3 + 1], z = r.pos[v * 3 + 2]; near.length = 0; let best = null, be = 1e9;
+    for (const p of solid) { const reach = Math.min(.09, Math.max(.012, p.thick * .9)); if (Math.hypot(x - p.c[0], y - p.c[1], z - p.c[2]) - p.R > reach) continue; const e = Math.max(0, p.f(x, y, z)); if (e < be) { be = e; best = p; } if (e < reach) near.push([p, (1 - e / reach) ** 2]); }
+    if (!near.length) near.push([best ?? solid[0], 1]);
+    for (const [p, w] of near) { if (best && !kin(best.reg, p.reg)) continue; if (typeof p.own === 'string') W[v * nb + ix[p.own]] += w; else { const l = p.own(x, y, z); let t = 0; for (const [, k] of l) t += k; for (const [b, k] of l) W[v * nb + ix[b]] += w * k / t; } }
+  }
+  // then each point is evened out with its neighbors, so no seam shows where two rules meet
+  { const nbr = Array.from({ length: n }, () => new Set()); for (let i = 0; i < r.idx.length; i += 3) { const a = r.idx[i], b = r.idx[i + 1], c = r.idx[i + 2]; nbr[a].add(b).add(c); nbr[b].add(a).add(c); nbr[c].add(a).add(b); }
+    const tmp = new Float32Array(n * nb); for (let it = 0; it < 3; it++) { for (let v = 0; v < n; v++) { const k = nbr[v].size; for (let b = 0; b < nb; b++) { let s = 0; for (const u of nbr[v]) s += W[u * nb + b]; tmp[v * nb + b] = k ? .5 * W[v * nb + b] + .5 * s / k : W[v * nb + b]; } } W.set(tmp); } }
+  const pos = Array.from(r.pos), nrm = Array.from(geo.attributes.normal.array), col = Array.from(geo.attributes.color.array), kind = new Array(n).fill(0), si = [], sw = [], idx = Array.from(r.idx);
+  for (let v = 0; v < n; v++) { const top = []; for (let b = 0; b < nb; b++) if (W[v * nb + b] > 1e-4) top.push([b, W[v * nb + b]]); top.sort((a, b) => b[1] - a[1]); top.length = Math.min(top.length, 4); const t = top.reduce((a, b) => a + b[1], 0) || 1; for (let k = 0; k < 4; k++) { si.push(top[k]?.[0] ?? 0); sw.push(top[k] ? top[k][1] / t : 0); } }
+  // teeth and claws are spikes, each fixed to one bone; the eyes are black balls in the head
+  const spike = new T.ConeGeometry(.5, 1, 5), o = new T.Object3D(), put = (g, m, c, k, bone) => { const base = pos.length / 3, P = g.attributes.position, N = g.attributes.normal, v = new T.Vector3(), nm = new T.Matrix3().getNormalMatrix(m); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nrm.push(v.x, v.y, v.z); col.push(...c); kind.push(k); si.push(ix[bone], 0, 0, 0); sw.push(1, 0, 0, 0); } for (const i of g.index.array) idx.push(base + i); };
+  const pin = (list, c, k) => { for (const t of list) { const d = new T.Vector3(...t.dir).normalize(); o.position.set(...t.at).addScaledVector(d, t.l * .45); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d); o.scale.set(t.r / .5, t.l, t.r / .5); o.updateMatrix(); put(spike, o.matrix, c, k, t.own); } };
+  pin(extra.teeth, [.62, .6, .5], 1); pin(extra.claws, [.04, .04, .035], 2);
+  for (const e of extra.eyes) put(new T.SphereGeometry(e.r, 14, 10), new T.Matrix4().makeTranslation(...e.at), [.006, .006, .009], 3, 'head');
+  const hp = J.head.p, glint = extra.eyes.map((e) => { const d = new T.Vector3(...e.at).sub(hp).normalize(); return new T.Vector3(...e.at).addScaledVector(d, e.r + .03).sub(hp).toArray(); });          // where each eye catches the light, from the head's joint
+  return { bones: BONES.map(([name, parent, at]) => ({ name, parent, at, turn: BIND.r[name] ?? [0, 0, 0] })), glint, pos, nrm, col, kind, si, sw, idx };
+}
+/* beast.bin, as art/beast.py writes it: the length of a line of JSON, the JSON (the bones, and where each list starts), then the lists */
+export async function rigFile(url = 'beast.bin') {
+  try { const r = await fetch(url); if (!r.ok) return null; const buf = await r.arrayBuffer(), n = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), d = { bones: head.bones, glint: head.glint };
+    for (const [k, [type, off, len]] of Object.entries(head.lists)) d[k] = new ({ f: Float32Array, i: Uint32Array, b: Uint8Array })[type](buf.slice(off, off + len * { f: 4, i: 4, b: 1 }[type]));
+    return rigged = d; } catch (e) { return null; }
+}
+let rigged = null;
+// the creature's own skin for the game's light: a few flat tones, wet highlights with hard edges, and lights of its own (a fire under it, a lantern burning behind it) that leave the far side black
+export const beastMat = (U = {}) => new T.ShaderMaterial({
+  uniforms: { ...studio(), ...U, uLitP: { value: [0, 1, 2].map(() => new T.Vector4(0, 0, 0, 1)) }, uLitC: { value: [0, 1, 2].map(() => new T.Vector3()) }, uShade: { value: 0 }, uRim: { value: new T.Vector3() }, uWetK: { value: 1 } },
+  vertexShader: /* glsl */`attribute vec3 aCol; attribute float aKind; varying vec3 vW, vN, vC; varying float vKind;
+#include <skinning_pars_vertex>
+void main(){ vec3 transformed=position; vec3 objectNormal=normal;
+#include <skinbase_vertex>
+#include <skinnormal_vertex>
+#include <skinning_vertex>
+  vec4 w=modelMatrix*vec4(transformed,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*objectNormal); vC=aCol; vKind=aKind; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: common + /* glsl */`
+varying vec3 vW, vN, vC; varying float vKind; uniform vec4 uLitP[3]; uniform vec3 uLitC[3]; uniform float uShade, uWetK; uniform vec3 uRim;
+float band(float v, float n){ return floor(clamp(v,0.,1.)*n+.5)/n; }
+void main(){ vec3 n=normalize(vN), V=normalize(cameraPosition-vW); if(dot(n,V)<-.2) n=-n; vec3 alb=vC; float gloss=vKind>2.5?3.:vKind>1.5?1.5:vKind>.5?.7:1.; gloss*=uWetK;
+  float fr=1.-max(dot(n,V),0.); vec3 c=light(alb,n,vW,0.), r=reflect(-V,n);
+  c+=skyBase(vec3(r.x,abs(r.y),r.z))*band(pow(fr,3.),3.)*.5*gloss;          // wet skin gives back the sky where it turns away
+  c+=uKey*step(.972,dot(n,normalize(uKeyDir+V)))*.8*gloss;
+  for(int i=0;i<3;i++){ vec3 d=uLampP[i].xyz-vW; float l=length(d); d/=l; c+=uLampC[i]/(1.+pow(l/uLampP[i].w,2.))*step(.988,dot(n,normalize(d+V)))*.5*gloss; }
+  for(int i=0;i<3;i++){ vec3 d=uLitP[i].xyz-vW; float l=length(d); d/=l; float at=1./(1.+pow(l/uLitP[i].w,2.)), nl=dot(n,d), back=max(-dot(d,V),0.), rim=step(.58,fr)*smoothstep(-.35,.15,nl)*back;          // a light behind it runs along its edges
+    c+=uLitC[i]*at*(alb*band(max(nl,0.),3.)*1.5+(alb+.06)*rim*2.2+step(.985,dot(n,normalize(d+V)))*.6*gloss); }
+  c=mix(c,vec3(.012,.014,.018),uShade)+uRim*smoothstep(.5,.86,fr)*(.5+.5*step(.82,fr));
+  gl_FragColor=vec4(fogged(c,vW),1.); }` });
+// a plain gray day, for looking at it outside the game
+const studio = () => ({ uTime: { value: 0 }, uCloudT: { value: 0 }, uRain: { value: 0 }, uPour: { value: 0 }, uTide: { value: 0 }, uFog: { value: 0 }, uZoom: { value: 1 }, uKindle: { value: 1 }, uDry: { value: new T.Vector4() }, uSwell: { value: new T.Vector4() }, uRun: { value: new T.Vector2() }, uSweep: { value: new T.Vector4() }, uLampP: { value: [0, 1, 2].map(() => new T.Vector4(0, 0, 0, 1)) }, uLampC: { value: [0, 1, 2].map(() => new T.Vector3()) },
+  uKeyDir: { value: new T.Vector3(-.4, .7, .6).normalize() }, uKey: { value: new T.Vector3(.5, .5, .48) }, uAmb: { value: new T.Vector3(.5, .55, .58) }, uZen: { value: new T.Vector3(.2, .25, .28) }, uHor: { value: new T.Vector3(.35, .4, .42) }, uGlow: { value: new T.Vector3() }, uGlowDir: { value: new T.Vector3(0, 1, 0) } });
+/* makeRig({ U }) gives { mesh (a SkinnedMesh), bones (by name), glint (the two points of its eyes, on the head), material }. U: the game's shared light (E.U). Call rigFile() first to use Blender's version. */
+let rigGeo = null;
+export function makeRig({ U } = {}) {
+  const d = rigged ??= rigData();
+  if (!rigGeo) { rigGeo = new T.BufferGeometry(); const A = (k, a, n, C = T.Float32BufferAttribute) => rigGeo.setAttribute(k, new C(a, n)); A('position', d.pos, 3); A('normal', d.nrm, 3); A('aCol', d.col, 3); A('aKind', d.kind, 1); A('skinIndex', d.si, 4, T.Uint16BufferAttribute); A('skinWeight', d.sw, 4); rigGeo.setIndex(new T.Uint32BufferAttribute(d.idx, 1)); }
+  const bones = {}, list = [], D = Math.PI / 180; for (const b of d.bones) { const o = new T.Bone(); o.name = b.name; o.position.set(...b.at); o.rotation.set(b.turn[0] * D, b.turn[1] * D, b.turn[2] * D, 'XYZ'); bones[b.name] = o; list.push(o); if (b.parent) bones[b.parent].add(o); }
+  const material = beastMat(U), mesh = new T.SkinnedMesh(rigGeo, material); mesh.frustumCulled = false; mesh.add(bones.pelvis); mesh.updateMatrixWorld(true); mesh.bind(new T.Skeleton(list));
+  const glint = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(d.glint.flat(), 3)), new T.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, fog: false })); glint.visible = false; glint.frustumCulled = false; bones.head.add(glint);
+  return { mesh, bones, glint, material, data: d };
 }

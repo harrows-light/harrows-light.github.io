@@ -1,16 +1,16 @@
 // The game around the pictures: thoughts, items, time, weather, nights, saving, and the title screen.
-import { flame } from './flame.js?v=63b2318adc';
-import E from './main.js?v=63b2318adc';
-import { S, f, set, has, fresh, load } from './state.js?v=63b2318adc';
-import { refresh, animate, placeAll } from './rooms.js?v=63b2318adc';
-import './outdoors.js?v=63b2318adc';
-import * as panels from './panels.js?v=63b2318adc';
-import * as snd from './sound.js?v=63b2318adc';
-import * as water from './wash.js?v=63b2318adc';
-import * as crow from './crow.js?v=63b2318adc';
-import * as fire from './fire.js?v=63b2318adc'; import { makeCreature } from './creature.js?v=63b2318adc';
-import { DOCS, ITEMS, READ, today } from './docs.js?v=63b2318adc';
-import story, { STEPS, SPENT, weather } from './story.js?v=63b2318adc';
+import { flame } from './flame.js?v=0e7ee0ac8e';
+import E from './main.js?v=0e7ee0ac8e';
+import { S, f, set, has, fresh, load } from './state.js?v=0e7ee0ac8e';
+import { refresh, animate, placeAll } from './rooms.js?v=0e7ee0ac8e';
+import './outdoors.js?v=0e7ee0ac8e';
+import * as panels from './panels.js?v=0e7ee0ac8e';
+import * as snd from './sound.js?v=0e7ee0ac8e';
+import * as water from './wash.js?v=0e7ee0ac8e';
+import * as crow from './crow.js?v=0e7ee0ac8e';
+import * as fire from './fire.js?v=0e7ee0ac8e'; import { shot as cine, hold as steady } from './cine.js?v=0e7ee0ac8e'; import { makeCreature } from './creature.js?v=0e7ee0ac8e';
+import { DOCS, ITEMS, READ, today } from './docs.js?v=0e7ee0ac8e';
+import story, { STEPS, SPENT, weather } from './story.js?v=0e7ee0ac8e';
 const { $, q, U, VIEWS, PROP, rooms, T, cam, clamp, ss, mix } = E, fx = snd.fx, ui = $('ui'), sleep = (ms) => new Promise((r) => setTimeout(r, G.fast ? Math.min(ms, 4) : ms));
 let busy = 0, held = null, queue = [], onEmpty = [], playing = false, tempLight = 0, lineDone = null, cp = null, lastPoke = 0, clockT = 0, crossT = 0, save = null;
 
@@ -388,25 +388,29 @@ G.inLantern = async () => {          /* from the moment it comes up into the lam
   const fled = await Promise.race([G.line('It\'s looking at me. Get up... GET UP! The hoist!').then(() => true), sleep(S.hard ? 3500 : 5000).then(() => false)]);          /* five seconds to move: one click, anywhere (Dallin) */
   if (!fled) { G.next(); it.stop(); return caught('frozen'); }
   // the run round the gallery to the hoist: up off the deck and away, and behind me it comes through the glass
-  it.see(false); snd.cue('run'); fireCap = 1; fx.run(['iron', 'iron', 'iron', 'iron', 'iron', 'iron', 'iron', 'iron', 'iron', 'iron']); const p0 = cam.position.clone(), q0 = cam.quaternion.clone(), q1 = new T.Quaternion(), m = new T.Matrix4(); let broke = false;
-  const hv = VIEWS.hoist, hf = local(...hv.from), ht = local(...hv.to); m.lookAt(hf, ht, new T.Vector3(0, 1, 0)); q1.setFromRotationMatrix(m);
-  const s0 = Math.atan2(1.6, -13), s1 = Math.atan2(hv.from[2], hv.from[0]) + Math.PI * 2, R1h = Math.hypot(hv.from[0], hv.from[2]);
-  const pathAt = (u) => { const th = s0 + (s1 - s0) * u, rr = 12.6, h = 67.6 + 3.5 * Math.min(1, u * 4) + Math.abs(Math.sin(u * 30)) * .25; return [local(Math.cos(th) * rr, h, Math.sin(th) * rr), th, h]; };
-  const ahead = (th, h) => { m.lookAt(cam.position, local(Math.cos(th + .5) * 10, h - .4, Math.sin(th + .5) * 10), new T.Vector3(0, 1, 0)); return new T.Quaternion().setFromRotationMatrix(m); };
-  await fly(G.fast ? 10 : 1100, (u) => { const v = u * .36, [P, th, h] = pathAt(v); cam.position.copy(u < .06 ? p0.clone().lerp(P, u / .06) : P); const qa = ahead(th, h); cam.quaternion.copy(u < .3 ? q0.clone().slerp(qa, u / .3) : qa); });
-  // a look back: it comes out through the glass, and down the gallery after me, low and fast
-  const [, thc] = pathAt(.36), ga = Math.atan2(Math.cos(thc - .7), Math.sin(thc - .7)), gb = Math.atan2(Math.cos(thc - .15), Math.sin(thc - .15));          /* angles in the creature's own reckoning: x is sin, z is cos */
-  it.out(); it.show(ga, 6.4, ga, CHARGE[0]); fx.shatter(1); snd.voice('rage', { r: .85, v: 1, lp: 4200, dry: .7, deep: .4, pan: -.6, d: 3 }); shake(900, 10);
-  const chase = it.charge(ga, 6.4, gb, 10.6, G.fast ? 10 : 1500), qf = cam.quaternion.clone();
-  await fly(G.fast ? 10 : 1500, (u) => { const [P] = pathAt(.36 + .1 * u); cam.position.copy(P); m.lookAt(cam.position, box3(it), new T.Vector3(0, 1, 0)); const qb = new T.Quaternion().setFromRotationMatrix(m); cam.quaternion.copy(u < .2 ? qf.clone().slerp(qb, u / .2) : qb); }); await chase;
-  const qg = cam.quaternion.clone(); it.hide();
-  await fly(G.fast ? 10 : 1500, (u) => { const v = .46 + .54 * u, [P, th, h] = pathAt(v); cam.position.copy(P); const qa = ahead(th, h); cam.quaternion.copy(u < .2 ? qg.clone().slerp(qa, u / .2) : u > .75 ? qa.slerp(q1, (u - .75) / .25) : qa); });
+  it.see(false); snd.cue('run'); fireCap = 1; fx.run(['iron', 'iron', 'iron', 'iron', 'iron', 'iron', 'iron', 'iron', 'iron', 'iron', 'iron', 'iron']);
+  const hv = VIEWS.hoist, s0 = Math.atan2(1.6, -13), sE = Math.PI * 2 + Math.atan2(-3.4, 13.2) - .62, EYE = 70.25, on = (th, r = 11.6, h = EYE) => local(Math.cos(th) * r, h, Math.sin(th) * r), thB = s0 + .95;          /* my eyes, standing, are five and a half feet over the deck; I keep to the middle of it, between the glass and the rail */
+  const ga = Math.atan2(Math.cos(thB - .75), Math.sin(thB - .75)), gb = Math.atan2(Math.cos(thB - .1), Math.sin(thB - .1)); let out = false, chase = null;          // angles in the creature's own reckoning: x is sin, z is cos
+  await cine(cam, [
+    { at: 0, pos: cam.position.clone(), look: local(0, 73.4, 0) },
+    { at: .55, pos: on(s0 + .1, 12.4, 69.2), look: on(s0 + .7, 11, 69.6), ease: 'out' },          // up off the deck, a hand on the plates, already turning to run
+    { at: 1.5, pos: on(thB), look: on(thB + .7, 11, EYE - .3), ease: 'in' },
+    { at: 1.95, pos: on(thB + .22), look: () => it.where(), ease: 'snap' },          // a look back over my shoulder: it's coming out through the glass
+    { at: 2.9, pos: on(thB + .5), look: () => it.where() },
+    { at: 3.3, pos: on(thB + .75), look: on(thB + 1.5, 11, EYE - .3), ease: 'snap' },
+    { at: 4.3, pos: on(sE - .25), look: on(sE + .5, 12.6, EYE - 1) },
+    { at: 4.9, pos: local(...hv.from), look: local(...hv.to), ease: 'out' }],          // and the hoist, the winch, the line
+    { shake: .9, run: 3.4, bob: .3, fast: G.fast, onFrame: (t) => { if (!out && t > 1.5) { out = true; it.out(); it.show(ga, 6.4, ga, CHARGE[0]); fx.shatter(1); snd.voice('rage', { r: .85, v: 1, lp: 4200, dry: .7, deep: .4, pan: -.6, d: 3 }); shake(900, 10); chase = it.charge(ga, 6.4, gb, 10.2, G.fast ? 10 : 1700); } if (t > 3.3) it.hide(); } });
+  await chase;
   it.stop(); await G.cut('hoist'); await G.descend(); };
 /* over the rail on the hoist's line, the drum screaming, down the outside of the tower; then from the ground, looking up: the fire growing in the lantern, and it at the rail by the hoist, black against it. It roars, and turns, and goes back for the stairs */
-G.descend = async () => { set('down'); set('storm', 0); fx.crank(); const p0 = cam.position.clone(), q0 = cam.quaternion.clone(), m = new T.Matrix4(), up = new T.Vector3(0, 1, 0), H0 = E.W.floors.at(-1), R0 = E.W.radius, rad = (h) => 11 + (R0 - 11) * Math.pow(1 - Math.min(1, Math.max(0, h / H0)), 1.35) + 2.6, hoistA = Math.atan2(-3.4, 14);
-  const over = local(Math.cos(hoistA) * 15.6, H0 + 3, Math.sin(hoistA) * 15.6); await fly(G.fast ? 10 : 900, (u) => { cam.position.copy(p0.clone().lerp(over, u)); m.lookAt(cam.position, local(Math.cos(hoistA) * 30, H0 - 12 * u, Math.sin(hoistA) * 30), up); cam.quaternion.copy(q0.clone().slerp(new T.Quaternion().setFromRotationMatrix(m), u)); });          // over the rail
-  fx.crank(); await sleep(150); fx.crank(); snd.cue(null); const qd = cam.quaternion.clone();
-  await fly(G.fast ? 10 : 2300, (u) => { const e = u * u, h = H0 + 3 - (H0 - 2) * e; cam.position.copy(local(Math.cos(hoistA) * rad(h), h, Math.sin(hoistA) * rad(h))); m.lookAt(cam.position, local(0, H0 + 8, 0), up); cam.quaternion.copy(qd.clone().slerp(new T.Quaternion().setFromRotationMatrix(m), Math.min(1, u * 3))); if (Math.random() < .3) cam.rotateZ((Math.random() - .5) * .03); });          /* down the outside of the tower, faster and faster, the burning lantern going away overhead */
+G.descend = async () => { set('down'); set('storm', 0); fx.crank(); const H0 = E.W.floors.at(-1), R0 = E.W.radius, rad = (h) => Math.max(15.9, 11 + (R0 - 11) * Math.pow(1 - Math.min(1, Math.max(0, h / H0)), 1.35) + 1.8), A = Math.atan2(-3.4, 13.2) + .2, at = (r, h, a = A) => local(Math.cos(a) * r, h, Math.sin(a) * r), keys = [
+    { at: 0, pos: cam.position.clone(), look: local(...VIEWS.hoist.to) },
+    { at: .5, pos: at(13.4, H0 + 6.4, A + .06), look: at(16.5, H0 + 1, A - .1), ease: 'out' },          // a foot on the rail beside the winch, the line in both hands
+    { at: .95, pos: at(15.7, H0 + 5.6), look: at(15.9, H0 - 30), ease: 'in' },          // out over it: the whole drop under me
+    { at: 1.3, pos: at(15.8, H0 + 2.5), look: at(14.6, H0 - 40) }];
+  for (let k = 1; k <= 7; k++) { const u = k / 7, h = H0 + 2.5 - (H0 - 1) * u * u; keys.push({ at: 1.3 + 2.5 * u, pos: at(rad(h) + (k % 2 ? .35 : 0), h, A + Math.sin(k * 1.9) * .04), look: u < .3 ? at(rad(h - 30), h - 30) : local(Math.cos(A) * 9, H0 + 9, Math.sin(A) * 9), ease: 'lin', roll: Math.sin(k * 2.3) * .08 }); }          /* down the outside of the tower with the drum screaming, swinging and turning on the line, which hangs straight from the jib, clear of the deck and its brackets: first the ground coming up, then, turning, the burning lantern going away overhead */
+  setTimeout(() => { fx.crank(); snd.cue(null); }, 1200); setTimeout(() => fx.crank(), 1500); await cine(cam, keys, { shake: 1.2, fast: G.fast });
   dark(true); fx.hit(); shake(500, 14); await sleep(1400); fx.breath(); await G.line('My leg. Oh, God, my leg...'); set('limp'); fireK = Math.min(fireK, .42); await G.cut('below');          /* from the ground, the fire still taking: it grows the whole time I'm watching (Dallin) */
   const it = looming({ list: [...ROAR, ...UNROAR, ...STRIDE, 'stand'] }), a = it.toward(); fireCap = 1; it.show(a - .12, 12.8, a - .12, 'rail'); await sleep(200); dark(false); snd.cue('stalk'); await sleep(1600); fx.breath();
   await G.line('The fire\'s taking the lantern... and it\'s up there, at the rail by the hoist. Black against it.'); it.see(); await sleep(1200); await G.line('Its eyes have caught the light. It sees me.');
@@ -522,7 +526,7 @@ async function opening() { busy++; ui.classList.add('film'); $('fade').classList
 const el = (tag, o = {}, ...kids) => { const e = Object.assign(document.createElement(tag), o); e.append(...kids); return e; }, big = (t, fn) => el('button', { className: 'big', textContent: t, onclick: (e) => { e.stopPropagation(); snd.start(); fx.ui(); fn(); } });
 function sheet(title, ...kids) { const b = $('menu').firstChild; b.textContent = ''; b.append(el('h2', { textContent: title }), ...kids); $('menu').classList.add('on'); }
 const slider = (name, k) => el('label', {}, name, el('input', { type: 'range', min: 0, max: 1, step: .05, value: snd.volumes[k], oninput() { snd.start(); snd.setVolume(k, +this.value); const o = store(); o.vol = { air: snd.volumes.air, music: snd.volumes.music }; keep(o); } })), full = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-const VERSION = '0.9', BUILD = '63b231', REPO = 'https://github.com/harrows-light/harrows-light.github.io';          // build.py puts each build's own number in place of 'local'
+const VERSION = '0.9', BUILD = '0e7ee0', REPO = 'https://github.com/harrows-light/harrows-light.github.io';          // build.py puts each build's own number in place of 'local'
 function settings(back) { const me = () => settings(back); sheet('Settings', slider('Atmosphere', 'air'), slider('Music', 'music'), big('Full screen on or off', full), big('Credits', () => credits(me)), big('Back', back), el('p', { className: 'small', textContent: `Version ${VERSION} (${BUILD})` })); }
 function credits(back) { const a = el('a', { href: REPO, target: '_blank', rel: 'noopener', title: 'GitHub', ariaLabel: 'The game on GitHub', onclick: (e) => e.stopPropagation(), innerHTML: '<img src="art/ui_github.png" alt="" style="width:calc(17 * var(--u));height:calc(17 * var(--u));display:block;margin:calc(4 * var(--u)) auto;image-rendering:pixelated;filter:brightness(.82) drop-shadow(calc(1 * var(--u)) calc(1 * var(--u)) 0 #0b0f0e)">' }); sheet('Credits', el('p', { textContent: 'A game by DRWILL99' }), a, big('Back', back)); }
 function pause() { if (busy || E.moving) return; const m = () => sheet('Paused', el('p', { className: 'small', textContent: save ? `Saved as "${save}". The game saves itself each time you move.` : 'Saved on this computer, without a name.' }), big('Go on', () => $('menu').classList.remove('on')), big('Save now', () => { autosave(); $('menu').classList.remove('on'); G.say('Saved.'); }), big('Start this part again', () => { $('menu').classList.remove('on'); load(cp); panels.reset(); restore(); E.go(S.view, {}); }), big('Settings', () => settings(m)), big('Leave to the title', () => { autosave(); playing = false; $('menu').classList.remove('on'); titleScreen(); })); m(); };
@@ -549,6 +553,6 @@ if (q.has('crowd')) setTimeout(() => {          // lists what's hard to tell apa
   for (const k of Object.keys(VIEWS)) { const V = VIEWS[k]; if (!V.hot && !V.trail) continue; E.look(k); cam.updateMatrixWorld(); E.arrows(); const L = (V.hot ?? []).filter((h) => !h.if || h.if()), R = L.map((h) => { if (h.scr) return [h.name, ...h.scr]; const p = E.place(V, h.at), s = E.screen(p), z = 180 / (p.distanceTo(cam.position) * 2 * Math.tan(cam.fov * Math.PI / 360)); return s.ahead ? [h.name, s.x * 320, s.y * 180, Math.max(9.9, h.size[0] * z + 4), Math.max(9.9, h.size[1] * z + 4)] : null; }).filter(Boolean), b = $('c').getBoundingClientRect(), A = [...document.querySelectorAll('.arrow')].map((e) => { const r = e.getBoundingClientRect(); return [e.textContent, (r.left + r.width / 2 - b.left) / b.width * 320, (r.top + r.height / 2 - b.top) / b.height * 180]; }), bad = [];
     R.forEach((m, i) => { const area = m[3] * m[4] * 4; if (m[1] < 0 || m[1] > 320 || m[2] < 0 || m[2] > 158) bad.push('OFF ' + m[0]); for (const n of R.slice(i + 1)) { const w = Math.min(m[1] + m[3], n[1] + n[3]) - Math.max(m[1] - m[3], n[1] - n[3]), t = Math.min(m[2] + m[4], n[2] + n[4]) - Math.max(m[2] - m[4], n[2] - n[4]), o = n[3] * n[4] * 4; if (w > 0 && t > 0 && w * t > .18 * Math.min(area, o) && Math.max(area, o) < 3 * Math.min(area, o)) bad.push(`${m[0]} x ${n[0]} ${Math.round(100 * w * t / Math.min(area, o))}%`); } for (const a of A) if (area < 3000 && Math.abs(a[1] - m[1]) < m[3] + 5 && Math.abs(a[2] - m[2]) < m[4] + 5) bad.push(`${m[0]} x arrow ${a[0]}`); });
     if (bad.length) console.log('CROWD ' + k + ': ' + bad.join(' | ')); } console.log('CROWD done'); }, 1500);
-if (q.has('sfx')) import('./sfx.js?v=63b2318adc'); if (q.has('views')) console.log('VIEWS ' + Object.keys(E.VIEWS).join(' ')); if (q.has('menu')) { E.moving = false; q.get('menu') === 'credits' ? credits(pause) : q.get('menu') === 'set' ? settings(pause) : pause(); } if (q.has('dev')) { window.G = G; } if (q.has('rec')) { window.G = G; import('./rec.js?v=63b2318adc'); } if (q.has('stage')) { window.G = G; import('./stage.js?v=63b2318adc'); } if (q.has('auto')) { window.G = G; import('./auto.js?v=63b2318adc'); } if (q.has('test')) { window.G = G; Object.assign(G, { nights: NIGHTS, caught, snap, advance }); import('./test.js?v=63b2318adc'); }
+if (q.has('sfx')) import('./sfx.js?v=0e7ee0ac8e'); if (q.has('views')) console.log('VIEWS ' + Object.keys(E.VIEWS).join(' ')); if (q.has('menu')) { E.moving = false; q.get('menu') === 'credits' ? credits(pause) : q.get('menu') === 'set' ? settings(pause) : pause(); } if (q.has('dev')) { window.G = G; } if (q.has('rec')) { window.G = G; import('./rec.js?v=0e7ee0ac8e'); } if (q.has('stage')) { window.G = G; import('./stage.js?v=0e7ee0ac8e'); } if (q.has('auto')) { window.G = G; import('./auto.js?v=0e7ee0ac8e'); } if (q.has('test')) { window.G = G; Object.assign(G, { nights: NIGHTS, caught, snap, advance }); import('./test.js?v=0e7ee0ac8e'); }
 E.setSteps = null;
 if (q.has('pick')) setTimeout(() => { for (const p of q.get('pick').split(';')) { const [x, y] = p.split(',').map(Number), r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x / 160 - 1, 1 - y / 90), cam); console.log('PICK', p, r.intersectObjects(E.scene.children, true).slice(0, 4).map((h) => { const m = h.object.material; return `${h.object.geometry.type} ${m.uniforms?.uMat?.value ?? ''} ${m.defines ? JSON.stringify(m.defines) : ''} at ${[h.point.x, -h.point.z, h.point.y].map((v) => v.toFixed(0))} d${h.distance.toFixed(0)}`; }).join(' | ')); } }, 0);
