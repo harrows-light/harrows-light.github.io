@@ -5,7 +5,7 @@
 // Sculpted as a signed distance field (bones and muscles blended into one skin), meshed finely near the surface. Meters; it stands 3 m (10 ft) at full height.
 // makeCreature({ pose, mouth, look }) gives a Group. look: 'skin' (lit by the scene's lights), 'shadow' (black, with a wet rim of light, for backlit scenes), or a material.
 import * as T from 'three';
-import { common } from './shaders.js?v=4868a8a279';
+import { common } from './shaders.js?v=ff484c71a6';
 
 const HEAD_JAW = [0, -.045, -.1], FINGERS = ['a', 'b', 'c', 'd'];
 // ---- the skeleton: each joint hangs off its parent; turning a joint turns everything below it ----
@@ -276,9 +276,9 @@ function paint(geo, tags, J) {
 
 // ---- the materials ----
 export const skinMat = () => new T.MeshStandardMaterial({ vertexColors: true, roughness: .32, metalness: .05 });          // wet: a tight, bright highlight
-export const shadowMat = (rim = new T.Color(1, .6, .25), k = 1) => new T.ShaderMaterial({          // black, with a thin wet edge of light where it turns away from you
+export const shadowMat = (rim = new T.Color(1, .6, .25), k = 1) => new T.ShaderMaterial({          // black, with a thin wet edge of light where it turns away from you. Teeth and claws are instanced: each must go to its own place, or all of them pile up as one cone at its feet
   uniforms: { uRim: { value: rim }, uK: { value: k } },
-  vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 w=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-w.xyz); gl_Position=projectionMatrix*w; }',
+  vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 p=vec4(position,1.); vec3 n=normal;\n#ifdef USE_INSTANCING\np=instanceMatrix*p; n=mat3(instanceMatrix)*n;\n#endif\nvec4 w=modelViewMatrix*p; vN=normalize(normalMatrix*n); vV=normalize(-w.xyz); gl_Position=projectionMatrix*w; }',
   fragmentShader: 'uniform vec3 uRim; uniform float uK; varying vec3 vN; varying vec3 vV; void main(){ float f=1.-max(dot(normalize(vN),normalize(vV)),0.); float r=smoothstep(.5,.86,f)*uK; gl_FragColor=vec4(vec3(.012,.014,.018)+uRim*r*(.5+.5*step(.82,f)),1.); }' });
 
 const made = new Map();

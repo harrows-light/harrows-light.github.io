@@ -1,7 +1,7 @@
 // Everything outdoors that the story needs: the dock and boathouse, the old lighthouse, Greaves's hide, and so on.
-import E from './main.js?v=4868a8a279';
-import { S, f } from './state.js?v=4868a8a279';
-import { when, SIGN } from './rooms.js?v=4868a8a279';
+import E from './main.js?v=ff484c71a6';
+import { S, f } from './state.js?v=ff484c71a6';
+import { when, SIGN } from './rooms.js?v=ff484c71a6';
 E.reseed(729183503);          // the same dice every time, so a change indoors never moves a rock out here
 const { T, M, mat, add, box, rod, at, height, scene, tower, oil, PROP, LOOM, boulder, shard, tree, barked, W, J, CART, DROP, noise, hash, fbm, mix, ss, clamp, rr, rnd, TX, TY, U } = E, PI = Math.PI;
 let qs = 4711; const qr = (a, b) => a + (b - a) * (qs = qs * 16807 % 2147483647) / 2147483647;          // separate dice, for anything added later
@@ -292,7 +292,7 @@ const weld = (root, skip = []) => { root.updateMatrixWorld(true); const inv = ro
   // the cult's mark, painted small on her starboard quarter
   const si = new T.Group(); { const x = -47, y = 11.6; si.position.set(...hp(x, y, 1, .06)); si.rotation.y = face(x, y, 1); h.add(si); } SIGN({ group: () => si }, 0, 0, 0, 0, 1.7, null, red); PROP.shipSign = si;
   // a line ashore from her bow and another from her quarter, to the dock's outer bollard, only while she lies there. They are set out for her lying four feet clear of the dock's end, at E.at(266, -1092)
-  const moor = PROP.shipMoor = when(new T.Group(), () => f('turning') && f('sawship') && (f('dead') || f('down'))); h.add(moor); { const b = [-11, 15.6, -20.6], a = hp(33, top(33), -1, .1), c = hp(-57, top(-57), -1, .1), sag = (p, q) => [p, [mix(p[0], q[0], .3), mix(p[1], q[1], .3) - 2.4, mix(p[2], q[2], .3)], [mix(p[0], q[0], .7), mix(p[1], q[1], .7) - 2.6, mix(p[2], q[2], .7)], q]; run(sag(a, b), .11, hemp, moor); run(sag(c, b), .11, hemp, moor); const e = add(new T.TorusGeometry(.8, .12, 6, 14), hemp, moor); e.position.set(...b); e.rotation.x = PI / 2; }
+  const moor = PROP.shipMoor = when(new T.Group(), () => f('turning') && f('sawship') && (f('dead') || f('down')) && !f('end'));          // cast off once I'm running for her h.add(moor); { const b = [-11, 15.6, -20.6], a = hp(33, top(33), -1, .1), c = hp(-57, top(-57), -1, .1), sag = (p, q) => [p, [mix(p[0], q[0], .3), mix(p[1], q[1], .3) - 2.4, mix(p[2], q[2], .3)], [mix(p[0], q[0], .7), mix(p[1], q[1], .7) - 2.6, mix(p[2], q[2], .7)], q]; run(sag(a, b), .11, hemp, moor); run(sag(c, b), .11, hemp, moor); const e = add(new T.TorusGeometry(.8, .12, 6, 14), hemp, moor); e.position.set(...b); e.rotation.x = PI / 2; }
   // the sea she throws off when she has way on: a white feather at the stem and the churn under her counter
   const wake = PROP.shipWake = new T.Group(); wake.visible = false; h.add(wake); { const foam = G([.52, .56, .55]); for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const x = 57 - i * 4.2, p = hp(x, 6, s, .5 + i * .35), o = B(wake, 5, .5 + (i < 2 ? 1.6 - i * .6 : 0), 1.2 + i * .3, foam, p[0], 6.3 + (i < 2 ? .7 - i * .3 : 0), p[2], [0, -s * .35, 0]); } for (let i = 0; i < 6; i++) B(wake, 7, .5, 6 + i * 2.4, foam, -66 - i * 7, 6.2, Math.sin(i * 2.1) * 1.5, [0, i * .2, 0]); }
   weld(h, [light, si, moor, wake]); PROP.shipDeck = h; PROP.shipHull = { K, deck, top, side: hp };          // people and loose gear go in shipDeck, which is in feet: deck(x) is the planking's height at x, top(x) the rail cap's, side(x, y, s) a point on the plating (s -1 to port, 1 to starboard)
