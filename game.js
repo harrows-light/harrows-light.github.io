@@ -1,16 +1,16 @@
 // The game around the pictures: thoughts, items, time, weather, nights, saving, and the title screen.
-import { flame } from './flame.js?v=202ccfbcfb';
-import E from './main.js?v=202ccfbcfb';
-import { S, f, set, has, fresh, load } from './state.js?v=202ccfbcfb';
-import { refresh, animate, placeAll } from './rooms.js?v=202ccfbcfb';
-import './outdoors.js?v=202ccfbcfb';
-import * as panels from './panels.js?v=202ccfbcfb';
-import * as snd from './sound.js?v=202ccfbcfb';
-import * as water from './wash.js?v=202ccfbcfb';
-import * as crow from './crow.js?v=202ccfbcfb';
-import * as fire from './fire.js?v=202ccfbcfb'; import { shot as cine, hold as steady } from './cine.js?v=202ccfbcfb'; import { makeCreature, POSES } from './creature.js?v=202ccfbcfb';
-import { DOCS, ITEMS, READ, today } from './docs.js?v=202ccfbcfb';
-import story, { STEPS, SPENT, weather } from './story.js?v=202ccfbcfb';
+import { flame } from './flame.js?v=e194c2c602';
+import E from './main.js?v=e194c2c602';
+import { S, f, set, has, fresh, load } from './state.js?v=e194c2c602';
+import { refresh, animate, placeAll } from './rooms.js?v=e194c2c602';
+import './outdoors.js?v=e194c2c602';
+import * as panels from './panels.js?v=e194c2c602';
+import * as snd from './sound.js?v=e194c2c602';
+import * as water from './wash.js?v=e194c2c602';
+import * as crow from './crow.js?v=e194c2c602';
+import * as fire from './fire.js?v=e194c2c602'; import { shot as cine, hold as steady } from './cine.js?v=e194c2c602'; import { makeCreature, POSES } from './creature.js?v=e194c2c602';
+import { DOCS, ITEMS, READ, today } from './docs.js?v=e194c2c602';
+import story, { STEPS, SPENT, weather } from './story.js?v=e194c2c602';
 const { $, q, U, VIEWS, PROP, rooms, T, cam, clamp, ss, mix } = E, fx = snd.fx, ui = $('ui'), sleep = (ms) => new Promise((r) => setTimeout(r, G.fast ? Math.min(ms, 4) : ms));
 let matchK = .7, busy = 0, held = null, queue = [], onEmpty = [], playing = false, tempLight = 0, lineDone = null, cp = null, lastPoke = 0, clockT = 0, crossT = 0, save = null;
 
@@ -284,7 +284,7 @@ const riseInArch = async () => { await G.cut('atmouth'); const room = E.rooms.al
   /* Dallin: it must not appear out of nowhere. It is there at the mouth of the passage, a shape against the daylight, chest deep; the water rings out from it; it roars; and it wades in out of the sea toward me, rising as the bottom shelves, every step breaking the surface. Only then does it gather and run */
   const wy = () => E.rooms.altar.water.getWorldPosition(new T.Vector3()).y + .08, rings = [], ring = (p, k = 1) => { if (p.y - 0 > wy()) return; const m = new T.Mesh(new T.RingGeometry(.84, 1, 30), new T.MeshBasicMaterial({ color: 0x6f8482, transparent: true, opacity: .5 * k, depthWrite: false, side: T.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.set(p.x, wy(), p.z); m.userData = { a: 0, k }; E.scene.add(m); rings.push(m); },
     tick = () => { for (const m of rings) { const a = ++m.userData.a, sc = 1.2 + a * .5; m.scale.set(sc, sc, 1); m.material.opacity = Math.max(0, .5 * m.userData.k * (1 - a / 18)); m.visible = m.material.opacity > 0; } }, hold = async (n) => { for (let k = 0; k < n; k++) { tick(); await F(1); } };          /* rings on the water, widening and dying a held frame at a time */
-  const out = altarAt(ARCH[0] - 13, ARCH[1] - 2.7, ARCH[2] - 3), PACE = 5.24;
+  const out = altarAt(ARCH[0] - 13, 0, ARCH[2] - 3).setY(wy() - 4.4), PACE = 5.24;          /* at the mouth it stands waist deep (it is eight and a half feet tall); the bottom shelves up to the rock at the arch, and it rises out of the water as it comes */
   it.put(out, 'stand', 0, side(-7)); for (let k = 0; k < 16; k++) { if (k % 5 === 0) ring(out, .7); await hold(1); }          /* standing in the sea, looking down the passage; not at me, yet */
   for (const e of [.3, .7, 1]) { it.put(out, 'stand', 0, side(-7 + 7 * e)); await hold(1); } await hold(8);          /* its head comes round to me, and holds */
   snd.voice('rage', { v: .9, pan: -.3, lp: 3200, dry: .6, deep: 1.8, d: 4 }); shake(600, 4); ring(out); await hold(9);
@@ -780,7 +780,7 @@ async function opening() { busy++; ui.classList.add('film'); $('fade').classList
 const el = (tag, o = {}, ...kids) => { const e = Object.assign(document.createElement(tag), o); e.append(...kids); return e; }, big = (t, fn) => el('button', { className: 'big', textContent: t, onclick: (e) => { e.stopPropagation(); snd.start(); fx.ui(); fn(); } });
 function sheet(title, ...kids) { const b = $('menu').firstChild; b.textContent = ''; b.append(el('h2', { textContent: title }), ...kids); $('menu').classList.add('on'); }
 const slider = (name, k) => el('label', {}, name, el('input', { type: 'range', min: 0, max: 1, step: .05, value: snd.volumes[k], oninput() { snd.start(); snd.setVolume(k, +this.value); const o = store(); o.vol = { air: snd.volumes.air, music: snd.volumes.music }; keep(o); } })), full = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-const VERSION = '0.9', BUILD = '202ccf', REPO = 'https://github.com/harrows-light/harrows-light.github.io';          // build.py puts each build's own number in place of 'local'
+const VERSION = '0.9', BUILD = 'e194c2', REPO = 'https://github.com/harrows-light/harrows-light.github.io';          // build.py puts each build's own number in place of 'local'
 function settings(back) { const me = () => settings(back); sheet('Settings', slider('Atmosphere', 'air'), slider('Music', 'music'), big('Full screen on or off', full), big('Credits', () => credits(me)), big('Back', back), el('p', { className: 'small', textContent: `Version ${VERSION} (${BUILD})` })); }
 function credits(back) { const a = el('a', { href: REPO, target: '_blank', rel: 'noopener', title: 'GitHub', ariaLabel: 'The game on GitHub', onclick: (e) => e.stopPropagation(), innerHTML: '<img src="art/ui_github.png" alt="" style="width:calc(17 * var(--u));height:calc(17 * var(--u));display:block;margin:calc(4 * var(--u)) auto;image-rendering:pixelated;filter:brightness(.82) drop-shadow(calc(1 * var(--u)) calc(1 * var(--u)) 0 #0b0f0e)">' }); sheet('Credits', el('p', { textContent: 'A game by DRWILL99' }), a, big('Back', back)); }
 function pause() { if (busy || E.moving) return; const m = () => sheet('Paused', el('p', { className: 'small', textContent: save ? `Saved as "${save}". The game saves itself each time you move.` : 'Saved on this computer, without a name.' }), big('Go on', () => $('menu').classList.remove('on')), big('Save now', () => { autosave(); $('menu').classList.remove('on'); G.say('Saved.'); }), big('Start this part again', () => { $('menu').classList.remove('on'); load(cp); panels.reset(); restore(); E.go(S.view, {}); }), big('Settings', () => settings(m)), big('Leave to the title', () => { autosave(); playing = false; $('menu').classList.remove('on'); titleScreen(); })); m(); };
@@ -807,6 +807,6 @@ if (q.has('crowd')) setTimeout(() => {          // lists what's hard to tell apa
   for (const k of Object.keys(VIEWS)) { const V = VIEWS[k]; if (!V.hot && !V.trail) continue; E.look(k); cam.updateMatrixWorld(); E.arrows(); const L = (V.hot ?? []).filter((h) => !h.if || h.if()), R = L.map((h) => { if (h.scr) return [h.name, ...h.scr]; const p = E.place(V, h.at), s = E.screen(p), z = 180 / (p.distanceTo(cam.position) * 2 * Math.tan(cam.fov * Math.PI / 360)); return s.ahead ? [h.name, s.x * 320, s.y * 180, Math.max(9.9, h.size[0] * z + 4), Math.max(9.9, h.size[1] * z + 4)] : null; }).filter(Boolean), b = $('c').getBoundingClientRect(), A = [...document.querySelectorAll('.arrow')].map((e) => { const r = e.getBoundingClientRect(); return [e.textContent, (r.left + r.width / 2 - b.left) / b.width * 320, (r.top + r.height / 2 - b.top) / b.height * 180]; }), bad = [];
     R.forEach((m, i) => { const area = m[3] * m[4] * 4; if (m[1] < 0 || m[1] > 320 || m[2] < 0 || m[2] > 158) bad.push('OFF ' + m[0]); for (const n of R.slice(i + 1)) { const w = Math.min(m[1] + m[3], n[1] + n[3]) - Math.max(m[1] - m[3], n[1] - n[3]), t = Math.min(m[2] + m[4], n[2] + n[4]) - Math.max(m[2] - m[4], n[2] - n[4]), o = n[3] * n[4] * 4; if (w > 0 && t > 0 && w * t > .18 * Math.min(area, o) && Math.max(area, o) < 3 * Math.min(area, o)) bad.push(`${m[0]} x ${n[0]} ${Math.round(100 * w * t / Math.min(area, o))}%`); } for (const a of A) if (area < 3000 && Math.abs(a[1] - m[1]) < m[3] + 5 && Math.abs(a[2] - m[2]) < m[4] + 5) bad.push(`${m[0]} x arrow ${a[0]}`); });
     if (bad.length) console.log('CROWD ' + k + ': ' + bad.join(' | ')); } console.log('CROWD done'); }, 1500);
-if (q.has('sfx')) import('./sfx.js?v=202ccfbcfb'); if (q.has('views')) console.log('VIEWS ' + Object.keys(E.VIEWS).join(' ')); if (q.has('menu')) { E.moving = false; q.get('menu') === 'credits' ? credits(pause) : q.get('menu') === 'set' ? settings(pause) : pause(); } if (q.has('dev')) { window.G = G; } if (q.has('rec')) { window.G = G; import('./rec.js?v=202ccfbcfb'); } if (q.has('auto')) { window.G = G; import('./auto.js?v=202ccfbcfb'); } if (q.has('test')) { window.G = G; Object.assign(G, { nights: NIGHTS, caught, snap, advance }); import('./test.js?v=202ccfbcfb').then(() => q.has('tour') && import('./tour.js?v=202ccfbcfb')); }
+if (q.has('sfx')) import('./sfx.js?v=e194c2c602'); if (q.has('views')) console.log('VIEWS ' + Object.keys(E.VIEWS).join(' ')); if (q.has('menu')) { E.moving = false; q.get('menu') === 'credits' ? credits(pause) : q.get('menu') === 'set' ? settings(pause) : pause(); } if (q.has('dev')) { window.G = G; } if (q.has('rec')) { window.G = G; import('./rec.js?v=e194c2c602'); } if (q.has('auto')) { window.G = G; import('./auto.js?v=e194c2c602'); } if (q.has('test')) { window.G = G; Object.assign(G, { nights: NIGHTS, caught, snap, advance }); import('./test.js?v=e194c2c602').then(() => q.has('tour') && import('./tour.js?v=e194c2c602')); }
 E.setSteps = null;
 if (q.has('pick')) setTimeout(() => { for (const p of q.get('pick').split(';')) { const [x, y] = p.split(',').map(Number), r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x / 160 - 1, 1 - y / 90), cam); console.log('PICK', p, r.intersectObjects(E.scene.children, true).slice(0, 4).map((h) => { const m = h.object.material; return `${h.object.geometry.type} ${m.uniforms?.uMat?.value ?? ''} ${m.defines ? JSON.stringify(m.defines) : ''} at ${[h.point.x, -h.point.z, h.point.y].map((v) => v.toFixed(0))} d${h.distance.toFixed(0)}`; }).join(' | ')); } }, 0);
