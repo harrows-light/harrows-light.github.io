@@ -1,8 +1,8 @@
 // The test panel: ?test=1. Jump to any part of the story, carry everything, open everything, change the time, and play any scene or sound. Nothing done here touches a real save.
-import { SAVES } from './saves.js?v=318f1d969d';
-import { ITEMS, DOCS } from './docs.js?v=318f1d969d';
-import { STEPS } from './story.js?v=318f1d969d';
-import { KINDS } from './sound.js?v=318f1d969d';
+import { SAVES } from './saves.js?v=0b56baf0a9';
+import { ITEMS, DOCS } from './docs.js?v=0b56baf0a9';
+import { STEPS } from './story.js?v=0b56baf0a9';
+import { KINDS } from './sound.js?v=0b56baf0a9';
 const G = window.G, { S, E, fx } = G, el = (t, o = {}, ...k) => { const e = Object.assign(document.createElement(t), o); e.append(...k); return e; };
 const style = el('style', { textContent: `#test { position: fixed; z-index: 99; right: 0; top: 0; bottom: 0; width: 290px; overflow: auto; background: #0b1216f2; color: #ced5d0; font: 13px/1.5 system-ui, sans-serif; padding: 10px 12px; box-sizing: border-box; border-left: 1px solid #43555a; } #test.off { display: none; } #test h3 { margin: 14px 0 4px; font-size: 12px; color: #98a9a8; font-weight: 600; } #test button, #test select, #testtab { font: inherit; color: #ced5d0; background: #1d2a2f; border: 1px solid #43555a; border-radius: 3px; padding: 3px 8px; margin: 2px 3px 2px 0; cursor: pointer; } #test button:hover { background: #2b3a3f; } #test select { width: 100%; } #test label { display: block; } #test p { margin: 2px 0; color: #98a9a8; } #items { overflow-x: auto; } #items button { flex-shrink: 0 !important; } #testtab { position: fixed; z-index: 98; left: 50%; top: 4px; font: 13px system-ui, sans-serif; opacity: .75; }` });
 // doors, hatches and ways through, all open, but with every puzzle still there to be done

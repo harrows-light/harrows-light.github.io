@@ -1,8 +1,8 @@
 // Every indoor scene, built from simple shapes and drawn through the same pixel shader as the island.
 // Feet, measured from the middle of each floor. East is +x, up is +y, south is +z.
-import E from './main.js?v=318f1d969d';
-import { S, f } from './state.js?v=318f1d969d';
-import { mapCanvas } from './carving.js?v=318f1d969d';
+import E from './main.js?v=0b56baf0a9';
+import { S, f } from './state.js?v=0b56baf0a9';
+import { mapCanvas } from './carving.js?v=0b56baf0a9';
 const { T, M, mat, add, rod, inside, rnd, rr, noise, fbm, boulder, shard, rooms, PROP } = E, PI = Math.PI;
 const conds = []; export const when = (o, fn) => { conds.push([o, fn]); return o; }, refresh = () => { for (const [o, fn] of conds) o.visible = !!fn(); for (const s of swings) { s.goal = s.fn() ? 1 : 0; if (s.v == null || !E.here) { s.v = s.goal; s.set(s.o, s.v); } } };
 // things that move between two states swing there, on their hinges, instead of jumping: set(o, k) puts o at k, from 0 to 1
@@ -82,10 +82,17 @@ const oilskin = (R, x, y, z, ry, tint, p) => { const g = R.group(x, y, z, ry, p)
   for (const s of [-1, 1]) { const q = new T.CatmullRomCurve3([[s * .46, -.22, 0], [s * .86, -.62, .03], [s * 1.02, -1.5, .12], [s * 1.04, -2.5, .22]].map((v) => new T.Vector3(...v))); add(new T.TubeGeometry(q, 12, .235, 9), m, g); R.cyl(.27, .25, .2, m, s * 1.04, -2.52, .22, null, g, 10); } R.ring(.31, .085, mat('OILSKIN', [.17, .13, .10], { double: true }), 0, -.02, .04, [PI / 2 - .35, 0, 0], g); R.box(.16, 3.6, .04, mat('OILSKIN', tint.map((v) => v * .72)), .04, -2.1, .52, [-.045, 0, 0], g); for (let i = 0; i < 5; i++) { R.box(.34, .07, .05, M.iron, .04, -.75 - i * .68, .50 + i * .03, null, g); } R.rod([0, .25, -.3], [0, .25, .12], .06, M.wood, g); return g; };
 const souwester = (R, x, y, z, tint, p) => { const g = R.group(x, y, z, 0, p), m = mat('OILSKIN', tint, { double: true }); R.ball(.5, m, 0, 0, 0, [1, .9, 1], g); const b = R.cyl(.86, .5, .24, m, 0, -.2, 0, [.16, 0, 0], g, 18); b.scale.z = 1.25; return g; };
 // an opening onto the tower's winding stairs
-const stairway = (R, x, z, w = 4.4, h = 7.8, o = {}) => { const g = R.group(x, 0, z, Math.atan2(-x, -z)), wall = block(o.tint ?? [.33, .345, .33]); for (const s of [-1, 1]) { R.wall(1.3, h + 4, 8, wall, s * (w / 2 + .65), h / 2 + 2, -3.9, g); R.wall(.7, h, 1.1, block([.43, .44, .41]), s * (w / 2 + .05), h / 2, .25, g); } R.wall(w + 1.5, 1, 1.1, block([.43, .44, .41]), 0, h + .45, .25, g); R.wall(w + 2, 8, .4, M.black, 0, h + 1, -7.6, g); if (o.both) {          /* a landing in the stairwell: the treads climb away on one side and go down to the floor below on the other, past a stone newel (Dallin: where are the stairs from below?) */
-    const hw = w / 2 - .12; for (let i = 0; i < 11; i++) R.wall(hw, .62, 1.05, block([.42, .425, .395]), -w / 4, .31 + i * .6, -.5 - i * .72, g); for (let i = 0; i < 7; i++) R.wall(hw, .6, 1, block([.40, .405, .38]), w / 4, -.35 - i * .6, -.4 - i * .95, g);
-    R.wall(.36, h + 4.4, 7.4, block([.38, .39, .37]), 0, h / 2 - 2.2, -4.1, g); R.box(w / 2 + 1, .4, 8, M.black, -w / 4 - .5, -.2, -4, null, g); R.box(w / 2 + 1, .4, 8, M.black, w / 4 + .5, -4.4, -4, null, g); R.wall(w / 2, 13, .4, block([.31, .32, .3]), w / 4, 1.5, -6.9, g); R.stairDown = [w / 4, -3.6, -5.6]; R.stairG = g; R.stairW = w; return g; }
-  if (o.down) { for (let i = 0; i < 6; i++) R.wall(w, .6, 1, block([.40, .405, .38]), 0, -.35 - i * .6, -.4 - i * .95, g); R.box(w, 12, .3, M.black, 0, 2, -6.6, null, g); } else for (let i = 0; i < 11; i++) { const t = R.wall(w, .62, 1.05, block([.42, .425, .395]), 0, .31 + i * .6, -.5 - i * .72, g); t.rotation.y = 0; } R.box(w + 2, .4, 8, M.black, 0, o.down ? -3.8 : -.2, -4, null, g); return g; };
+const stairway = (R, x, z, w = 4.4, h = 7.8, o = {}) => { const g = R.group(x, 0, z, Math.atan2(-x, -z)), wall = block(o.tint ?? [.33, .345, .33]), jamb = block([.43, .44, .41]), tread = block([.42, .425, .395]), D = 4.4;
+  /* Dallin's plan of the tower: the stairs wind inside the thickness of the wall, between the rooms and the outer face. A doorway in the room's wall opens onto a landing; straight ahead across it is the outer wall, and nothing else; the flight up goes off to the left along the curve, and the flight down to the right. So through the door you see a landing and a wall, and any light on that wall has come up the stairs from the right */
+  for (const s of [-1, 1]) R.wall(.7, h, 1.1, jamb, s * (w / 2 + .05), h / 2, .25, g); R.wall(w + 1.5, 1, 1.1, jamb, 0, h + .45, .25, g);
+  R.wall(w + 26, h + 12, .6, wall, 0, h / 2, -D - .3, g); R.box(w + 26, .4, D + 1.4, M.black, 0, h + 1.2, -D / 2, null, g);          /* the outer wall, and the dark overhead */
+  R.wall(w + 1.8, .4, D + .5, tread, 0, -.2, -D / 2 + .05, g);          /* the landing */
+  for (let i = 0; i < 11; i++) R.wall(1.02, (i + 1) * .6, D, tread, -(w / 2 + 1.4) - i, (i + 1) * .3, -D / 2, g);          /* up, to the left: the first riser stands clear of the doorway, out of sight from the room */
+  R.box(.4, h + 12, D + 1.4, M.black, -(w / 2 + 12.6), h / 2, -D / 2, null, g);
+  if (o.both) { for (let i = 0; i < 11; i++) R.wall(1.02, .6, D, tread, w / 2 + 1.4 + i, -.3 - (i + 1) * .6, -D / 2, g); R.box(.4, h + 16, D + 1.4, M.black, w / 2 + 12.6, h / 2 - 4, -D / 2, null, g); R.box(13, .4, D + 1.4, M.black, w / 2 + 6.5, -7.6, -D / 2, null, g);          /* down, to the right */
+    R.stairDown = [w / 2 + 4.5, -1.6, -D / 2]; R.stairG = g; R.stairW = w; R.stairD = D; }
+  else R.wall(.6, h + 6, D + .6, wall, w / 2 + 1.2, h / 2 + 1, -D / 2, g);          /* the bottom of the tower: no flight down, a wall */
+  return g; };
 const CHIM = G([.33, .375, .365]); let qn = 7; const q1 = (a = 0, b = 1) => { const v = Math.sin(++qn * 78.233) * 43758.5453; return a + (b - a) * (v - Math.floor(v)); };          // its own dice, so a change in here never moves a tree outdoors
 // a rough block: split from the rock, not sawn
 const hewn = (R, w, h, d, x, y, z, rot, p, amp = .22, m = M.cave, dip = 0) => { const N = (v) => Math.max(2, Math.min(9, Math.round(v / .8))), g = new T.BoxGeometry(w, h, d, N(w), N(h), N(d)), a = g.attributes.position, k = q1(0, 50); for (let i = 0; i < a.count; i++) { const X = a.getX(i), Y = a.getY(i), Z = a.getZ(i), e = (f) => (noise(X * .9 + Y * 1.7 + k + f, Z * 1.1 - Y * .8 + f * 3) - .5) * 2 * amp; a.setXYZ(i, X + e(1), Y + e(5) - (Y > 0 ? dip * Math.exp(-Math.pow(Z / (d * .2), 2)) : 0), Z + e(9)); } g.computeVertexNormals(); const o = add(g, m, p ?? R.g); o.position.set(x, y, z); if (rot) o.rotation.set(...rot); return o; };
