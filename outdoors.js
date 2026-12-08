@@ -1,7 +1,7 @@
 // Everything outdoors that the story needs: the dock and boathouse, the old lighthouse, Greaves's hide, and so on.
-import E from './main.js?v=dd0a6b4351';
-import { S, f } from './state.js?v=dd0a6b4351';
-import { when, SIGN } from './rooms.js?v=dd0a6b4351';
+import E from './main.js?v=2efa15e474';
+import { S, f } from './state.js?v=2efa15e474';
+import { when, SIGN } from './rooms.js?v=2efa15e474';
 E.reseed(729183503);          // the same dice every time, so a change indoors never moves a rock out here
 const { T, M, mat, add, box, rod, at, height, scene, tower, oil, PROP, LOOM, boulder, shard, tree, barked, W, J, CART, DROP, noise, hash, fbm, mix, ss, clamp, rr, rnd, TX, TY, U } = E, PI = Math.PI;
 let qs = 4711; const qr = (a, b) => a + (b - a) * (qs = qs * 16807 % 2147483647) / 2147483647;          // separate dice, for anything added later
@@ -300,7 +300,7 @@ const weld = (root, skip = []) => { root.updateMatrixWorld(true); const inv = ro
 // the ropes that hold the lantern in the net
 { const L = new T.Vector3(5, 3.9, 1.7); [[5.2, 4.8, .1]].forEach((p, i) => { const r = when(new T.Group(), () => !f('lantern')); PROP.net.add(r); rod([L.x, L.y, L.z], p, .11, M.cloth, r); }); when(PROP.netLantern, () => !f('lantern')); }
 // the crank handle on the cove winch, and the steps once they are down
-{ const h = when(new T.Group(), () => f('crankfit')); PROP.winch.add(h); rod([-8, 3, 3.2], [-8, 3, 4.6], .18, iron, h); rod([-8, 3, 4.5], [-9, 5, 4.5], .18, iron, h); rod([-9, 5, 4.4], [-9, 5, 6], .24, M.wood, h); for (const c of PROP.chains) when(c, () => !f('steps')); PROP.setSteps = () => { PROP.steps.rotation.z = f('steps') ? -.86 : 1.2; }; }
+{ const h = when(new T.Group(), () => f('crankfit')); PROP.winch.add(h); rod([-8, 3, 3.2], [-8, 3, 4.6], .18, iron, h); rod([-8, 3, 4.5], [-9, 5, 4.5], .18, iron, h); rod([-9, 5, 4.4], [-9, 5, 6], .24, M.wood, h); for (const c of PROP.chains) when(c, () => !f('steps')); PROP.setSteps = (k = null) => { PROP.steps.rotation.z = k == null ? (f('steps') ? -.86 : 1.2) : 1.2 - 2.06 * k; };          /* k: part way down, as the winch pays out (0 up, 1 down) */ }
 
 // the Bowed Birch has put up new shoots from its foot, straight as rods.
 { const t = E.TRAILS.find((q) => q.kind === 'birch'), [x, y] = t.pt(.5), [x2, y2] = t.pt(.51), a = Math.atan2(y2 - y, x2 - x), white = mat('FLAT', [.56, .55, .50]), twig = mat('FLAT', [.22, .15, .12]) , px = x - 10 * Math.sin(a), py = y + 10 * Math.cos(a), g = spot(px, py, 0, a);
