@@ -121,7 +121,9 @@ GROUND: /* glsl */`
   if(pud>.5&&uRain>.2){ vec2 c=vW.xz*.9, id3=floor(c); float t0=uTime*1.6+h21(id3)*7., tt=fract(t0), d3=length(fract(c)-.5-.25*(vec2(h21(id3+floor(t0)),h21(id3+floor(t0)+9.))-.5)); alb+=.30*smoothstep(.07,.02,abs(d3-tt*.42))*(1.-tt)*step(.75-.6*pour,h21(id3+floor(t0)*3.)); }          // rings where drops land
   // the tide's mark: weed, then dark wet stones
   float weed=smoothstep(8.6,6.,vW.y+rockN*4.-2.)*smoothstep(.42,.62,fbm2(vW.xz*.3)+rocky*.18); alb=mix(alb,vec3(.13,.155,.105)*(.7+.7*gn),weed*.85);
-  weed*=1.; wet=.55*(1.-grass*.8)*(1.-wood*.7); wet*=1.-pud; float damp=smoothstep(2.2,.2,vW.y-uTide); alb*=1.-.42*damp; wet+=damp*.6;`,
+  weed*=1.; wet=.55*(1.-grass*.8)*(1.-wood*.7); wet*=1.-pud; float damp=smoothstep(2.2,.2,vW.y-uTide); alb*=1.-.42*damp; wet+=damp*.6;
+  // the wash (REHAUL-AUDIT 41): a thin sheet of water running up the sand and stones and drawing back, in from the sea, a held drawing at a time. It reaches further in some places than others; its edge is a line of foam, and it leaves lace behind it as it goes
+  { float tq=floor(uTime*12.)/12., hh=vW.y-uTide, reach=.2+.85*(.5+.5*sin(tq*.62+n2(vW.xz*.02)*5.)), over=reach-hh; if(over>0.&&hh>-.3){ float lc=n2(vW.xz*1.3+vec2(tq*.4,0.)); alb*=.78; wet=max(wet,.95); if(over<.07+.09*lc||(over<.5&&lc>.74)) alb=mix(alb,vec3(.60,.66,.64),.85); } }`,
 JAG: /* glsl */`
   // ledge broken along its layers: thin beds, sharp edges, white barnacles and black weed below the tide line
   float bed=vL.x*.9+vL.y*.35+fbm3(vL*.5+vSeed*9.)*1.1, lay=floor(bed*2.2), lf=abs(fract(bed*2.2)-.5)*2., g=fbm3(vL*vec3(1.6,.9,1.6)+vSeed*30.);
