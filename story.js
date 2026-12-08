@@ -1,7 +1,7 @@
 // The whole story: every scene's things to examine, every step, and every night. See STORYLINE.md and ACT1.md.
-import E from './main.js?v=50cb9595a5';
-import { S, f, set, has } from './state.js?v=50cb9595a5';
-import { refresh } from './rooms.js?v=50cb9595a5';
+import E from './main.js?v=1cd9c39c1f';
+import { S, f, set, has } from './state.js?v=1cd9c39c1f';
+import { refresh } from './rooms.js?v=1cd9c39c1f';
 const { VIEWS, V2, P, J, TX, TY, CART, DOWN, PROP, height } = E, act = () => STEPS[S.step]?.act ?? 6, dusk = () => E.row(S.min)[0] < 2;          // dusk: the sun is all but down, and a ship might be looking for the light
 // ---------- the steps, in order. Each has three hints, from vague to nearly the answer. ----------
 const st = (id, act, done, ...hints) => ({ id, act, done, hints });
