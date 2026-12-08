@@ -1,5 +1,5 @@
 // Hands-on puzzles, drawn pixel by pixel at 320 x 180 over a dimmed scene. Each one is a real mechanism.
-import { S, f, set } from './state.js?v=59df3b6e60';
+import { S, f, set } from './state.js?v=0b2ff8a302';
 const $ = (id) => document.getElementById(id), cv = $('pz'), PI = Math.PI; let g = cv.getContext('2d'), cur = null, hot = null, api = {}, t0 = 0;
 export const setup = (o) => { api = o; }, isOpen = () => cur, zones = () => cur?.zones() ?? [];
 const FONT = Object.fromEntries('A25755 B65656 C34443 D65556 E74647 F74644 G34553 H55755 I72227 J11152 K55655 L44447 M57755 N57775 O25552 P65644 Q25563 R65655 S34216 T72222 U55557 V55552 W55775 X55255 Y55222 Z71247 075557 126227 271747 371717 455711 574717 674757 771111 875757 975717 .00002 :02020 -00700 +02720 ?71202 !22202 ,00024 /11244'.split(' ').map((s) => [s[0], s.slice(1)]));
@@ -79,7 +79,7 @@ const DEFS = {
         for (const [x, m] of [[115, -PI / 2], [147, PI / 2]]) { hoop(x, 22, 5, 7, 'iron', .6); for (let i = 0; i < 4; i++) line(x, 22, x + Math.cos(i * PI / 2 + .4) * 5, 22 + Math.sin(i * PI / 2 + .4) * 5, '#151e22'); R(Math.round(x + Math.cos(m) * 6) - 1, Math.round(22 + Math.sin(m) * 6) - 1, 2, 2, '#e8e2d0'); line(x, m < 0 ? 12 : 32, x, m < 0 ? 14 : 30, '#151e22'); }
         stamped('SHUT', 115, 34, '#1a100b', 'rgba(0,0,0,0)'); stamped('OPEN', 147, 34, '#1a100b', 'rgba(0,0,0,0)'); line(131, 14, 131, 40, '#5a4632');
       });
-      const y0 = 64 + st.sw * 12; bar(183, y0 - 4, 183, 76, 3, 'steel'); bar(155, 76, 155, 60 + st.sw * 16, 3, 'iron'); bar(152, 60 + st.sw * 16, 214, 58 - st.sw * 8 + st.sw * 14, 5, 'iron', over('pump') ? 1.4 : .95, 4); bolt(155, 60 + st.sw * 16, 'brass'); bolt(183, y0 - 5 + 2 * st.sw, 'brass'); bar(212, 58 + st.sw * 6, 230, 57 + st.sw * 6, 6, 'oak', over('pump') ? 1.4 : .95, 7);
+      { const u = st.sw * 12 - 4, at = (x) => 59 + u * (x - 183) / 31; bar(183, 60, 183, 76, 3, 'steel'); bar(155, 76, 155, at(155), 3, 'iron'); bar(152, at(152), 214, at(214), 5, 'iron', over('pump') ? 1.4 : .95, 4); bolt(155, at(155), 'brass'); bolt(183, 59, 'brass'); bar(212, at(212), 230, at(230), 6, 'oak', over('pump') ? 1.4 : .95, 7); }          /* like a well pump: the lever rocks on the pin at the top of the standard, which never moves; the handle goes down, and the far end lifts the rod (Dallin) */
       { const x = 90, y = 30, h = 80, k = Math.max(.35, .82 - (st.n ?? 0) * .015), top = Math.round(y + h * (1 - k)); R(x - 1, y - 2, 6, h + 4, '#151e22'); R(x, y, 4, h, '#0b1214'); for (let j = top; j < y + h; j++) R(x, j, 4, 1, j === top ? '#7a5c2c' : '#22160b'); R(x, y, 1, h, 'rgba(200,220,215,.25)'); }          // the tank's sight glass
       for (const [k, x, y] of [['tank', 118, 118], ['tower', 258, 64], ['ret', 80, 150]]) { const a = -PI / 2 - st.v[k] * 3 * PI; hand(x, y, 12, a + PI / 4, 'rust', over(k)); R(Math.round(x + Math.cos(a) * 10.5) - 1, Math.round(y + Math.sin(a) * 10.5) - 1, 2, 2, '#ddd6c2'); }
       if (st.sw > .2 && flows('tank') && !flows('ret') && flows('tower') && f('pipefit')) for (let i = 0; i < 2; i++) R(257 + i * 2, 40 - ((performance.now() / 40 + i * 7) % 20), 1, 1, '#9a8458');          // oil, ticking up inside past the joint
