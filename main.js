@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=dc85c6936d';
+import * as S from './shaders.js?v=2fc4990356';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=dc85c6936d')).json();
+const W = await (await fetch('world.json?v=2fc4990356')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
@@ -482,5 +482,5 @@ function frame(now) {
   if (PERF && ++PERF.n % 60 === 0) { console.log(`PERF ${E.here}: ${(PERF.ms / 60).toFixed(2)} ms a frame, ${PERF.calls} draw calls, ${PERF.tris} triangles, ${gl.info.memory.geometries} geometries`); PERF.ms = 0; }
   if (++frames, now - since > 1000) { E.fps = Math.round(frames * 1000 / (now - since)); frames = 0; since = now; }
 }
-Object.assign(E, { gl, posts: pathPosts, reach, depth, dots, reseed: (v) => { seed = v; }, lantern, WOODS, ROCKS, seaOf, T, U, M, S, W, P, J, TX, TY, LOOM, TALL, TRAILS, VIEWS, V2, PROP, ART, CART, DROP, PALETTE, scene, inside, cam, tower, oil, painted, mat, add, box, rod, at, height, onLand, boulder, shard, tree, barked, noise, fbm, hash, rnd, rr, mix, ss, clamp, been, walked, look, go, arrows, under, screen, place, label, drawMap, setTime, row, tideAt, rising, clockText, fit, stage, q, $, DOWN, start() { fit(); requestAnimationFrame(frame); } });
+Object.assign(E, { ground: (p) => height(p.x, -p.z, LOOM), gl, posts: pathPosts, reach, depth, dots, reseed: (v) => { seed = v; }, lantern, WOODS, ROCKS, seaOf, T, U, M, S, W, P, J, TX, TY, LOOM, TALL, TRAILS, VIEWS, V2, PROP, ART, CART, DROP, PALETTE, scene, inside, cam, tower, oil, painted, mat, add, box, rod, at, height, onLand, boulder, shard, tree, barked, noise, fbm, hash, rnd, rr, mix, ss, clamp, been, walked, look, go, arrows, under, screen, place, label, drawMap, setTime, row, tideAt, rising, clockText, fit, stage, q, $, DOWN, start() { fit(); requestAnimationFrame(frame); } });
 export default E;

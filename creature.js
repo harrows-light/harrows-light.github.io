@@ -5,7 +5,7 @@
 // Sculpted as a signed distance field (bones and muscles blended into one skin), meshed finely near the surface. Meters; it stands 3 m (10 ft) at full height.
 // makeCreature({ pose, mouth, look }) gives a Group. look: 'skin' (lit by the scene's lights), 'shadow' (black, with a wet rim of light, for backlit scenes), or a material.
 import * as T from 'three';
-import { common } from './shaders.js?v=dc85c6936d';
+import { common } from './shaders.js?v=2fc4990356';
 
 const HEAD_JAW = [0, -.045, -.1], FINGERS = ['a', 'b', 'c', 'd'];
 // ---- the skeleton: each joint hangs off its parent; turning a joint turns everything below it ----
@@ -41,7 +41,17 @@ export const POSES = {
   spread: { r: { pelvis: [2, 0, 0], chest: [6, 0, 0], neck: [18, 0, 0], head: [10, 0, 0], shL: [-6, 0, 92], shR: [-6, 0, -92], elL: [-8, 0, 6], elR: [-8, 0, -6], wrL: [0, 0, 10], wrR: [0, 0, -10], hipL: [-6, 0, 10], hipR: [-6, 0, -10], knL: [14, 0, 0], knR: [14, 0, 0], anL: [-6, 0, -8], anR: [-6, 0, 8] }, curl: .05, mouth: 1 },
   // running at you: low, the head thrust out, one arm reaching
   run: { r: { pelvis: [24, 0, 0], chest: [14, 0, 0], neck: [10, 0, 0], head: [-42, 0, 0], shL: [-75, 0, 14], shR: [30, 0, -12], elL: [-30, 0, 0], elR: [-55, 0, 0], wrL: [-10, 0, 0], wrR: [0, 0, 0], hipL: [-12, 0, 4], hipR: [-75, 0, -4], knL: [70, 0, 0], knR: [55, 0, 0], anL: [20, 0, 0], anR: [-20, 0, 0] }, curl: .7, mouth: .75 },
+  /* the hunter (Dallin: natural, and like a predator). Coiled on its haunches, hands on the ground, the head up and fixed on you: the moment before it comes */
+  crouch: { ground: true, air: 0, r: { pelvis: [42, 0, 0], chest: [24, 0, 0], neck: [-6, 0, 0], head: [-56, 0, 0], shL: [-62, 0, 24], shR: [-70, 0, -20], elL: [-28, 0, 0], elR: [-20, 0, 0], wrL: [30, 0, 0], wrR: [30, 0, 0], hipL: [-105, 0, 14], hipR: [-95, 0, -14], knL: [118, 0, 0], knR: [108, 0, 0], anL: [-28, 0, 0], anR: [-28, 0, 0] }, curl: .5, mouth: .4 },
+  /* the bound, on all fours, as a big cat or a bear comes (Muybridge): gathered, the hind feet coming in under it and the back arched; flung out long, off the ground, arms reaching; and down onto its hands, the hind legs trailing */
+  lope1: { ground: true, air: 0, r: { pelvis: [52, 0, 0], chest: [30, 0, 0], neck: [-10, 0, 0], head: [-56, 0, 0], shL: [-80, 0, 20], shR: [-94, 0, -18], elL: [-55, 0, 0], elR: [-48, 0, 0], wrL: [35, 0, 0], wrR: [35, 0, 0], hipL: [-104, 0, 8], hipR: [-90, 0, -8], knL: [72, 0, 0], knR: [60, 0, 0], anL: [-12, 0, 0], anR: [-8, 0, 0] }, curl: .35, mouth: .6 },
+  lope2: { ground: true, air: 1.1, r: { pelvis: [62, 0, 0], chest: [8, 0, 0], neck: [-8, 0, 0], head: [-52, 0, 0], shL: [-92, 0, 10], shR: [-78, 0, -10], elL: [-30, 0, 0], elR: [-42, 0, 0], wrL: [-10, 0, 0], wrR: [-10, 0, 0], hipL: [20, 0, 6], hipR: [5, 0, -6], knL: [30, 0, 0], knR: [45, 0, 0], anL: [40, 0, 0], anR: [35, 0, 0] }, curl: .3, mouth: .95 },
+  lope3: { ground: true, air: 0, r: { pelvis: [70, 0, 0], chest: [14, 0, 0], neck: [-12, 0, 0], head: [-55, 0, 0], shL: [-105, 0, 18], shR: [-120, 0, -16], elL: [-50, 0, 0], elR: [-42, 0, 0], wrL: [40, 0, 0], wrR: [40, 0, 0], hipL: [-10, 0, 6], hipR: [-30, 0, -6], knL: [70, 0, 0], knR: [80, 0, 0], anL: [20, 0, 0], anR: [20, 0, 0] }, curl: .3, mouth: .7 },
+  /* the spring, at the last: off the ground, arms wide and forward, every claw open, the jaws as wide as they go */
+  pounce: { ground: true, air: 1.2, r: { pelvis: [40, 0, 0], chest: [0, 0, 0], neck: [0, 0, 0], head: [-38, 0, 0], shL: [-120, 0, 50], shR: [-120, 0, -50], elL: [-35, 0, 0], elR: [-35, 0, 0], wrL: [-30, 0, 0], wrR: [-30, 0, 0], hipL: [30, 0, 10], hipR: [18, 0, -10], knL: [40, 0, 0], knR: [55, 0, 0], anL: [40, 0, 0], anR: [40, 0, 0] }, curl: .1, mouth: 1 },
 };
+/* stalking: its own lame walk, sunk half way into the crouch, the head low and out in front */
+for (let i = 1; i <= 6; i++) POSES['s' + i] = { ground: true, air: 0, r: Object.fromEntries(Object.keys(POSES.crouch.r).map((k) => [k, (POSES['g' + i].r[k] ?? [0, 0, 0]).map((v, j) => v + (POSES.crouch.r[k][j] - v) * .45)])), curl: .5, mouth: .35 };
 function skeleton(pose) {
   const J = {}, R = pose.r, d2r = Math.PI / 180;
   for (const [n, p, off] of BONES) {
@@ -281,7 +291,7 @@ export const shadowMat = (rim = new T.Color(1, .6, .25), k = 1) => new T.ShaderM
   vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 p=vec4(position,1.); vec3 n=normal;\n#ifdef USE_INSTANCING\np=instanceMatrix*p; n=mat3(instanceMatrix)*n;\n#endif\nvec4 w=modelViewMatrix*p; vN=normalize(normalMatrix*n); vV=normalize(-w.xyz); gl_Position=projectionMatrix*w; }',
   fragmentShader: 'uniform vec3 uRim; uniform float uK; varying vec3 vN; varying vec3 vV; void main(){ float f=1.-max(dot(normalize(vN),normalize(vV)),0.); float r=smoothstep(.5,.86,f)*uK; gl_FragColor=vec4(vec3(.012,.014,.018)+uRim*r*(.5+.5*step(.82,f)),1.); }' });
 
-const made = new Map();
+const made = new Map(); let floorY = null;
 /* a pose part way between two others, every joint turned that far: 'g1>g2:.5'. For in-between frames, so it moves smoothly (Dallin) */
 const lerp = (a, b, t) => typeof a === 'number' && typeof b === 'number' ? a + (b - a) * t : Array.isArray(a) && Array.isArray(b) ? a.map((v, i) => lerp(v, b[i] ?? v, t)) : a && b && typeof a === 'object' ? Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, k in a && k in b ? lerp(a[k], b[k], t) : a[k] ?? b[k]])) : t < .5 ? a : b;
 const poseOf = (name) => { const m = /^(\w+)>(\w+):([\d.]+)$/.exec(name); return m ? lerp(POSES[m[1]] ?? POSES.stand, POSES[m[2]] ?? POSES.stand, +m[3]) : POSES[name] ?? POSES.stand; };
@@ -294,7 +304,7 @@ export function makeCreature({ pose = 'stand', mouth, look = 'skin' } = {}) {
     const r = coarse ? mesh(F, lo, hi, .03, 3) : mesh(F, lo, hi), geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.Float32BufferAttribute(r.pos, 3)); geo.setIndex(r.idx); geo.computeVertexNormals(); paint(geo, r.tags, J);
     const pin = (list, g) => { const o = new T.Object3D(); return list.map((t) => { const d = new T.Vector3(...t.dir).normalize(); o.position.set(...t.at).addScaledVector(d, t.l * .45); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d); o.scale.set(t.r / .5, t.l, t.r / .5); o.updateMatrix(); return o.matrix.clone(); }); };
-    built = { geo, teeth: pin(extra.teeth), claws: pin(extra.claws), eyes: extra.eyes, J };
+    built = { geo, teeth: pin(extra.teeth), claws: pin(extra.claws), eyes: extra.eyes, J, low: lo[1] + .45 };
     made.set(id, built);
   }
   const g = new T.Group(), shadow = look === 'shadow', skin = shadow ? shadowMat() : look === 'skin' ? skinMat() : look;
@@ -305,6 +315,7 @@ export function makeCreature({ pose = 'stand', mouth, look = 'skin' } = {}) {
   { const hp = built.J.head.p, at = []; for (const e of built.eyes) { const d = new T.Vector3(...e.at).sub(hp).normalize(); at.push(...new T.Vector3(...e.at).addScaledVector(d, e.r + .03).toArray()); }          // the eyes catching the light: a point each, always a pixel or two across
     const gl = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(at, 3)), new T.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, fog: false })); gl.visible = false; g.add(gl); g.userData.glint = gl; }
   g.userData.joints = built.J; g.userData.material = skin;
+  if (P.ground) { floorY ??= Math.min(...sculpt(POSES.stand, POSES.stand.mouth).parts.filter((p) => !p.sub).map((p) => p.c[1])); const up = floorY - built.low + (P.air ?? 0); for (const c of g.children) c.position.y += up; g.userData.up = up; }          /* a pose marked ground is set down on whatever of it is lowest, its hands or its feet, where the standing one's feet are; air lifts it off that, for the bound */
   return g;
 }
 
