@@ -36,6 +36,10 @@ export const POSES = {
 };
 POSES.stand = { r: { ...BIND.r }, curl: CURL, mouth: MOUTH };
 /* the same pose on the other side: left for right */
+/* turning about (Dallin: it turned like a thing on a turntable). A living thing turns from the head: the head comes round first, then the neck, the chest, the waist, and only then the feet, stepped round under it one at a time, the body unwinding as they catch up. `turn0`..`turn3`: looking back over its shoulder, further each one, feet still. `turnA`..`turnD`: the same twist easing off, and `…u` the same with a foot picked up to step. Written turning to its right; mirror() gives the other way. */
+{ const tw = (k, lift) => { const P = structuredClone(POSES.stand), r = P.r, y = (j, d) => { r[j] = [(r[j] ?? [0, 0, 0])[0], -d * k, (r[j] ?? [0, 0, 0])[2]]; }; y('waist', 14); y('chest', 22); y('neck', 34); y('head', 42); r.head[2] = 6 * k; r.shL = [-10 + 14 * k, 0, 10]; r.shR = [-6 - 18 * k, 0, -10 - 8 * k]; r.elR = [-16 - 24 * k, 0, 0];          /* the far arm swings across with the chest, the near one draws back */
+    if (lift) { const s = lift; r['hip' + s] = [-44, 0, s === 'R' ? -12 : 8]; r['kn' + s] = [66, 0, 0]; r['an' + s] = [-4, 0, 0]; r.pelvis = [6, 0, s === 'R' ? 3 : -3]; } return P; };
+  [.3, .62, .88, 1].forEach((k, i) => { POSES['turn' + i] = tw(k); }); [[1, 'R'], [.78, 'L'], [.5, 'R'], [.2, 'L']].forEach(([k, s], i) => { const n = 'turn' + 'ABCD'[i]; POSES[n + 'u'] = tw(k, s); POSES[n] = tw(k * .86); }); }
 export const mirror = (P) => ({ ...P, r: Object.fromEntries(Object.entries(P.r).map(([k, v]) => [/[LR]$/.test(k) ? k.slice(0, -1) + (k.endsWith('L') ? 'R' : 'L') : k, [v[0], -v[1], -v[2]]])) });
 POSES.run2 = mirror(POSES.run);
 /* How it goes on two legs: as a hunting animal does, not a man (Dallin). The spine carried forward and low, the head out in front and held dead level on what it hunts while the body turns under it,
