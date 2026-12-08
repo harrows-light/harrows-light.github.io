@@ -10,13 +10,13 @@ const HLEN = new DataView(FILE).getUint32(0, true), HEAD = JSON.parse(new TextDe
 const POS = list('pos', Float32Array), COL = new T.BufferAttribute(list('col', Uint16Array), 3, true), BONE = list('bone', Uint8Array), PULL = list('pull', Uint8Array), IDX = new T.BufferAttribute(list('idx', Uint32Array), 1);
 // ---- the skeleton: each joint hangs off its parent; turning a joint turns everything below it. A limb's bone lies down its own length, so its turning is counted from hanging straight down ----
 const BONES = HEAD.bones.map((b) => [b.name, b.parent, b.off]), SLOT = Object.fromEntries(BONES.map((b, i) => [b[0], i]));
-const MOUTH = .6, CURL = .5;          // how far its jaws are open and its fingers hooked, as it was sculpted
+const MOUTH = 0,          /* shut, unless a pose opens it (Dallin) */ CURL = .5;          // how far its jaws are open and its fingers hooked, as it was sculpted
 /* the stance it was sculpted in: every joint's turning, in degrees */
 const DIGIT = /^(f[123][a-d]|t[12])[LR]$/, HOOK = Object.fromEntries(HEAD.bones.filter((b) => DIGIT.test(b.name)).map((b) => [b.name, new T.Quaternion(...b.bind)]));          // each finger joint as it was sculpted: a little hooked
 const BIND = { r: Object.fromEntries(HEAD.bones.filter((b) => b.name !== 'jaw' && b.name.slice(0, 2) !== 'cl' && !DIGIT.test(b.name)).map((b) => {          /* not the jaw or the fingers (those go by mouth and curl), nor the shoulder girdle (that follows the arm) */ const e = new T.Euler().setFromQuaternion(new T.Quaternion(...b.bind), 'XYZ'); return [b.name, [e.x, e.y, e.z].map((v) => v * 180 / Math.PI)]; })), curl: CURL, mouth: MOUTH };
 // poses: degrees about x (forward is +), y, z (out from the body is + on the left, - on the right), per joint; curl: how far the fingers hook
 export const POSES = {
-  stand: { r: { pelvis: [6, 0, 0], chest: [12, 0, 0], neck: [-6, 0, 0], head: [-8, 0, 0], shL: [-10, 0, 10], shR: [-6, 0, -10], elL: [-20, 0, 0], elR: [-16, 0, 0], wrL: [0, 0, -6], wrR: [0, 0, 6], hipL: [-22, 0, 3], hipR: [-22, 0, -3], knL: [32, 0, 0], knR: [32, 0, 0], anL: [-12, 0, 0], anR: [-12, 0, 0] }, curl: .55, mouth: .55 },
+  stand: { r: { pelvis: [6, 0, 0], chest: [12, 0, 0], neck: [-6, 0, 0], head: [-8, 0, 0], shL: [-10, 0, 10], shR: [-6, 0, -10], elL: [-20, 0, 0], elR: [-16, 0, 0], wrL: [0, 0, -6], wrR: [0, 0, 6], hipL: [-22, 0, 3], hipR: [-22, 0, -3], knL: [32, 0, 0], knR: [32, 0, 0], anL: [-12, 0, 0], anR: [-12, 0, 0] }, curl: .55, mouth: 0 },
   // up on the gallery rail, the head bowed to glare down at you, both arms flung up and out, jaws wide: the rage
   rage: { r: { pelvis: [4, 0, 0], chest: [10, 0, 0], neck: [14, 0, 0], head: [12, 0, 0], shL: [-12, 0, 132], shR: [-12, 0, -132], elL: [-12, 0, 28], elR: [-12, 0, -28], wrL: [-10, 0, 10], wrR: [-10, 0, -10], hipL: [-12, 0, 8], hipR: [-12, 0, -8], knL: [20, 0, 0], knR: [20, 0, 0], anL: [-8, 0, 0], anR: [-8, 0, 0] }, curl: .2, mouth: 1 },
   // at the rail, its long hands on it, the head bowed to look down

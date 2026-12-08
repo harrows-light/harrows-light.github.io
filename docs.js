@@ -1,6 +1,6 @@
 // Everything written down on the island. The journal and the tide table are worked out as the game goes along.
-import { S, f } from './state.js?v=258ef99cd9';
-import { mapCanvas, MW, MH } from './carving.js?v=258ef99cd9';
+import { S, f } from './state.js?v=d2e7bb1d86';
+import { mapCanvas, MW, MH } from './carving.js?v=d2e7bb1d86';
 const DAY = ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday'], date = (d) => { const n = 16 + d; return n > 30 ? `December ${n - 30}` : `November ${n}`; };
 export const today = (min) => date(Math.floor(min / 1440));
 const sheet = () => Math.max(0, Math.floor(S.min / 1440) - 8);          // the first day on the tide table: it always shows today and three days on, however long the stay
