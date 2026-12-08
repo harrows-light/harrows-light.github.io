@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=2efa15e474';
+import * as S from './shaders.js?v=1278848f16';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=2efa15e474')).json();
+const W = await (await fetch('world.json?v=1278848f16')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
@@ -434,7 +434,11 @@ function arrows() {
 function aim(from, to, fov) { cam.position.copy(from); cam.fov = fov; cam.setViewOffset(320, 180, 0, 11, 320, 180); cam.lookAt(to); cam.updateMatrixWorld(); }
 const seaOf = (V) => V.sea ?? (V.trail ? WATER[(V.i > V.trail.stages / 2) ? V.trail.b : V.trail.a] : null) ?? 'east';
 function look(v) { E.here = v; const V = VIEWS[v]; if (V.place) been.add(V.place); for (const k in E.rooms) E.rooms[k].g.visible = k === V.room; PROPS.insideSky.visible = !!E.rooms[V.room]?.sky; const up = E.rooms[V.room]?.aloft ? E.rooms[V.room] : null; if (!V.room || up) { const c = seaOf(V); coast(c); U.uWay.value.set(...({ west: [-1, 0], north: [0, -1], south: [0, 1], point: [.707, .707] }[c] ?? [1, 0])); } tower.scale.setScalar(up ? 1 : V.tall ?? TALL); tower.visible = !up; U.uDry.value.set(0, 0, 0, 0); if (PROP.fallen) PROP.fallen.visible = v === 'gallery' && !E.gone?.('keeper'); M.captain.uniforms.uArt.value = ART[E.gone?.('skipper') ? 'captain_gone' : 'captain']; if (PROP.stern) PROP.stern.visible = v === 'stern'; if (up) { if (up.g.parent !== scene) scene.add(up.g); tower.updateMatrixWorld(); up.g.position.copy(tower.localToWorld(new T.Vector3(0, W.floors.at(-1), 0))); up.g.updateMatrixWorld(true); U.uDry.value.set(up.g.position.x, up.g.position.z, 9.2, up.g.position.y - 1); } painted.visible = !!V.art; if (V.art) { painted.material.uniforms.uArt.value = ART[typeof V.art === 'function' ? V.art() : V.art]; painted.material.uniforms.uFall.value = V.falls ? 1 : 0; painted.material.uniforms.uPane.value = v === 'captain' ? 1 : 0; } aim(place(V, V.from), place(V, V.to), V.fov); }
-function go(v, e) { E.moving = true; E.walk?.(E.here, v); $('fade').style.opacity = 1; setTimeout(() => { look(v); fit(); if (e?.t && been.has(e.t.a) && been.has(e.t.b)) walked.add(e.t); E.moving = false; E.arrived(v, e); arrows(); $('fade').style.opacity = 0; }, E.fast ? 1 : 180); }
+function go(v, e) { E.moving = true; E.walk?.(E.here, v);
+  /* a step, before the dark (REHAUL-AUDIT 54): two held drawings, the weight going forward and down onto the leading foot, then on and up. The body is never seen, but it is there */
+  const fw = cam.getWorldDirection(new T.Vector3()), p0 = cam.position.clone(), STEP = E.fast ? [] : [[.3, -.12], [.6, -.04]];
+  STEP.forEach(([d, y], i) => setTimeout(() => { if (E.moving) { cam.position.copy(p0).addScaledVector(fw, d); cam.position.y += y; cam.updateMatrixWorld(); } }, i * 70));
+  setTimeout(() => { $('fade').style.opacity = 1; }, STEP.length * 70); setTimeout(() => { look(v); fit(); if (e?.t && been.has(e.t.a) && been.has(e.t.b)) walked.add(e.t); E.moving = false; E.arrived(v, e); arrows(); $('fade').style.opacity = 0; }, E.fast ? 1 : 180 + STEP.length * 70); }
 // something to examine at a point on the screen (0 to 1 each way). The smallest thing there wins.
 function under(x, y) { const V = VIEWS[E.here]; let best = null, area = 9; for (const h of V.hot ?? []) { if (h.if && !h.if()) continue; if (h.scr) { const [a, b, w, t] = h.scr; if (Math.abs(x * 320 - a) < w && Math.abs(y * 180 - b) < t && w * t / 8100 < area) { best = h; area = w * t / 8100; } continue; } const p = place(V, h.at), s = screen(p), k = 1 / (p.distanceTo(cam.position) * 2 * Math.tan(cam.fov * Math.PI / 360)), w = Math.max(.055, h.size[0] * k + .022), t = Math.max(.055, h.size[1] * k + .022); if (s.ahead && Math.abs(x - s.x) * 16 / 9 < w && Math.abs(y - s.y) < t && w * t < area) { best = h; area = w * t; } } return best; }
 
