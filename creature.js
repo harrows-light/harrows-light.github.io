@@ -22,7 +22,7 @@ export const POSES = {
   // at the rail, its long hands on it, the head bowed to look down
   rail: { r: { pelvis: [4, 0, 0], chest: [14, 0, 0], neck: [12, 0, 0], head: [16, 0, 0], shL: [-38, 0, 14], shR: [-38, 0, -14], elL: [-55, 0, 0], elR: [-55, 0, 0], wrL: [20, 0, 0], wrR: [20, 0, 0], hipL: [-8, 0, 4], hipR: [-8, 0, -4], knL: [12, 0, 0], knR: [12, 0, 0] }, curl: .6, mouth: .3 },
   // its arms held straight out to the sides, the head thrust out and down at you, screaming
-  spread: { r: { pelvis: [2, 0, 0], chest: [6, 0, 0], neck: [18, 0, 0], head: [10, 0, 0], shL: [-6, 0, 92], shR: [-6, 0, -92], elL: [-8, 0, 6], elR: [-8, 0, -6], wrL: [0, 0, 10], wrR: [0, 0, -10], hipL: [-6, 0, 10], hipR: [-6, 0, -10], knL: [14, 0, 0], knR: [14, 0, 0], anL: [-6, 0, -8], anR: [-6, 0, 8] }, curl: .05, mouth: 1 },
+  spread: { r: { pelvis: [2, 0, 0], chest: [6, 0, 0], neck: [18, 0, 0], head: [10, 0, 0], shL: [-22, 0, 64], shR: [-22, 0, -64], elL: [-52, 0, 6], elR: [-52, 0, -6], wrL: [-14, 0, 10], wrR: [-14, 0, -10], hipL: [-6, 0, 10], hipR: [-6, 0, -10], knL: [14, 0, 0], knR: [14, 0, 0], anL: [-6, 0, -8], anR: [-6, 0, 8] }, curl: .05, mouth: 1 },
   // running at you: low, the head thrust out, one arm reaching
   run: { r: { pelvis: [24, 0, 0], chest: [14, 0, 0], neck: [10, 0, 0], head: [-42, 0, 0], shL: [-75, 0, 14], shR: [30, 0, -12], elL: [-30, 0, 0], elR: [-55, 0, 0], wrL: [-10, 0, 0], wrR: [0, 0, 0], hipL: [-12, 0, 4], hipR: [-75, 0, -4], knL: [70, 0, 0], knR: [55, 0, 0], anL: [20, 0, 0], anR: [-20, 0, 0] }, curl: .7, mouth: .75 },
   /* the hunter (Dallin: natural, and like a predator). Coiled on its haunches, hands on the ground, the head up and fixed on you: the moment before it comes */
