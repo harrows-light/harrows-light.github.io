@@ -194,8 +194,9 @@ export function spill(parent, points, t, on, wide = 6) {
     points.forEach((p, i) => { const [x, y, z] = p.isVector3 ? [p.x, p.y, p.z] : p; for (let s = 0; s < 3; s++) { const q = i * 3 + s, ox = (hash(q * 3.3) - .5) * .7, oz = (hash(q * 5.1 + 2) - .5) * wide * .35; [-1, 0, 1, 0, 1, 1, -1, 1].forEach((v, j) => { corner[q * 8 + j] = v; });
       for (let j = 0; j < 4; j++) { pos.set([x + ox, y, z + oz], q * 12 + j * 3); rnd.set([i, hash(q * 7.7 + 1), hash(q * 2.9 + 4), hash(q * 4.1 + 6)], q * 16 + j * 4); } idx.push(q * 4, q * 4 + 1, q * 4 + 2, q * 4, q * 4 + 2, q * 4 + 3); } });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('corner', new T.BufferAttribute(corner, 2)); g.setAttribute('rnd', new T.BufferAttribute(rnd, 4)); g.setIndex(idx);
-    m = new T.Mesh(g, new T.ShaderMaterial({ vertexShader: SPILL_VS, fragmentShader: SPILL_FS, side: T.DoubleSide, uniforms: { uT: { value: 0 }, uOn: { value: 0 }, uWide: { value: wide }, uCount: { value: points.length } } })); m.frustumCulled = false; parent.add(m); spills.set(parent, m); }
+    m = new T.Mesh(g, new T.ShaderMaterial({ vertexShader: SPILL_VS, fragmentShader: SPILL_FS, side: T.DoubleSide, uniforms: { uT: { value: 0 }, uOn: { value: 0 }, uWide: { value: wide }, uCount: { value: points.length } } })); m.frustumCulled = false; m.layers.enable(6);          /* layer 6 is what hides the creature (looming, game.js): flames nearer than it stand in front of it */ parent.add(m); spills.set(parent, m); }
   m.visible = true; m.material.uniforms.uT.value = Math.floor(t * 12) / 12 % 3600; m.material.uniforms.uOn.value = on; }
+export const spillOf = (parent) => spills.get(parent);
 // the treads of the cave stair (rooms.js, 'cavestairs': 26 hewn steps going down toward -x), for spill(): tread i's top, in that room's own feet
 export const caveTread = (i) => [2 - i * 1.15, 1.12 - i * .92, 0];
 // a body standing in the lamp room, in the tower's own feet (x and z are used; null when there is none): the heart of the fire is kept from being drawn across it
