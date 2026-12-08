@@ -1,12 +1,12 @@
 // Every indoor scene, built from simple shapes and drawn through the same pixel shader as the island.
 // Feet, measured from the middle of each floor. East is +x, up is +y, south is +z.
-import E from './main.js?v=5e136c6bf4';
-import { S, f } from './state.js?v=5e136c6bf4';
-import { mapCanvas } from './carving.js?v=5e136c6bf4';
+import E from './main.js?v=dc85c6936d';
+import { S, f } from './state.js?v=dc85c6936d';
+import { mapCanvas } from './carving.js?v=dc85c6936d';
 const { T, M, mat, add, rod, inside, rnd, rr, noise, fbm, boulder, shard, rooms, PROP } = E, PI = Math.PI;
 const conds = []; export const when = (o, fn) => { conds.push([o, fn]); return o; }, refresh = () => { for (const [o, fn] of conds) o.visible = !!fn(); for (const s of swings) { s.goal = s.fn() ? 1 : 0; if (s.v == null || !E.here) { s.v = s.goal; s.set(s.o, s.v); } } };
 // things that move between two states swing there, on their hinges, instead of jumping: set(o, k) puts o at k, from 0 to 1
-const swings = []; export const swing = (o, fn, set, secs = 1) => { swings.push({ o, fn, set, secs, v: null }); return o; }, placeAll = () => { for (const s of swings) { s.v = s.goal = s.fn() ? 1 : 0; s.set(s.o, s.v); } }, animate = (dt) => { for (const s of swings) if (s.v != null && s.v !== s.goal) { s.v += Math.sign(s.goal - s.v) * Math.min(Math.abs(s.goal - s.v), dt / s.secs); const k = s.v * s.v * (3 - 2 * s.v); s.set(s.o, k); } };
+const swings = []; export const swing = (o, fn, set, secs = 1) => { swings.push({ o, fn, set, secs, v: null }); return o; }, placeAll = () => { for (const s of swings) { s.v = s.goal = s.fn() ? 1 : 0; s.set(s.o, s.v); } }, animate = (dt) => { for (const s of swings) { if (s.v == null) continue; if (s.to !== s.goal) { if (s.v === s.goal) { s.to = s.goal; s.p = 1; continue; } s.from = s.v; s.to = s.goal; s.p = 0; } if (s.p == null || s.p >= 1) continue; s.p = Math.min(1, s.p + dt / s.secs); const n = Math.max(2, Math.round(s.secs * 12)), u = s.p >= 1 ? 1 : Math.floor(s.p * n) / n, w = (u - .7) / .3, k = u < .7 ? (u / .7) ** 2 : 1 - .08 * Math.abs(Math.sin(w * 2 * Math.PI)) * (1 - w); s.v = s.from + (s.to - s.from) * k; s.set(s.o, s.v); } };          /* doors, lids and shutters move as real ones do, in held frames, twelve a second: slow off the mark, faster, into the stop, then a knock back from it and a smaller one, and still (REHAUL-AUDIT 46, 47) */
 const stone = {}, block = (tint) => stone[tint] ??= mat('BLOCK', tint), G = (tint) => stone['g' + tint] ??= mat('FLAT', tint, { double: true }), glow = (hex) => mat('GLOW', [0, 2, 4].map((i) => parseInt(hex.substr(i, 2), 16) / 255), { double: true });
 const paint = (tint, tint2, dado, boards = false) => mat('PLASTER', tint, { tint2, dado, boards });
 const C = { wall: [.40, .42, .39], white: [.56, .58, .53], dark: [.25, .28, .28], floor: [.33, .31, .28], red: [.27, .17, .14], green: [.20, .26, .23], blue: [.19, .23, .25] }, FLAME = { out: glow('a88250'), mid: glow('d6b376'), in: glow('f0dfb4') };
