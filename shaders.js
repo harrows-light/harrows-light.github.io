@@ -256,9 +256,9 @@ RUNS: /* glsl */`
 IVY: /* glsl */`
   vec2 q=vUv*tint.xy; float id; vec4 l=stones(q*2.2,id); if(l.x>.46||fbm2(q*.35+vSeed*20.)<.36+.16*vUv.y) discard; alb=mix(vec3(.11,.15,.09),vec3(.27,.31,.20),id)*(1.2-l.x); if(!gl_FrontFacing) nn=-n; wet=.25;`,
 POOL: /* glsl */`
-  float w=fbm2(vW.xz*.6+uTime*.12); alb=vec3(.06,.10,.10)+.05*step(.6,w); nn=normalize(vec3((w-.5)*.6,1.,(fbm2(vW.zx*.7-uTime*.1)-.5)*.6)); wet=1.2; vec2 gq=vW.xz*vec2(1.1,3.2)+vec2(w*3.,uTime*.25); float near=1.-smoothstep(9.,20.,distance(vW,cameraPosition)), gl=n2(gq), patch_=step(.48,n2(gq*.31+9.)), rp=n2(vW.xz*vec2(2.6,8.5)+vec2(w*5.,uTime*.5)), fine=n2(vW.xz*vec2(6.,17.)+vec2(uTime*.4,w*7.));
-  alb+=vec3(.15,.19,.19)*step(.71,gl)*patch_*(1.-near); alb+=near*vec3(.024,.034,.034)*(step(.52,rp)-step(rp,.30)); alb+=near*vec3(.13,.165,.16)*step(.64,gl)*patch_*step(.60,rp)*step(.42,fine);      // far off a glint is one fleck. Close by, it breaks up along the ripples.
-  alb+=vec3(.035,.05,.05)*(1.-near)*step(abs(fract(vW.x*.16+vW.z*.42+w*2.6-uTime*.05)-.5),.055);`,
+  float w=fbm2(vW.xz*.6+uTime*.12); alb=vec3(.020,.034,.038)+.018*step(.6,w);          /* black water, as in a sea cave (Dallin) */ nn=normalize(vec3((w-.5)*.6,1.,(fbm2(vW.zx*.7-uTime*.1)-.5)*.6)); wet=.75; vec2 gq=vW.xz*vec2(1.1,3.2)+vec2(w*3.,uTime*.25); float near=1.-smoothstep(9.,20.,distance(vW,cameraPosition)), gl=n2(gq), patch_=step(.48,n2(gq*.31+9.)), rp=n2(vW.xz*vec2(2.6,8.5)+vec2(w*5.,uTime*.5)), fine=n2(vW.xz*vec2(6.,17.)+vec2(uTime*.4,w*7.));
+  alb+=vec3(.085,.11,.11)*step(.71,gl)*patch_*(1.-near); alb+=near*vec3(.012,.018,.018)*(step(.52,rp)-step(rp,.30)); alb+=near*vec3(.075,.095,.09)*step(.64,gl)*patch_*step(.60,rp)*step(.42,fine);      // far off a glint is one fleck. Close by, it breaks up along the ripples.
+  alb+=vec3(.02,.028,.028)*(1.-near)*step(abs(fract(vW.x*.16+vW.z*.42+w*2.6-uTime*.05)-.5),.055);`,
 FIRE: /* glsl */`
   // burning wood: separate tongues that climb, lean, split, and tear loose at the top, rooted raggedly in the logs. Each sheet has its own seed in tint.x; tint.y is 1 if it throws sparks.
   // uKindle runs 0 to 1 as a new fire takes: one small flame low in the kindling, then wider and taller.
