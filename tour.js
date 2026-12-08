@@ -1,6 +1,6 @@
 // The tour, in the test panel: ?test=1&tour=1. Play runs the whole story by itself at the real pace, holding every new place, machine and page five seconds, then every place the story never stood in, then every way of being caught.
 // Pause stops everything: picture, timers, sound. With it stopped, one frame on moves the game a twelfth of a second (one drawing); one frame back looks through the last 240 drawings it kept.
-import { ctx } from './sound.js?v=4d38e20c82';
+import { ctx } from './sound.js?v=5d51a0b978';
 const G = window.G, { E } = G, C = window.CLOCK, $ = (id) => document.getElementById(id), W = 320, H = 180, STOP = 1000 / 12, KEEP = 240;
 const el = (t, o = {}, ...k) => { const e = Object.assign(document.createElement(t), o); e.append(...k); return e; };
 if (!C) { console.warn('tour: the clock did not load (needs tour in the address)'); }
@@ -22,7 +22,7 @@ const showBack = () => { if (!back) { view.style.display = 'none'; return; } con
 if (C) { C.onpause = () => ctx()?.suspend(); C.onplay = () => ctx()?.resume(); }
 
 let started = false; const q = new URLSearchParams(location.search);
-const start = () => { if (started) return; started = true; G.safe = true; import('./auto.js?v=4d38e20c82'); };
+const start = () => { if (started) return; started = true; G.safe = true; import('./auto.js?v=5d51a0b978'); };
 let over = false; const again = () => { location.search = '?test=1&tour=1&panel=test&play=1'; };          // the tour from the beginning, any time: a fresh page, so nothing of the last run is left in it
 const play = () => { back = 0; showBack(); if (over) return again(); if (!started) start(); else C.play(); };
 const pause = () => C.pause();

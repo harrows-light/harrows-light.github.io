@@ -50,6 +50,9 @@ vec3 light(vec3 alb, vec3 n, vec3 w, float wet){ vec3 V=normalize(cameraPosition
 
 export const solidVS = /* glsl */`
 varying vec3 vW, vN, vL; varying vec2 vUv; varying float vSeed;
+#ifdef TREE
+uniform float uTime, uPour;
+#endif
 #ifdef GROUND
 attribute vec3 aInfo; attribute vec3 aRun; varying vec3 vInfo; varying vec3 vRun;
 #endif
@@ -62,7 +65,12 @@ void main(){ mat4 M=modelMatrix;
 #ifdef GROUND
   vInfo=aInfo; vRun=aRun;
 #endif
-  vec4 w=M*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+  vec4 w=M*vec4(position,1.);
+#ifdef TREE
+  { float tq=floor(uTime*12.)/12., h=max(0.,vL.y), g=.5+.5*sin(tq*.41+M[3].x*.004+M[3].z*.003), b=pow(h/45.,1.6)*(.5+1.6*uPour+.9*g*g);          // the wind in the trees (REHAUL-AUDIT 41): each one bends from its foot, most at the top, in gusts that cross the wood; a held drawing at a time, twelve a second
+    w.x+=b*(1.1+.5*sin(tq*2.3+vSeed*40.)); w.z+=b*.45*sin(tq*1.7+vSeed*23.); }
+#endif
+  vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 
 const surfaces = {
 GROUND: /* glsl */`
