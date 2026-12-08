@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=73b4eab1d3';
+import * as S from './shaders.js?v=c1b40aa4b9';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=73b4eab1d3')).json();
+const W = await (await fetch('world.json?v=c1b40aa4b9')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
@@ -319,6 +319,9 @@ const barked = (g, type) => { const u = g.attributes.uv; for (let i = 0; i < u.c
   box(2.9, 6.3, .14, M.dark, F(51.5), D + 3.4, 4.78, b); box(.9, .9, .1, M.glass, F(51.5), D + 5.4, 4.88, b); box(2.2, .25, .2, M.iron, F(51.5), D + 2.9, 4.9, b);
   rod([F(52), D + 8, -2], [F(52.4), D + 13.5, -2], .75, M.iron, b); rod([F(43), D + 8.2, 2], [F(43), D + 14, 2], .08, M.iron, b);
   const mt = D + 24, mx = F(17); rod([mx, D, 0], [mx + .6, mt, .3], .48, M.wood, b, .28); rod([mx + .3, D + 5, .2], [F(36), D + 12.5, 5.5], .28, M.wood, b, .2);   // mast and boom
+  /* a parted fall hangs from the boom's end with its block still on it, and swings in the wind (REHAUL-AUDIT 41): slow, never quite the same way twice, a held drawing at a time. The wire stays are taut and don't move */
+  { const sw = new T.Group(); sw.position.set(F(36), D + 12.5, 5.5); b.add(sw); rod([0, 0, 0], [0, -7.2, 0], .05, M.wood, sw); const blk = rod([0, -7.2, 0], [0, -8.1, 0], .26, M.wood, sw, .2); rod([0, -8.1, 0], [.1, -9.6, .05], .04, M.wood, sw);
+    blk.onBeforeRender = () => { const tq = Math.floor(performance.now() / 1000 * 12) / 12, g = .5 + .5 * Math.sin(tq * .41); sw.rotation.x = (.07 + .12 * g) * Math.sin(tq * 1.9) + .05 * Math.sin(tq * 3.1 + 1); sw.rotation.z = .1 * g + .06 * Math.sin(tq * 1.3 + 2); }; }
   for (const [p, r] of [[[F(1.5), 13.6, 0], .06], [[F(19), D + 2, 8.2], .06], [[F(15), D + 2, 8], .06], [[F(19), D + 2, -8.2], .06], [[F(15), D + 2, -8], .06], [[F(42), D + 8.4, 0], .06]]) rod([mx + .6, mt - 1, .3], p, r, M.iron, b);
   rod([mx + .5, mt - 5, .3], [F(36), D + 12.5, 5.5], .06, M.iron, b); rod([F(36), D + 12.5, 5.5], [F(37), D + 1, 9.6], .06, M.iron, b);
   box(4.6, .5, 5, M.iron, F(33.5), D + .3, 0, b); for (const z of [-1.5, 1.5]) { const d = add(new T.CylinderGeometry(.95, .95, 1.9, 12), M.iron, b); d.rotation.x = Math.PI / 2; d.position.set(F(33.5), D + 1.6, z); } for (const z of [-2.7, 0, 2.7]) box(1.6, 2.6, .25, M.iron, F(33.5), D + 1.6, z, b); // winch
