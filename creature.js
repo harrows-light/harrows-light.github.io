@@ -99,7 +99,7 @@ export const skinMat = () => new T.MeshStandardMaterial({ vertexColors: true, ro
 export const shadowMat = (rim = new T.Color(1, .6, .25), k = 1) => new T.ShaderMaterial({          // black, with a thin wet edge of light where it turns away from you. Teeth and claws are instanced: each must go to its own place, or all of them pile up as one cone at its feet
   uniforms: { uRim: { value: rim }, uK: { value: k } },
   vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 p=vec4(position,1.); vec3 n=normal;\n#ifdef USE_INSTANCING\np=instanceMatrix*p; n=mat3(instanceMatrix)*n;\n#endif\nvec4 w=modelViewMatrix*p; vN=normalize(normalMatrix*n); vV=normalize(-w.xyz); gl_Position=projectionMatrix*w; }',
-  fragmentShader: 'uniform vec3 uRim; uniform float uK; varying vec3 vN; varying vec3 vV; void main(){ float f=1.-max(dot(normalize(vN),normalize(vV)),0.); float r=smoothstep(.5,.86,f)*uK; gl_FragColor=vec4(vec3(.012,.014,.018)+uRim*r*(.5+.5*step(.82,f)),1.); }' });
+  fragmentShader: 'uniform vec3 uRim; uniform float uK; varying vec3 vN; varying vec3 vV; void main(){ float f=1.-max(dot(normalize(vN),normalize(vV)),0.); float r=smoothstep(.5,.86,f)*uK, broad=smoothstep(.08,.92,f)*uK; gl_FragColor=vec4(vec3(.012,.014,.018)+uRim*(broad*.2+r*(.3+.5*step(.82,f))),1.); }' });
 
 const made = new Map(); let floorY = null;
 /* a pose part way between two others, every joint turned that far: 'g1>g2:.5'. For in-between frames, so it moves smoothly (Dallin) */
