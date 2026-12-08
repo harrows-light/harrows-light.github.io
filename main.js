@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as S from './shaders.js?v=d2e7bb1d86';
+import * as S from './shaders.js?v=87b56173d4';
 const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search);
 addEventListener('error', (e) => { $('err').textContent += e.message + '\n'; });
 addEventListener('unhandledrejection', (e) => { $('err').textContent += (e.reason?.stack || e.reason) + '\n'; });
-const W = await (await fetch('world.json?v=d2e7bb1d86')).json();
+const W = await (await fetch('world.json?v=87b56173d4')).json();
 
 // ---------- the palette: everything on screen is one of these. The last row, amber, is only for fire and lamplight. ----------
 const PALETTE = `05080a 0a1013 10181c 172126 1f2b30 29373c 35454a 43555a 54676b 687b7e 7f9293 98a9a8 b3c1be ced8d4
@@ -441,7 +441,7 @@ function go(v, e) { E.moving = true; E.walk?.(E.here, v);
   /* a step, before the dark (REHAUL-AUDIT 54): two held drawings, the weight going forward and down onto the leading foot, then on and up. The body is never seen, but it is there */
   const fw = cam.getWorldDirection(new T.Vector3()), p0 = cam.position.clone(), V1 = VIEWS[v], way = V1?.from ? place(V1, V1.from).sub(p0) : fw.clone(), far = Math.hypot(way.x, way.z), ahead = (way.x * fw.x + way.z * fw.z) / (far || 1);          /* a view with no standpoint of its own is taken as ahead */
   /* the step is for walking only (Dallin): taken when I follow an arrow to another place that lies ahead of me. Leaning in to look at a thing (the trunk, the hearth), drawing back from it, or turning round to go, is no step at all */
-  const STEP = !E.fast && e?.text && !/^BACK/.test(e.text) && !String(v).includes('~') && far > 3 && ahead > .25 ? [[.3, -.12], [.6, -.04]] : [];
+  const STEP = !E.fast && e?.text && !/^BACK/.test(e.text) && !String(v).includes('~') && far > 3 && ahead > .82 ?          /* and only when I am facing the way I go: the place lies within about thirty-five degrees of straight ahead. Any other way is the plain cut (Dallin) */ [[.3, -.12], [.6, -.04]] : [];
   STEP.forEach(([d, y], i) => setTimeout(() => { if (E.moving) { cam.position.copy(p0).addScaledVector(fw, d); cam.position.y += y; cam.updateMatrixWorld(); } }, i * 70));
   setTimeout(() => { $('fade').style.opacity = 1; }, STEP.length * 70); setTimeout(() => { look(v); fit(); if (e?.t && been.has(e.t.a) && been.has(e.t.b)) walked.add(e.t); E.moving = false; E.arrived(v, e); arrows(); $('fade').style.opacity = 0; }, E.fast ? 1 : 180 + STEP.length * 70); }
 // something to examine at a point on the screen (0 to 1 each way). The smallest thing there wins.
